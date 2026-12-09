@@ -1,4 +1,5 @@
-// Developer panel (chapter 11): hidden behind a small "Dev" pill, excluded from screen readers.
+// Demo tools (chapter 11). Not part of the product UI: nothing on screen opens them.
+// Open by adding ?dev to any address, e.g. #/welcome?dev. Closing removes it.
 import { useState } from 'react';
 import { Alert, Sheet } from '../layout/layout';
 import { ListRow } from '../components/ui';
@@ -42,10 +43,19 @@ function Toggle({ label, on, onChange, sub }: { label: string; on: boolean; onCh
 export default function DevPanel() {
   const db = useDB();
   const loc = useLocation();
-  const [open, setOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const me = sel.currentUser(db);
-  const close = () => setOpen(false);
+  const open = loc.query.has('dev');
+  // Reads the address fresh, because actions may have navigated before closing.
+  const close = () => {
+    const raw = window.location.hash.replace(/^#/, '');
+    const [path, search = ''] = raw.split('?');
+    const q = new URLSearchParams(search);
+    if (!q.has('dev')) return;
+    q.delete('dev');
+    const rest = q.toString();
+    navigate(path + (rest ? `?${rest}` : ''), { replace: true, dir: 'none' });
+  };
   const report = (r: { ok: boolean; message?: string }, okText: string) => toast(r.ok ? okText : (r as { message: string }).message, { icon: r.ok ? 'check' : 'info' });
 
   const offeringFromRoute = () => {
@@ -67,10 +77,7 @@ export default function DevPanel() {
 
   return (
     <>
-      <button type="button" className="dev-pill" aria-hidden="true" tabIndex={-1} onClick={() => setOpen(true)}>
-        Dev
-      </button>
-      <Sheet open={open} large title="Developer panel" onCancel={close} cancelLabel="Close">
+      <Sheet open={open} large title="Demo tools" onCancel={close} cancelLabel="Close">
         <div className="dev-panel stack" aria-hidden={false}>
           <p className="t-s c-secondary">
             Demo clock: {fmtDateTime(now())} Central · Signed in: {me ? `${me.name} (${me.activeRole ?? 'no role'})` : 'nobody'}

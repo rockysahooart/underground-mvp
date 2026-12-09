@@ -110,7 +110,7 @@ Screen IDs are fixed: **A** = both roles, **S** = student, **T** = teacher. They
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/01-welcome.jpg" alt="Welcome: a photo of a guitarist, the title Music starts here, one Get started button and a Sign in link" width="200"><br><sub>A01 Welcome</sub></td>
-    <td align="center"><img src="docs/screenshots/01b-choose-role.jpg" alt="What brings you here: two rows, I want to learn and I want to teach" width="200"><br><sub>A03 Choose Role (before sign-up)</sub></td>
+    <td align="center"><img src="docs/screenshots/01b-choose-role.jpg" alt="What brings you here: two photo cards, Learn and Teach" width="200"><br><sub>A03 Choose Role (before sign-up)</sub></td>
     <td align="center"><img src="docs/screenshots/02-home.jpg" alt="Home: the student's picks in one line, search, a recommended beginner course and matched teachers" width="200"><br><sub>S03 Home</sub></td>
   </tr>
   <tr>
@@ -124,9 +124,9 @@ Screen IDs are fixed: **A** = both roles, **S** = student, **T** = teacher. They
     <td></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/07-payment-sheet.jpg" alt="Review and pay with the simulated Apple Pay sheet showing $260.00" width="200"><br><sub>S11 + S12 Review and Pay</sub></td>
+    <td align="center"><img src="docs/screenshots/07-payment-sheet.jpg" alt="Review and pay with the simulated payment sheet showing $260.00" width="200"><br><sub>S11 + S12 Review and Pay</sub></td>
     <td align="center"><img src="docs/screenshots/08-booked.jpg" alt="Booking confirmation with the first lesson and receipt" width="200"><br><sub>S13 Booked</sub></td>
-    <td align="center"><img src="docs/screenshots/11-course-progress.jpg" alt="Course progress: 1 of 8 lessons done, 1 of 4 skills confirmed, a note from the teacher" width="200"><br><sub>S15 Course Progress</sub></td>
+    <td align="center"><img src="docs/screenshots/11-course-progress.jpg" alt="Course progress: a course thumbnail, 1 of 8 lessons and 1 of 4 skills with a progress bar, and a note from the teacher" width="200"><br><sub>S15 Course Progress</sub></td>
   </tr>
 </table>
 
@@ -151,43 +151,43 @@ Underground's design system is an original synthesis, not a collage of other kit
 
 | Priority | Source | What it decides in Underground |
 |---|---|---|
-| 1 | **Apple HIG, iOS 26** | Interaction and navigation: a floating tab bar, push navigation with Back, sheets with a grabber, safe areas, 44 pt touch targets, capsule buttons, and Liquid Glass on navigation layers only |
-| 2 | **IBM Carbon** | Structure: an 8-point spacing scale, a strict type hierarchy, flat layered surfaces, predictable forms (label above, helper below, one error per field), and grouping by spacing before containers |
-| 3 | **Microsoft Fluent 2** | Depth and feedback: two elevation levels, shadows only on floating layers, a named state for every control (default, pressed, focus, disabled, loading), a visible 2 px focus ring |
+| 1 | **Apple HIG, iOS 26** | Interaction and navigation: a docked tab bar, push navigation with Back, sheets with a grabber, safe areas and 44 pt touch targets |
+| 2 | **IBM Carbon** | Structure and precision: an 8-point spacing scale, a strict type hierarchy, near-square corners, flat layered surfaces, predictable forms (label above, helper below, one error per field), and grouping by spacing before containers |
+| 3 | **Microsoft Fluent 2** | Feedback: one elevation level for true overlays only, a named state for every control (default, pressed, focus, disabled, loading), a visible 2 px focus ring |
 | 4 | **Underground** | Identity: soft ink instead of pure black, a warm gold accent used sparingly, real instrument photography, and the Scale wordmark as the only serif |
 
 No third-party component library is installed: the components are written for Underground in [`src/components`](src/components) and share one set of tokens in [`src/styles/tokens.css`](src/styles/tokens.css).
 
-### Typography: three sizes, two weights
+### Typography: two sizes, two weights
 
-| Style | Size / line height | Weight | Used for |
+| Token | Size / line height | Weight | Used for |
 |---|---|---|---|
-| Large | 28 / 34 | Semibold | Screen titles and key amounts, once per screen |
-| Medium | 17 / 24 | Regular or Semibold | Everything people read and tap: body, rows, fields, buttons, prices |
-| Small | 14 / 20 | Regular or Semibold | Supporting text: subtitles, helper text, section labels, badges, tab labels |
-| Wordmark | 28 / 34 | Source Serif 4 Regular | "Scale" only, on Welcome and the two home screens |
+| `--text-display` | 24 / 30 (1.5rem) | Semibold | Page titles and key amounts, once per screen; the "Scale" wordmark in Source Serif 4 |
+| `--text-body` | 15 / 22 (0.9375rem) | Regular or Semibold | Everything else: body, rows, labels, buttons, tab labels, badges, metadata, fields |
 
-Hierarchy comes from weight, color and spacing rather than more sizes. The app uses the system font, so iPhones render SF Pro. The previous heavy display serif (Playfair Display, 70 KB) was replaced by one lighter text serif file (20 KB) that appears in exactly one place. A check of every rendered screen confirmed only these three sizes and two weights in use.
+Below the title, hierarchy comes from weight (section headings and card titles are semibold), color (metadata is secondary ink) and spacing, never from a third size or uppercase labels. Sizes are in rem and the root follows the browser's text size, so enlarged text scales everything together; at 125% no text clipped and nothing overflowed horizontally.
+
+A computed-style audit of every text element on 41 routes found only 15 px and 24 px. **One documented exception:** on iPhone, Safari zooms the page when a text field under 16 px gets focus, so text-entry fields render at 16 px on touch-only Apple devices. Everywhere else, fields are 15 px like the rest of the body.
 
 ### Tokens
 
 - **Color:** 23 semantic tokens with Light and Dark values (surfaces, ink, lines, the gold accent, four status colors). Field and chip borders use a darker border token to meet 3:1 non-text contrast.
 - **Spacing:** Carbon's scale, 2, 4, 8, 12, 16, 24, 32, 40, 48.
-- **Radius:** 10 for controls, 14 for grouped content, 20 for dialogs, 24 for sheets, capsules for buttons and chips. Deliberately restrained, not oversized.
-- **Elevation:** content surfaces are flat. Only floating layers (tab bar, sheets, toasts, menus) cast a shadow, at one of two levels: Control and Overlay.
+- **Radius:** 4 for controls, chips, inputs and cards; 2 for images and tags; 12 for sheets and action sheets (the iOS convention for overlays); circles stay circular. No pill buttons.
+- **Elevation:** no bevels, stacked shadows or glossy highlights. Content and controls are flat with a hairline edge; only genuine overlays (sheets, menus, toasts) cast one soft shadow. Softness comes from the warm gray surfaces, not from rounding.
 - **Touch feedback:** pressed controls sink slightly (98% scale) and dim; list rows highlight. Both turn off under Reduce Motion.
 
-### Liquid Glass, used selectively
+### Appearance
 
-Translucent material appears only on functional layers: the floating tab bar, the round navigation buttons, bottom action bars and sheets. Content-heavy surfaces (teacher profiles, course details, search results, earnings) are opaque for legibility. Under Reduce Transparency every glass surface becomes opaque.
+Light is the default on every device, whatever the system setting. Account › Appearance offers Light, Dark or Match device; the choice is saved and applied before the first paint, so there is no flash. Translucency is limited to the bottom action bar behind content; the tab bar is docked and flat. Under Reduce Transparency it becomes opaque.
 
 ### Photography
 
-Instrument photos replace generic icons on Discover, course cards, course details, Learning and the welcome screen. All are public domain (CC0) from Wikimedia Commons, stored as small WebP files (7–52 KB) and lazy-loaded with fixed aspect ratios so nothing shifts while they load. No photo stands in for a teacher or student: people in the app are shown with initials. Sources and photographers are listed in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md).
+Photography leads discovery: one strong image on Welcome, photo cards for the learn/teach choice, instrument tiles on onboarding and Discover, course images on cards and details, a teaching image behind the teacher's initials on profiles, and small thumbnails on Learning and Offerings. Earnings and operational lists have none. A photo is shown only where it matches the subject; instruments and genres without a matching photo stay as text chips rather than reuse an image. All are public domain (CC0) from Wikimedia Commons, stored as small WebP files (7–52 KB) and lazy-loaded with fixed aspect ratios so nothing shifts while they load. No photo stands in for a teacher or student: people in the app are shown with initials. Sources and photographers are listed in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md).
 
 ### What the system avoids, on purpose
 
-Glass on cards, decorative gradients or glows, oversized rounded cards, nested containers, decorative icons, pills that carry no state, and extra type sizes. Examples of what this changed in the app: teacher and course metadata became plain text instead of icon rows and tag pills; prose blocks (About, Before you start, Cancellation) are grouped by spacing instead of sitting in cards; card shadows were removed.
+Glass on cards, decorative gradients or glows, rounded or bevelled cards, pill buttons, nested containers, decorative icons, uppercase labels, repeated filler photos, and a third type size. Examples of what this changed in the app: teacher and course metadata became plain text instead of icon rows and tag pills; prose blocks (About, Before you start, Cancellation) are grouped by spacing instead of sitting in cards; card shadows were removed.
 
 ### In Figma
 
@@ -215,7 +215,7 @@ A third pass treated every screen as one step in a sequence: **introduce → ori
 
 | Level | Treatment | Used for |
 |---|---|---|
-| Primary | Filled capsule, one per screen, in the bottom bar | The step that moves the task forward |
+| Primary | Filled button (4 px corners), one per screen, in the bottom bar | The step that moves the task forward |
 | Secondary | Plain text button under the primary, or a gray button in content | A real alternative: Sign in, Message Leo, Add a single lesson |
 | Tertiary | Inline link or list row | Edit, See all, Preview |
 | Destructive | Red text, always behind a confirmation that states the consequence | Cancel course, Delete account, Unpublish |
@@ -259,12 +259,13 @@ The target is WCAG 2.2 AA.
 - **Structure:** each screen title is the page heading and receives focus after navigation; the tab bar is a navigation landmark; cards read as one element with a full description.
 - **Forms:** visible labels, errors shown on leaving a field or tapping the main button, focus moves to the first invalid field, errors are announced.
 - **Status messages:** toasts, the booking hold and the undo toast are announced politely to screen readers.
-- **Keyboard:** everything works with a keyboard; sheets and dialogs trap focus and close with Escape.
+- **Keyboard:** everything works with a keyboard; sheets and dialogs trap focus and close with Escape. The 2 px focus ring shows for keyboard use only; tapping a control leaves no lingering box.
 - **Touch targets:** 44 × 44 pt minimum; chips are 36 pt tall inside a 44 pt target.
-- **Motion and transparency:** transitions become a short cross-fade under Reduce Motion; glass becomes opaque under Reduce Transparency.
+- **Motion and transparency:** transitions become a short cross-fade under Reduce Motion; translucent bars become opaque under Reduce Transparency.
+- **Text size:** all type is in rem and follows the browser's text-size setting; no fixed-height text containers.
 - **Images:** photos are decorative and have empty alt text; the information they accompany is always in text.
 
-An automated scan with axe-core (WCAG 2.0, 2.1 and 2.2, levels A and AA) reported **no violations on 43 screens** (19 student, 19 teacher, 5 public) after the latest pass, including sheets and dialogs. Automated checks do not cover everything; see [What is not validated yet](#what-is-not-validated-yet-and-next-steps).
+An automated scan with axe-core (WCAG 2.0, 2.1 and 2.2, levels A and AA) reported **no violations on 35 routes** (16 student, 19 teacher) after the latest pass, including sheets and dialogs. Automated checks do not cover everything; see [What is not validated yet](#what-is-not-validated-yet-and-next-steps).
 
 ## Visual consistency audit
 
@@ -273,10 +274,10 @@ Each rendered screen was reviewed against these questions after the redesign. Fi
 | Question | How it was checked | Result and fixes |
 |---|---|---|
 | Does it follow Apple's mobile conventions? | Rendered every route at 390 × 844 | Tab bar, push navigation, sheets, safe areas and 44 pt targets throughout |
-| Is the layout structured and consistent? | Compared spacing and radii across screens | Radii reduced to 10 / 14 / 20 / 24; spacing aligned to the 8-point scale; sheet gaps 24 |
-| Are components reusable? | Grepped for one-off styles | 46 inline font-size overrides removed; all text uses three classes |
+| Is the layout structured and consistent? | Compared spacing and radii across screens | Radii reduced to 4 / 2 / 12; spacing aligned to the 8-point scale; sheet gaps 24 |
+| Are components reusable? | Grepped for one-off styles | No hardcoded font sizes; all text uses the two size tokens |
 | Is every visual treatment purposeful? | Looked for decoration with no job | Removed card shadows, metadata icons and tag pills; prose sections lost their cards |
-| Is content readable? | Measured computed text sizes on every screen | Only 28, 17 and 14 px, weights 400 and 600; no horizontal overflow at 390 px |
+| Is content readable? | Computed-style audit of every text element on 41 routes | Only 24 and 15 px, weights 400 and 600; no horizontal overflow at 375 or 390 px; no clipping at 125% text size |
 | Are component states consistent? | Pressed, focus, disabled and loading reviewed in shared CSS | One pressed treatment per component type; reduced-motion fallback for all |
 | Are primary actions obvious? | One filled button per task screen; labels read aloud out of context | Secondary actions are plain text under the primary; step buttons say "Next: <step>"; side-by-side button pairs removed |
 | Does it keep Underground's identity? | Review against the brand cues | Ink, the gold accent, the Scale wordmark and real music photography |
@@ -289,7 +290,8 @@ Each rendered screen was reviewed against these questions after the redesign. Fi
 3. **Build:** the prototype was implemented from the handoff with Claude Code (Anthropic's AI coding tool), screen by screen.
 4. **Design system 2.0:** a second pass standardized typography to three sizes, replaced the display serif, added photography, brought core actions forward and applied the Apple / Carbon / Fluent synthesis above, then documented it in Figma.
 5. **Sequence and action pass:** a role-first start, one primary action per screen, progressive disclosure, a shared confirmation pattern and a new-teacher Today, walked end to end in both roles (see [Sequence and action hierarchy](#sequence-and-action-hierarchy)).
-6. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
+6. **Minimal, image-led, precise:** copy cut on every screen (no step names repeated under titles, no labels that restate the obvious), light mode by default with an Appearance setting, image-led discovery, corner radii reduced to 4 px with bevels and stacked shadows removed, and type reduced to two sizes, 24 and 15 px.
+7. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
 
 Because every value in the handoff was either specified or explicitly marked UNSPECIFIED, the build could follow the design without inventing behavior; every gap was logged as a decision. The full list is in [DECISIONS.md](DECISIONS.md).
 
@@ -304,7 +306,7 @@ Because every value in the handoff was either specified or explicitly marked UNS
 | 6–7 | Alex picks Thursdays at 5:00 PM and pays | $260.00 total, fee $0.00, tax $0.00; booking confirmed |
 | 8–9 | Both sides update | Alex: next lesson Thu, Nov 5, 5:00 PM. Leo: new enrollment "Paid $260.00", Pending $221.00 |
 | 10–11 | Leo teaches lesson 1 and saves progress | $27.63 moves to Available; skill confirmed; note and practice sent |
-| 12 | Alex checks progress and logs practice | "1 of 8 lessons done · 1 of 4 skills confirmed"; Leo sees 15 min logged |
+| 12 | Alex checks progress and logs practice | "1 of 8 lessons · 1 of 4 skills"; Leo sees 15 min logged |
 | 13 | Monday payout | Available $27.63, Pending $193.37, then $27.63 paid on Mon, Nov 9 |
 
 **Alternate states.** Card decline and retry, a time taken by another student, an expired hold, reschedule request and accept with undo, student cancellation ($227.50 refund, reflected on the teacher's booking earnings), teacher cancellation, payout failure, course completion with a review that updates the teacher's rating, new-account onboarding for both roles, and the empty states.
@@ -342,7 +344,8 @@ Because every value in the handoff was either specified or explicitly marked UNS
 
 - **No usability testing yet.** The flows have not been tested with real students or teachers. The first round should test the riskiest moments: choosing a weekly time, understanding the hold, cancelling with a refund, and the teacher's per-lesson earnings model.
 - **Not tested on a real iPhone.** Safe areas, the keyboard, Add to Home Screen and VoiceOver were not checked on a device; Lighthouse with mobile throttling has not been run, and live performance was not re-measured after adding photos.
-- **Dark mode** is implemented from the tokens but was never designed or reviewed.
+- **Dark mode** is optional (Account › Appearance) and built from the tokens, but was not reviewed screen by screen.
+- **Photography** reuses eight CC0 photos; teachers are fictional, so profiles show a teaching photo and initials rather than a portrait. Genres have no imagery.
 - **Data lives in one browser.** Each device keeps its own demo data; there is no backend or sync.
 - **The Figma page documents the system; the original screen designs in Figma were not redrawn** in the new direction. The eight screens on the new page are renders of the working app.
 
@@ -352,20 +355,20 @@ Natural next steps: moderated usability sessions with both roles, iPhone Safari 
 
 ## Try the demo
 
-Open the [live prototype](https://rockysahooart.github.io/underground-mvp/) at phone width. A small **Dev** tab on the left edge opens a developer panel to switch accounts and control the simulation. The demo clock starts on Mon, Nov 2, 2026, 10:00 AM Central.
+Open the [live prototype](https://rockysahooart.github.io/underground-mvp/) at phone width. The demo tools are kept out of the interface: add **`?dev`** to any address (for example [`#/welcome?dev`](https://rockysahooart.github.io/underground-mvp/#/welcome?dev)) to open a sheet that switches accounts and controls the simulation. Below, "Dev ›" means that sheet. The demo clock starts on Mon, Nov 2, 2026, 10:00 AM Central.
 
 1. Dev › **Leo Park · teacher**. Offerings › **+**, or Dev › **Create the demo course draft** to skip typing the 8 lessons.
 2. Basics → Curriculum → Price: enter **260**. The preview shows a $39.00 fee and $221.00 earnings.
 3. Preview: every checklist row is green. **Publish course** › **Publish**.
 4. Dev › **Alex Rivera · student**. Discover › search **guitar**: 4 results, including the new course.
-5. Open Leo › **View course**: $260 for 8 lessons.
+5. Open Leo › **See course details**: $260 for 8 lessons.
 6. **Choose a weekly time** › Thursday **5:00 PM** › **Continue to review**.
 7. **Buy with Apple Pay** › **Confirm with Side Button** (simulated) › You're booked.
-8. **Go to Learning**: the next lesson is Thu, Nov 5, 5:00 PM.
+8. **Go to your course**: the next lesson is Thu, Nov 5, 5:00 PM.
 9. Dev › Leo: Today shows the new enrollment; Earnings shows Pending $221.00.
 10. Dev › **Jump to the next lesson start**, open the lesson › **Mark complete and update progress**.
 11. Confirm the skill, write a note, add practice › **Save**.
-12. Dev › Alex: Learning shows "1 of 8 lessons done · 1 of 4 skills confirmed" and the note. Log 15 minutes of practice.
+12. Dev › Alex: Learning shows "1 of 8 lessons · 1 of 4 skills" and the note. Log 15 minutes of practice.
 13. Dev › Leo › Earnings: Available $27.63, Pending $193.37. Dev › **Run Monday payout**: the payout history shows $27.63 on Mon, Nov 9.
 
 The panel can also make the next payment decline, have another student hold a time, teach every remaining lesson (to see a completed course and leave a review), fail a payout, go offline, show empty search results and reset all demo data.

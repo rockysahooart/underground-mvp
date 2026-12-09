@@ -84,7 +84,7 @@ export function S10ChooseTime({ params, query }: ScreenProps) {
           </Button>
           {!selected && (
             <p id="pick-hint" className="bottombar__note center">
-              Choose a time above to continue.
+              Choose a time to continue.
             </p>
           )}
         </>
@@ -94,7 +94,7 @@ export function S10ChooseTime({ params, query }: ScreenProps) {
         <div className="title-block">
           <h1 className="t-l">Pick your {isCourse ? 'weekly ' : ''}time</h1>
           <p className="t-m c-secondary">
-            {isCourse ? `Same time every week for ${off.lessonCount} weeks, starting the week of ${fmtMonthDay(weekStart)}.` : `One ${off.lessonMinutes}-minute lesson.`} Times are in {TZ_LABEL}.
+            {isCourse ? `${off.lessonCount} weeks from ${fmtMonthDay(weekStart)}` : `${off.lessonMinutes} minutes`} · {TZ_LABEL}
           </p>
         </div>
         {days.length > 1 && (
@@ -105,7 +105,7 @@ export function S10ChooseTime({ params, query }: ScreenProps) {
             options={days.map((d) => ({ value: String(d), label: `${WEEKDAYS[d]}s` }))}
           />
         )}
-        {!anyOpen && <InlineAlert tone="warning" title="No weekly times open">Every weekly time is booked or held right now.</InlineAlert>}
+        {!anyOpen && <InlineAlert tone="warning" title="No weekly times open" />}
         <div className="slots" role="radiogroup" aria-label={`${WEEKDAYS[day]} times`}>
           {daySlots.map((s) => (
             <TimeSlot key={s.time} time={fmtHM(s.time)} status={s.status} selected={s.weekday === selDay && s.time === selTime} onSelect={() => pick(s.time)} />
@@ -229,27 +229,22 @@ export function S11ReviewPay({ params, query }: ScreenProps) {
       back
       bottom={
         <>
-          <Button onClick={() => pay('apple_pay_sim')} loading={paying} disabled={payDisabled} describedBy="pay-note" label={`Buy with Apple Pay, total ${fmt(totals.total)}`} icon={undefined}>
+          <Button onClick={() => pay('apple_pay_sim')} loading={paying} disabled={payDisabled} describedBy={guardian || offline ? 'pay-note' : undefined} label={`Buy with Apple Pay, total ${fmt(totals.total)}`} icon={undefined}>
             Buy with <Icon name="apple.logo" size={20} /> Pay
           </Button>
-          <Button variant="plain" onClick={() => pay('card_sim')} disabled={payDisabled} describedBy="pay-note">
+          <Button variant="plain" onClick={() => pay('card_sim')} disabled={payDisabled} describedBy={guardian || offline ? 'pay-note' : undefined}>
             {declined ? 'Use a different card' : 'Pay with card'}
           </Button>
-          <p id="pay-note" className="bottombar__note">
-            {guardian
-              ? 'Guardian approval is not in the prototype. Change the student to an adult to pay.'
-              : offline
-                ? 'You are offline. Payment needs a connection; nothing was charged.'
-                : `You are charged ${fmt(totals.total)} now. ${tFirst} is notified immediately and your lessons appear in Learning.`}
-          </p>
+          {(guardian || offline) && (
+            <p id="pay-note" className="bottombar__note">
+              {guardian ? 'Guardian approval is not in the prototype. Choose an adult student to pay.' : 'You are offline. Nothing was charged.'}
+            </p>
+          )}
         </>
       }
     >
       <div className="stack">
-        <div className="title-block">
-          <h1 className="t-l">Review and pay</h1>
-          <p className="t-m c-secondary">Check your time, then pay once for all {off.type === 'single' ? '' : `${off.lessonCount} `}lesson{off.type === 'single' ? '' : 's'}.</p>
-        </div>
+        <h1 className="t-l">Review and pay</h1>
         {declined && (
           <InlineAlert tone="danger" title="Your card was declined">
             You were not charged. Your {WEEKDAYS[day]} {fmtHM(time)} time is held for {Math.max(1, Math.ceil(remaining / 60000))} more minutes.
@@ -257,13 +252,10 @@ export function S11ReviewPay({ params, query }: ScreenProps) {
         )}
         {holdActive && !declined && (
           <InlineAlert tone="info" title={`Held for ${mins}:${String(secs).padStart(2, '0')}`}>
-            This time is held for you while you pay. If the hold ends, you pick a time again.
+            If the hold ends, you pick a time again.
           </InlineAlert>
         )}
-        <section className="stack-6" aria-labelledby="booking-h">
-          <h2 id="booking-h" className="section-label">
-            Booking
-          </h2>
+        <section className="stack-6" aria-label="Booking">
           <div className="group">
             <ListRow title={off.title} subtitle={`with ${teacher.name} · ${off.lessonCount} one-on-one lesson${off.lessonCount === 1 ? '' : 's'}`} />
             <ListRow
@@ -278,7 +270,7 @@ export function S11ReviewPay({ params, query }: ScreenProps) {
             />
             <ListRow title="Student" subtitle={guardian ? 'Maya (under 18)' : `${me.name} (you)`} value="Change" chevron onClick={() => setStudentPicker(true)} />
           </div>
-          <p className="helper">Booking for someone under 18? Choose them as the student and a parent or guardian account confirms the booking.</p>
+          <p className="helper">Under 18? Choose them as the student.</p>
         </section>
         {guardian && (
           <InlineAlert tone="info" title="Maya gets a linked student profile">
@@ -305,7 +297,7 @@ export function S11ReviewPay({ params, query }: ScreenProps) {
             <span style={{ color: 'var(--text-secondary)' }}>Total</span>
             <span className="tabular">{fmt(totals.total)}</span>
           </div>
-          <p className="t-s c-secondary">Charged today. Free cancellation until 24 hours before lesson 1; after that, untaught lessons are refunded.</p>
+          <p className="t-s c-secondary">Charged today. Free cancellation until 24 hours before lesson 1. After that, untaught lessons are refunded.</p>
         </section>
       </div>
       <Sheet open={studentPicker} title="Who are the lessons for?" onCancel={() => setStudentPicker(false)}>
@@ -415,14 +407,14 @@ function PaymentSheet({ method, total, email, bookingId, onCancel, onDeclined, o
           ['Contact', email],
         ].map(([k, v]) => (
           <div key={k} className="spread" style={{ padding: '14px 0', borderBottom: '1px solid var(--border-default)' }}>
-            <span className="t-s c-secondary" style={{ textTransform: 'uppercase' }}>
+            <span className="t-s c-secondary">
               {k}
             </span>
             <span className="t-m">{v}</span>
           </div>
         ))}
         <div className="spread" style={{ padding: '14px 0 18px' }}>
-          <span className="t-s c-secondary" style={{ textTransform: 'uppercase' }}>
+          <span className="t-s c-secondary">
             Pay Scale by Underground
           </span>
           <span className="t-m semibold">
@@ -495,7 +487,7 @@ export function S13Booked({ params }: ScreenProps) {
     >
       <div className="stack">
         <SuccessHeader title="You're booked">
-          {tFirst} has your enrollment and will see you {dayName}.
+          {tFirst} has your booking.
         </SuccessHeader>
         <div className="group">
           <ListRow
@@ -511,7 +503,7 @@ export function S13Booked({ params }: ScreenProps) {
           <h2 id="prep-h" className="t-m semibold">
             Before {dayName}
           </h2>
-          <p className="t-m c-secondary">Have your {off.instrument.toLowerCase().replace('acoustic ', '')} nearby and download any free tuner app. {tFirst} may send a short welcome message.</p>
+          <p className="t-m c-secondary">Have your {off.instrument.toLowerCase().replace('acoustic ', '')} and a tuner app ready.</p>
         </section>
       </div>
     </Screen>
@@ -569,8 +561,8 @@ export function S14CancelCourse({ params }: ScreenProps) {
           <p className="t-m c-secondary">
             {p.nextLesson
               ? within
-                ? `Your lesson on ${fmtDate(p.nextLesson.scheduledAt)} starts within 24 hours, so it is not refunded. Every later untaught lesson is.`
-                : `Your lesson on ${fmtDate(p.nextLesson.scheduledAt)} is more than 24 hours away, so every untaught lesson is refunded.`
+                ? `${fmtDate(p.nextLesson.scheduledAt)} is within 24 hours and is not refunded. Later lessons are.`
+                : 'Every untaught lesson is refunded.'
               : 'Every lesson has been taught.'}
           </p>
         </div>
@@ -594,7 +586,7 @@ export function S14CancelCourse({ params }: ScreenProps) {
         </section>
         <section className="stack-6">
           <h2 className="section-label" id="reason-h">
-            Reason · Optional
+            Reason (optional)
           </h2>
           <div className="group" role="radiogroup" aria-labelledby="reason-h">
             {REASONS.map((r) => (
@@ -606,7 +598,7 @@ export function S14CancelCourse({ params }: ScreenProps) {
               </button>
             ))}
           </div>
-          <p className="helper">Shared with Scale, not with {sel.firstName(teacher?.name ?? 'your teacher')}.</p>
+          <p className="helper">Not shared with {sel.firstName(teacher?.name ?? 'your teacher')}.</p>
         </section>
       </div>
     </Screen>

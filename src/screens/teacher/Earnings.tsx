@@ -1,7 +1,6 @@
 // Flow 08: T19 Earnings (+ Empty), T20 Booking Earnings (+ Refunded), T21 Payouts (+ Payout Failed).
 import { Screen } from '../../layout/layout';
 import { Button, EmptyState, Group, InlineAlert, ListRow, TransactionRow } from '../../components/ui';
-import { Icon } from '../../components/Icon';
 import { share, useMe, type ScreenProps } from '../../app/hooks';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
@@ -82,7 +81,7 @@ export function T19Earnings() {
           <EmptyState
             icon="dollarsign.circle"
             title="No earnings yet"
-            message="When a student books, their payment shows here as pending. It becomes available as you teach each lesson."
+            message="Payments show here when a student books."
             action={
               <Button variant="gray-elevated" onClick={() => (published ? share(published.title, `/s/course/${published.id}`, () => toast('Link copied', { icon: 'check' })) : navigate('/t/offerings'))}>
                 Share your course
@@ -116,15 +115,7 @@ export function T19Earnings() {
             onClick={() => navigate('/t/payouts')}
           />
         </Group>
-        <section className="card">
-          <p className="hstack t-m semibold">
-            <span className="c-info">
-              <Icon name="info.circle.fill" size={20} />
-            </span>
-            How your money moves
-          </p>
-          <p className="t-m c-secondary">Booked: the student paid. Pending: lessons not yet taught. Available: taught and ready to send. Paid out: sent to your bank every Monday.</p>
-        </section>
+        <p className="helper">Pending until each lesson is taught, then Available. Available is paid out every Monday.</p>
       </div>
     </Screen>
   );
@@ -202,7 +193,7 @@ export function T20BookingEarnings({ params }: ScreenProps) {
               );
             })}
           </Group>
-          <p className="helper">Money moves to Available as you mark each lesson complete. Available money is paid out every Monday.</p>
+          <p className="helper">Released as each lesson is taught. Paid out Mondays.</p>
         </section>
       </div>
     </Screen>

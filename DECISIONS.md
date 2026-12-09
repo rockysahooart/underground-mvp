@@ -94,8 +94,22 @@ A second pass replaced the handoff's visual layer while keeping its layout, cont
 - **Home.** The "Your picks" card became one line under the greeting with an Edit link.
 - **Learning.** The course switcher sits above the summary in enrollment order; the "Lesson N next" badge was removed (the next lesson row says it).
 - **T14 copy.** Attendance helper text now explains the effect to the teacher ("Saved with the lesson for your records. It does not change payment or progress.") instead of citing an internal question number.
-- **Dev panel** opens from a small tab on the left edge, so it no longer overlaps screen titles.
+- **Dev panel** opens from a small tab on the left edge, so it no longer overlaps screen titles. (Superseded: now `?dev`.)
 - **Audit.** axe-core WCAG 2.2 AA: 0 violations on 43 routes (19 student, 19 teacher, 5 public). Rendered type checked: only 28, 17 and 14 px at weights 400 and 600, plus the wordmark.
+
+## Minimal, image-led and two-size pass (December 2026)
+
+- **Copy.** Subtitles that repeated the title or step were removed on every screen; StepIndicator shows only "Step N of M" (the step name moved to the progress bar's accessible label). Welcome is the title "Music starts here.", the subtitle "Find a teacher or share what you know.", Get started and Sign in, with no eyebrow. Pricing, refund terms, qualifications, payment details and course requirements were shortened, never removed.
+- **Appearance.** Light is the default regardless of the system setting. Account › Appearance (Light, Dark, Match device) is stored in `underground:appearance` and applied by an inline script in `index.html` before first paint. `prefers-color-scheme` is used only when Match device is chosen.
+- **Demo tools.** The left-edge Dev tab was removed. The panel opens only with `?dev` on any hash route, loads as a separate lazy chunk, and closing it removes the parameter.
+- **Focus.** `:focus-visible` keeps its 2 px ring for keyboard users. The app records the last input type on `<html data-input>`; after pointer or touch input the ring is hidden, and headings focused by the router (`tabindex=-1`) never show it.
+- **Imagery.** Photos are used only where they match the subject: Welcome, learn/teach photo cards, instrument tiles (S01, S04), course cards and details, a teaching image behind the initials on S07, and thumbnails on Learning and Offerings. Teacher rows keep initials, because reusing one guitar photo for every guitar teacher said nothing. Instruments without a matching photo stay as chips. No new images were downloaded; the eight existing CC0 WebP files are reused, lazy-loaded with reserved dimensions, with `fetchpriority=high` on the Welcome image and a neutral fill if one fails.
+- **Radius and depth.** Tokens: `--radius-control` 4, `--radius-surface` 4, `--radius-image` 2, `--radius-overlay` 12 (sheets and action sheets), `--radius-full` for circles only. Old 8/12/16/22/28 tokens were removed. No pill buttons. The glossy inset highlight and stacked shadows were removed; controls carry a hairline, and only overlays cast one soft shadow. The floating capsule tab bar became a docked flat bar with a hairline top edge.
+- **Type.** Two size tokens, `--text-display` 1.5rem (24 px) and `--text-body` 0.9375rem (15 px), with `--lh-display` and `--lh-body`. The root is `font-size: 100%`, so the browser's text-size setting scales everything; the previous `-apple-system-body` root font was removed because it would add a third, device-dependent size. `.t-s` remains as a semantic class for supporting text but has the body size. Uppercase labels on the payment sheet became sentence case.
+- **Exception.** Text-entry fields render at 16 px on touch-only Apple devices (`@supports (-webkit-touch-callout: none)`), because iOS Safari zooms the page when a field under 16 px is focused. Documented in `base.css`.
+- **Welcome photo** is sized to the viewport (`clamp(200px, 48dvh, 440px)`) so the title stays above the buttons on a 375 × 667 iPhone.
+- **Offerings** cards use a 48 px thumbnail instead of a 21:9 photo; the teacher already knows their courses.
+- **Audit.** axe-core WCAG 2.2 AA: 0 violations on 35 routes (16 student, 19 teacher). Computed-style audit of 41 routes: only 15 px and 24 px. No horizontal overflow at 375 or 390 px; no clipping at 125% text size.
 
 ## Not built (out of MVP scope per chapter 02)
 

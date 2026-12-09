@@ -59,7 +59,7 @@ export function T12Today() {
             <p className="t-brand">Scale</p>
             <span className="hstack">
               <GlassButton icon="bell" label={unread ? `Notifications, ${unread} unread` : 'Notifications'} badge={unread > 0} onClick={() => navigate('/notifications')} />
-              <button type="button" className="glass glass-btn" aria-label="Account" onClick={() => navigate('/account')} style={{ fontWeight: 600, fontSize: 'var(--fs-s)', color: 'var(--accent-gold-text)' }}>
+              <button type="button" className="glass glass-btn" aria-label="Account" onClick={() => navigate('/account')} style={{ fontWeight: 600, fontSize: 'var(--text-body)', color: 'var(--accent-gold-text)' }}>
                 {sel.initials(me.name)}
               </button>
             </span>
@@ -78,8 +78,9 @@ export function T12Today() {
                 </h2>
               </div>
               <p className="t-m c-secondary">
-                {name} booked {off.title} · {WEEKDAYS[e.weekday]}s at {fmtHM(e.startTime)}, {e.format === 'online' ? 'online' : 'in person'}, starting {fmtMonthDay(sel.lessonsOf(db, e.id)[0]?.scheduledAt ?? e.startedAt)}. Paid{' '}
-                {fmt(pay?.amountCents ?? 0)}.
+                {name} · {off.title}
+                <br />
+                {WEEKDAYS[e.weekday]}s at {fmtHM(e.startTime)} from {fmtMonthDay(sel.lessonsOf(db, e.id)[0]?.scheduledAt ?? e.startedAt)} · {e.format === 'online' ? 'Online' : 'In person'} · Paid {fmt(pay?.amountCents ?? 0)}
               </p>
               <div>
                 <button type="button" className="link-btn" onClick={() => navigate(`/t/students/${e.studentUserId}`)}>
@@ -95,10 +96,10 @@ export function T12Today() {
               <h2 id="first-h" className="t-m semibold">
                 {draft ? 'Finish your first course' : 'Publish your first course'}
               </h2>
-              <p className="t-m c-secondary">{draft ? `${draft.title || 'Your draft'} is saved. Publish it so students can find and book you.` : 'Students can find and book you once a course is live. It takes about five minutes.'}</p>
+              <p className="t-m c-secondary">{draft ? `${draft.title || 'Your draft'} is saved.` : 'Students can book you once a course is live.'}</p>
             </div>
             <Button onClick={() => navigate(draft ? `/t/builder/${draft.id}/basics` : '/t/builder/new/basics')}>{draft ? 'Continue your draft' : 'Create a course'}</Button>
-            {tp?.idStatus !== 'passed' && <p className="t-s c-secondary">Your ID check must pass before you publish. You can start it from the last step.</p>}
+            {tp?.idStatus !== 'passed' && <p className="t-s c-secondary">Your ID check must pass first.</p>}
           </section>
         )}
         {!hasStudents && live.length > 0 && (
@@ -131,7 +132,7 @@ export function T12Today() {
               </div>
             ) : (
               <div className="card">
-                <p className="t-m c-secondary">No lessons in the next 7 days.</p>
+                <p className="t-m c-secondary">No lessons this week.</p>
               </div>
             )}
           </section>
@@ -184,7 +185,7 @@ export function T12Today() {
               </div>
             ) : (
               <div className="card">
-                <p className="t-m c-secondary">Practice logs and messages from students show up here.</p>
+                <p className="t-m c-secondary">Nothing new.</p>
               </div>
             )}
           </section>
@@ -277,7 +278,7 @@ export function T13Schedule({ query }: ScreenProps) {
           <EmptyState
             icon="calendar"
             title={`Nothing on ${WEEKDAYS[wd]}`}
-            message="You have no lessons or open times this day. Students can only book inside your weekly windows."
+            message="Students book inside your weekly windows."
             action={
               <Button variant="gray-elevated" onClick={() => navigate('/t/availability')}>
                 Edit availability
@@ -376,7 +377,7 @@ export function T15Students() {
             })}
           </Group>
         )}
-        <p className="helper">Students appear here after their first booking. You see the name, level and what they booked; contact details stay private.</p>
+        <p className="helper">Contact details stay private.</p>
       </div>
     </Screen>
   );
@@ -583,8 +584,8 @@ export function T14SessionDetail({ params }: ScreenProps) {
         </Button>
         <p id="complete-note" className="bottombar__note">
           {started
-            ? `Completing releases ${fmt(txn?.netCents ?? 0)} to Available${off.type === 'single' ? '.' : ` and shares your notes with ${first}.`}`
-            : `Available from ${fmtDate(lesson.scheduledAt)} at ${fmtTime(lesson.scheduledAt)}, when the lesson starts.`}
+            ? `Releases ${fmt(txn?.netCents ?? 0)} to Available.`
+            : `Available when the lesson starts, ${fmtDate(lesson.scheduledAt)} at ${fmtTime(lesson.scheduledAt)}.`}
         </p>
       </>
     );
@@ -593,7 +594,7 @@ export function T14SessionDetail({ params }: ScreenProps) {
       <>
         <Button onClick={() => setProgress(true)}>Update progress</Button>
         <p className="bottombar__note">
-          Taught {fmtMonthDay(lesson.taughtAt ?? lesson.scheduledAt)} · {fmt(txn?.netCents ?? 0)} released to your earnings.
+          Taught {fmtMonthDay(lesson.taughtAt ?? lesson.scheduledAt)} · {fmt(txn?.netCents ?? 0)} released
         </p>
       </>
     );
@@ -628,7 +629,7 @@ export function T14SessionDetail({ params }: ScreenProps) {
         </section>
         {req?.status === 'pending' && req.expiresAt > t && (
           <InlineAlert tone="info" title={`Waiting for ${first} to accept`}>
-            New time {fmtDateTime(req.proposedAt)}. If {first} declines or does not answer by {fmtDateTime(req.expiresAt)}, the lesson stays at the original time.
+            New time {fmtDateTime(req.proposedAt)}. No answer by {fmtDateTime(req.expiresAt)} keeps the original time.
           </InlineAlert>
         )}
         {joinOpen && (
@@ -785,7 +786,7 @@ function RescheduleSheet({ db, enr, fromLesson, teacherId, t, onClose }: { db: D
               Message to {first} (optional)
             </label>
             <textarea id="resched-msg" className="plain-input" rows={3} placeholder={`Message to ${first} (optional)`} value={msg} onChange={(e) => setMsg(e.target.value)} />
-            <p className="helper">Only open times inside your windows are shown. {first} has 48 hours to accept; if they decline or do not answer, the lesson stays at the original time.</p>
+            <p className="helper">{first} has 48 hours to accept. Otherwise the original time stays.</p>
           </div>
         </>
       )}
@@ -885,7 +886,7 @@ export function T18UpdateProgress({ lesson, enr, onClose }: { lesson: Lesson; en
             </div>
           )}
         </section>
-        <p className="helper">Nothing is required. Save sends whatever is filled and notifies {first}.</p>
+        <p className="helper">Everything is optional. Save notifies {first}.</p>
       </Sheet>
       <ActionSheet
         open={discard}
@@ -926,9 +927,8 @@ export function T17EditAvailability() {
     <Screen title="Availability" navTitle back bottom={<Button onClick={save}>Save changes</Button>}>
       <div className="stack">
         <InlineAlert tone="info" title="Booked times stay booked">
-          Changes apply to new bookings only.
-          {keeps.length ? ` ${keeps.map((e) => `${sel.firstName(studentName(db, e.studentUserId))} keeps ${WEEKDAYS[e.weekday]}s at ${fmtHM(e.startTime)}`).join('; ')}.` : ''} To move an existing lesson, request a reschedule from the
-          lesson.
+          Changes apply to new bookings.
+          {keeps.length ? ` ${keeps.map((e) => `${sel.firstName(studentName(db, e.studentUserId))} keeps ${WEEKDAYS[e.weekday]}s at ${fmtHM(e.startTime)}`).join('; ')}.` : ''}
         </InlineAlert>
         <section className="stack-6">
           <h2 className="section-label">Weekly windows</h2>

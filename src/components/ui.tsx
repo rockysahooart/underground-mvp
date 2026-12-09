@@ -214,10 +214,11 @@ export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: R
 export function StepIndicator({ total, current, label }: { total: number; current: number; label: string }) {
   return (
     <div className="steps">
+      {/* The screen title already names the step, so only the position is shown. */}
       <p className="t-s c-secondary">
-        Step {current} of {total} · {label}
+        Step {current} of {total}
       </p>
-      <div className="steps__bar" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current} aria-label={`Step ${current} of ${total}`}>
+      <div className="steps__bar" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current} aria-label={`Step ${current} of ${total}: ${label}`}>
         {Array.from({ length: total }, (_, i) => (
           <span key={i} className={`steps__seg${i < current ? ' steps__seg--on' : ''}`} />
         ))}
@@ -401,7 +402,7 @@ export function SuccessHeader({ title, children }: { title: string; children: Re
 /* ---------- Empty state, skeleton ---------- */
 export function EmptyState({ icon, title, message, action, secondary, inCard }: { icon: string; title: string; message: ReactNode; action?: ReactNode; secondary?: ReactNode; inCard?: boolean }) {
   return (
-    <div className="empty" style={inCard ? { background: 'var(--bg-elevated)', borderRadius: 16 } : undefined}>
+    <div className="empty" style={inCard ? { background: 'var(--bg-elevated)', borderRadius: 'var(--radius-surface)' } : undefined}>
       <span className="icon-circle icon-circle--lg" aria-hidden="true">
         <Icon name={icon} size={30} />
       </span>

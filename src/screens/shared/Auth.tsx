@@ -1,9 +1,9 @@
 // Flow 01 entry screens: A01 Welcome, A02 Create Account, A03 Choose Role, A04 Sign In.
 import { useRef, useState } from 'react';
 import { Screen } from '../../layout/layout';
-import { Button, ListRow, TextField } from '../../components/ui';
+import { Button, TextField } from '../../components/ui';
 import { Icon } from '../../components/Icon';
-import { Photo } from '../../components/Photo';
+import { Photo, type PhotoKey } from '../../components/Photo';
 import { navigate } from '../../router/hashRouter';
 import { chooseRole, createAccount, signIn, signInWithApple } from '../../services';
 import { useDB } from '../../data/store';
@@ -43,18 +43,25 @@ function useApple(role: Role | null = null) {
 }
 
 /** The two ways to use Underground. Choosing one moves on at once: no separate Continue. */
-const ROLE_OPTIONS: { value: Role; title: string; sub: string }[] = [
-  { value: 'student', title: 'I want to learn', sub: 'Find a teacher and book a weekly lesson' },
-  { value: 'teacher', title: 'I want to teach', sub: 'Publish a course, take bookings, get paid' },
+const ROLE_OPTIONS: { value: Role; title: string; sub: string; photo: PhotoKey }[] = [
+  { value: 'student', title: 'Learn', sub: 'Find a teacher, book weekly lessons', photo: 'guitar-hands' },
+  { value: 'teacher', title: 'Teach', sub: 'Publish a course, get paid', photo: 'piano' },
 ];
 
 function RoleList({ onChoose }: { onChoose: (r: Role) => void }) {
   return (
-    <div className="group" role="list" aria-label="How you will use Underground">
+    <div className="stack-12">
       {ROLE_OPTIONS.map((o) => (
-        <div role="listitem" key={o.value}>
-          <ListRow title={o.title} subtitle={o.sub} chevron onClick={() => onChoose(o.value)} />
-        </div>
+        <button key={o.value} type="button" className="photo-card" onClick={() => onChoose(o.value)}>
+          <span className="photo-card__media">
+            <Photo name={o.photo} eager sizes="(max-width: 430px) 100vw, 430px" />
+          </span>
+          <span className="photo-card__text">
+            <span className="t-m semibold">{o.title}</span>
+            <span className="t-s c-secondary">{o.sub}</span>
+          </span>
+          <Icon name="chevron.right" size={16} />
+        </button>
       ))}
     </div>
   );
@@ -83,9 +90,8 @@ function A01Welcome() {
           <Photo name="welcome" eager />
         </div>
         <div className="title-block">
-          <p className="t-s semibold c-secondary">Scale by Underground</p>
           <h1 className="t-l">Music starts here.</h1>
-          <p className="t-m c-secondary">Find your next music teacher, learn at your pace, or share your skills with students.</p>
+          <p className="t-m c-secondary">Find a teacher or share what you know.</p>
         </div>
       </div>
     </Screen>
@@ -121,7 +127,6 @@ function A04SignIn() {
           <Button onClick={submit} loading={loading}>
             Sign in
           </Button>
-          <p className="bottombar__note">You return to the role and tab you used last.</p>
         </>
       }
     >
@@ -132,11 +137,11 @@ function A04SignIn() {
           submit();
         }}
       >
-        <h1 className="t-l">Welcome back</h1>
+        <h1 className="t-l">Sign in</h1>
         <Button variant="gray" onClick={apple.run} loading={apple.loading} icon={AppleIcon}>
           Sign in with Apple
         </Button>
-        <p className="t-s c-secondary center">or use your email</p>
+        <p className="t-s c-secondary center">or</p>
         <TextField
           label="Email"
           type="email"
@@ -167,7 +172,7 @@ function A04SignIn() {
             Forgot password?
           </button>{' '}
           <span id="forgot-soon" className="t-s c-tertiary">
-            Coming soon
+            Not available yet
           </span>
         </div>
         <button type="submit" hidden />
@@ -228,7 +233,7 @@ function A02CreateAccount({ role }: { role: Role | null }) {
           <Button onClick={submit} loading={loading} disabled={emailInUse} describedBy={emailInUse ? 'in-use' : undefined}>
             Create account
           </Button>
-          <p className="bottombar__note">By creating an account you agree to the Terms and Privacy Policy.</p>
+          <p className="bottombar__note">You agree to the Terms and Privacy Policy.</p>
         </>
       }
     >
@@ -240,14 +245,11 @@ function A02CreateAccount({ role }: { role: Role | null }) {
         }}
         noValidate
       >
-        <div className="title-block">
-          <h1 className="t-l">Create your account</h1>
-          <p className="t-m c-secondary">{role === 'teacher' ? 'Next, you set up your teaching profile.' : role === 'student' ? 'Next, tell us what you want to play.' : 'Then choose how you will use Underground.'}</p>
-        </div>
+        <h1 className="t-l">Create your account</h1>
         <Button variant="gray" onClick={apple.run} loading={apple.loading} icon={AppleIcon}>
           Continue with Apple
         </Button>
-        <p className="t-s c-secondary center">or use your email</p>
+        <p className="t-s c-secondary center">or</p>
         <TextField ref={refs.name} label="Full name" autoComplete="name" enterKeyHint="next" value={name} onChange={setName} onBlur={blur('name')} error={show('name')} />
         <TextField ref={refs.email} label="Email" type="email" inputMode="email" autoComplete="email" enterKeyHint="next" value={email} onChange={setEmail} onBlur={blur('email')} error={show('email')} />
         <TextField
@@ -271,7 +273,7 @@ function A02CreateAccount({ role }: { role: Role | null }) {
           onChange={setDob}
           onBlur={blur('dob')}
           error={show('dob')}
-          helper="Used to confirm your age. Students under 18 book with a parent or guardian."
+          helper="Under 18? A parent or guardian books for you."
           max="2026-12-31"
         />
         {emailInUse && (
@@ -292,10 +294,7 @@ function A03Start() {
   return (
     <Screen title="What brings you here?" back>
       <div className="stack">
-        <div className="title-block">
-          <h1 className="t-l">What brings you here?</h1>
-          <p className="t-m c-secondary">Choose one to start. You can add the other later in Account.</p>
-        </div>
+        <h1 className="t-l">What brings you here?</h1>
         <RoleList onChoose={(r) => navigate(`/signup?role=${r}`)} />
       </div>
     </Screen>
@@ -306,12 +305,9 @@ function A03ChooseRole() {
   const db = useDB();
   const me = sel.currentUser(db);
   return (
-    <Screen title="How will you use Underground?" back>
+    <Screen title="What brings you here?" back>
       <div className="stack">
-        <div className="title-block">
-          <h1 className="t-l">How will you use Underground?</h1>
-          <p className="t-m c-secondary">Choose one to start. You can add the other later in Account.</p>
-        </div>
+        <h1 className="t-l">What brings you here?</h1>
         <RoleList
           onChoose={(r) => {
             if (!me) return;

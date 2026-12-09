@@ -72,19 +72,26 @@ export function S07TeacherProfile({ params }: ScreenProps) {
       bottom={<Button onClick={() => navigate(`/s/course/${featured.id}`)}>{featured.type === 'single' ? 'See lesson details' : 'See course details'}</Button>}
     >
       <div className="stack">
-        <div className="stack-8" style={{ alignItems: 'center', textAlign: 'center' }}>
-          <Avatar initials={sel.initials(u!.name)} large />
-          <h1 className="t-l" style={{ marginTop: 4 }}>
-            {u!.name}
-          </h1>
-          <p className="t-m c-secondary">
-            Independent {tp!.instruments[0]?.toLowerCase()} teacher · {where}
-          </p>
-          <div className="hstack wrap" style={{ justifyContent: 'center' }}>
+        <div className="profile-head">
+          <div className="hero-media profile-head__media" aria-hidden="true">
+            <Photo name={photoFor(tp!.instruments[0] ?? '')} eager />
+          </div>
+          <div className="profile-head__avatar">
+            <Avatar initials={sel.initials(u!.name)} large />
+          </div>
+        </div>
+        <div className="stack-8">
+          <div className="title-block">
+            <h1 className="t-l">{u!.name}</h1>
+            <p className="t-m c-secondary">
+              {tp!.instruments.slice(0, 2).join(' and ')} · {where}
+            </p>
+          </div>
+          <div className="hstack wrap">
             {tp!.idStatus === 'passed' && <Badge tone="success">ID verified</Badge>}
             {tp!.backgroundCheck === 'passed' && <Badge tone="success">Background check</Badge>}
             {!r.show && <Badge tone="gold">New teacher</Badge>}
-            {tp!.teachingSince && <span className="t-s c-secondary">Teaching since {tp!.teachingSince}</span>}
+            {tp!.teachingSince && <span className="t-s c-secondary">Since {tp!.teachingSince}</span>}
           </div>
         </div>
         <div className="card" style={{ flexDirection: 'row', justifyContent: 'space-between', textAlign: 'center' }}>
@@ -144,10 +151,10 @@ export function S07TeacherProfile({ params }: ScreenProps) {
             ))}
           </section>
         )}
-        <Group label="Questions before booking?" labelId="q-h">
+        <Group>
           <ListRow
             title={`Message ${sel.firstName(u!.name)}`}
-            subtitle={tp!.replyTime ? `Usually replies in ${tp!.replyTime}` : 'Ask about level, gear or times'}
+            subtitle={tp!.replyTime ? `Replies in ${tp!.replyTime}` : undefined}
             chevron
             onClick={() => navigate(`/messages/${getOrCreateThread(me.id, id)}`)}
           />
@@ -213,7 +220,7 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
           Choose a weekly time
         </Button>
         <p id="preview-note" className="bottombar__note">
-          Preview: booking is disabled.
+          Booking is off in preview.
         </p>
       </>
     );
@@ -240,7 +247,7 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
           {notified ? 'We will notify you' : 'Notify me when a time opens'}
         </Button>
         <p className="bottombar__note">
-          {first} has {off.capacity} students at capacity. You get one notification when a time opens; it is not held for you.
+          {first} is full ({off.capacity} students). You get one alert when a time opens; it is not held.
         </p>
       </>
     );
@@ -258,9 +265,7 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
       <div className="stack">
         {preview && (
           <div className="preview-banner">
-            <InlineAlert tone="info" title="Preview">
-              This is what students see. Booking is disabled.
-            </InlineAlert>
+            <InlineAlert tone="info" title="Student preview" />
           </div>
         )}
         <div className="hero-media" aria-hidden="true" style={{ aspectRatio: '16 / 9' }}>
@@ -287,7 +292,7 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
         {skills.length > 0 && (
           <section className="stack-6" aria-labelledby="outcomes-h">
             <h2 id="outcomes-h" className="section-label">
-              What you'll be able to do
+              You'll learn to
             </h2>
             <ul className="group">
               {skills.map((s) => (
@@ -299,7 +304,7 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
                 </li>
               ))}
             </ul>
-            <p className="helper">{first} confirms each skill with you during lessons. These become your milestones.</p>
+            <p className="helper">{first} confirms each skill in a lesson.</p>
           </section>
         )}
         {items.length > 0 && (
@@ -323,8 +328,6 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
               {items.length > 4 && (
                 <ListRow
                   title={showAll ? 'Show fewer lessons' : `Show all ${items.length} lessons`}
-                  subtitle={showAll ? undefined : `Lessons 5 to ${items.length}`}
-                  value={showAll ? undefined : `${items.length - 4} more`}
                   chevron
                   onClick={() => setShowAll((s) => !s)}
                 />
@@ -336,14 +339,14 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
           <h2 id="before-h" className="t-m semibold">
             Before you start
           </h2>
-          <p className="t-m c-secondary">{off.beforeYouStart ?? `Bring your instrument. No instrument yet? Ask ${first} in Messages before booking and they will suggest a starter model.`}</p>
+          <p className="t-m c-secondary">{off.beforeYouStart ?? `Bring your instrument. No instrument yet? Ask ${first} before booking.`}</p>
         </section>
         <section className="text-section" aria-labelledby="cancel-h">
           <h2 id="cancel-h" className="t-m semibold">
             Cancellation and refunds
           </h2>
           <p className="t-m c-secondary">
-            Free cancellation until 24 hours before lesson 1. After that, untaught lessons are refunded at {fmt(off.pricePerLessonCents)} each when you cancel more than 24 hours before the next lesson.
+            Free until 24 hours before lesson 1. After that, untaught lessons are refunded at {fmt(off.pricePerLessonCents)} each if you cancel more than 24 hours before the next one.
           </p>
         </section>
         {r.count > 0 && !preview && (
@@ -365,7 +368,6 @@ export function S09Reviews({ params }: ScreenProps) {
   const { db } = useMe();
   const [sort, setSort] = useState<'recent' | 'high' | 'low'>('recent');
   const id = params.teacherId;
-  const teacher = sel.user(db, id);
   const all = db.reviews.filter((x) => x.teacherId === id);
   const r = sel.rating(db, id);
   const list = [...all].sort((a, b) => (sort === 'recent' ? b.createdAt - a.createdAt : sort === 'high' ? b.rating - a.rating || b.createdAt - a.createdAt : a.rating - b.rating || b.createdAt - a.createdAt));
@@ -411,7 +413,7 @@ export function S09Reviews({ params }: ScreenProps) {
             <ReviewCard key={x.id} r={x} showCourse />
           ))}
         </div>
-        <p className="helper">Only students who completed a booked lesson can leave a review. {sel.firstName(teacher?.name ?? 'The teacher')} can reply once.</p>
+        <p className="helper">Reviews come only from completed lessons.</p>
       </div>
     </Screen>
   );

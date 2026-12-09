@@ -44,7 +44,7 @@ function HomeFirstVisit() {
     })
     .sort((a, b) => sel.rating(db, b).count - sel.rating(db, a).count)
     .slice(0, 3);
-  const picks = [...sp.instruments, ...sp.genres, sel.STUDENT_LEVEL_LABEL[sp.level], sp.format === 'either' ? 'Online or in person' : sp.format === 'online' ? 'Online' : 'In person'];
+  const picks = [...sp.instruments, sel.STUDENT_LEVEL_LABEL[sp.level]];
   const levelWord = sel.LEVEL_LABEL[level].toLowerCase();
   return (
     <Screen title="Home" noNav>
@@ -52,9 +52,9 @@ function HomeFirstVisit() {
         <div className="stack-12">
           <Header db={db} userId={me.id} />
           <div className="title-block">
-            <h1 className="t-l">Welcome, {sel.firstName(me.name)}</h1>
+            <h1 className="t-l">Hi {sel.firstName(me.name)}</h1>
             <p className="t-s c-secondary">
-              Picked for you: {picks.join(' · ')}.{' '}
+              {picks.join(' · ')}{' '}
               <button type="button" className="link-btn link-btn--inline" onClick={() => navigate('/s/onboarding/interests')} aria-label="Edit your picks">
                 Edit
               </button>
@@ -70,13 +70,13 @@ function HomeFirstVisit() {
             inCard
             icon="magnifyingglass"
             title="No matches yet"
-            message="Nothing matches your picks right now. Try another instrument or level, or browse everything in Discover."
+            message="Try another instrument or level."
             action={<Button onClick={() => navigate('/s/onboarding/interests')}>Edit your picks</Button>}
           />
         ) : null}
         {courses.length > 0 && (
           <section className="stack-12">
-            <SectionHeader title={`Start with a ${levelWord} course`} />
+            <SectionHeader title={`${sel.LEVEL_LABEL[level]} courses`} />
             {courses.slice(0, 3).map((o) => (
               <CourseCard key={o.id} db={db} off={o} onOpen={() => navigate(`/s/course/${o.id}`)} />
             ))}
@@ -84,7 +84,7 @@ function HomeFirstVisit() {
         )}
         {teachers.length > 0 && (
           <section className="stack-12">
-            <SectionHeader title={`Teachers who take ${levelWord}s`} />
+            <SectionHeader title={`Teachers for ${levelWord}s`} />
             {teachers.map((id) => (
               <TeacherCard key={id} db={db} teacherId={id} onOpen={() => navigate(`/s/teacher/${id}`)} />
             ))}
@@ -171,7 +171,7 @@ function HomeBooked() {
           );
         })}
         {assignments.length > 0 && (
-          <Group label="Keep practicing" labelId="kp">
+          <Group label="Practice" labelId="kp">
             {assignments.map((a) => (
               <ListRow
                 key={a.id}
@@ -186,7 +186,7 @@ function HomeBooked() {
         )}
         {more.length > 0 && (
           <section className="stack-12">
-            <SectionHeader title={`More for ${sel.LEVEL_LABEL[level].toLowerCase()}s`} />
+            <SectionHeader title="More courses" />
             {more.map((o) => (
               <CourseCard key={o.id} db={db} off={o} onOpen={() => navigate(`/s/course/${o.id}`)} />
             ))}
@@ -194,7 +194,7 @@ function HomeBooked() {
         )}
         {!more.length && (
           <div className="group">
-            <ListRow title="Find another course" subtitle="Browse teachers and courses in Discover" chevron onClick={() => navigate('/s/discover')} />
+            <ListRow title="Find another course" chevron onClick={() => navigate('/s/discover')} />
           </div>
         )}
       </div>

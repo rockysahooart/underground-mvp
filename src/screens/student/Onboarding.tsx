@@ -7,6 +7,11 @@ import { useMe } from '../../app/hooks';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
 import { GENRES, INSTRUMENTS } from '../../data/seed';
+import { Photo, type PhotoKey } from '../../components/Photo';
+
+/** Instruments with a matching photo are shown as photo tiles; the rest stay as chips (no stand-in photos). */
+const INSTRUMENT_PHOTO: Record<string, PhotoKey> = { Guitar: 'guitar-hands', Piano: 'piano', Voice: 'voice', Ukulele: 'ukulele', Drums: 'drums', 'Music theory': 'theory' };
+const PICTURED = Object.keys(INSTRUMENT_PHOTO);
 import { saveInterests, saveLevelFormat } from '../../services';
 import type { Format, StudentLevel } from '../../data/schema';
 
@@ -17,6 +22,10 @@ export function S01Interests() {
   const [genres, setGenres] = useState<string[]>(sp?.genres ?? []);
   const [error, setError] = useState(false);
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const pick = (i: string) => {
+    toggle(instruments, setInstruments, i);
+    setError(false);
+  };
   const next = () => {
     if (!instruments.length) {
       setError(true);
@@ -29,23 +38,25 @@ export function S01Interests() {
     <Screen title="What do you want to play?" back trailing={<GlassText onClick={() => navigate('/s/onboarding/level')}>Skip</GlassText>} bottom={<Button onClick={next}>Next: Your level</Button>}>
       <div className="stack">
         <StepIndicator total={2} current={1} label="What you want to play" />
-        <div className="title-block">
-          <h1 className="t-l">What do you want to play?</h1>
-          <p className="t-m c-secondary">Pick one or more. We use this to suggest teachers and courses.</p>
-        </div>
-        <div className="stack-6">
-          <h2 className="sr-only">Instruments</h2>
-          <div className="chips" role="group" aria-label="Instruments" aria-describedby={error ? 'instr-err' : undefined}>
-            {INSTRUMENTS.map((i) => (
-              <Chip
-                key={i}
-                label={i}
-                selected={instruments.includes(i)}
-                onToggle={() => {
-                  toggle(instruments, setInstruments, i);
-                  setError(false);
-                }}
-              />
+        <h1 className="t-l">What do you want to play?</h1>
+        <div className="stack-12">
+          <div className="tile-grid" role="group" aria-label="Instruments" aria-describedby={error ? 'instr-err' : undefined}>
+            {PICTURED.map((i) => {
+              const on = instruments.includes(i);
+              return (
+                <button key={i} type="button" className="tile tile--photo" aria-pressed={on} onClick={() => pick(i)}>
+                  <Photo name={INSTRUMENT_PHOTO[i]} eager sizes="(max-width: 430px) 50vw, 215px" />
+                  <span className="t-m semibold">{i}</span>
+                  <span className="tile__check" aria-hidden="true">
+                    {on && <Icon name="checkmark" size={14} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="chips" role="group" aria-label="More instruments">
+            {INSTRUMENTS.filter((i) => !PICTURED.includes(i)).map((i) => (
+              <Chip key={i} label={i} selected={instruments.includes(i)} onToggle={() => pick(i)} />
             ))}
           </div>
           {error && (
@@ -57,7 +68,7 @@ export function S01Interests() {
         </div>
         {instruments.length > 0 && (
           <div className="stack-6 reveal">
-            <h2 className="section-label">Any styles you like? Optional</h2>
+            <h2 className="section-label">Styles (optional)</h2>
             <div className="chips" role="group" aria-label="Genres, optional">
               {GENRES.map((g) => (
                 <Chip key={g} label={g} selected={genres.includes(g)} onToggle={() => toggle(genres, setGenres, g)} />
@@ -71,14 +82,10 @@ export function S01Interests() {
 }
 
 const LEVELS: { value: StudentLevel; title: string; sub: string }[] = [
-  { value: 'never', title: 'Never played', sub: 'I am starting from zero' },
+  { value: 'never', title: 'Never played', sub: '' },
   { value: 'basics', title: 'Know a few basics', sub: 'A few chords or songs' },
   { value: 'comfortable', title: 'Comfortable', sub: 'I play regularly' },
-  {
-    value: 'advanced',
-    title: 'Advanced',
-    sub: 'Working on technique or performance',
-  },
+  { value: 'advanced', title: 'Advanced', sub: 'Technique or performance' },
 ];
 
 export function S02LevelFormat() {
@@ -103,16 +110,16 @@ export function S02LevelFormat() {
             <button key={l.value} type="button" role="radio" aria-checked={level === l.value} className="row" onClick={() => setLevel(l.value)}>
               <span className="row__text">
                 <span className="row__title">{l.title}</span>
-                <span className="row__subtitle">{l.sub}</span>
+                {l.sub && <span className="row__subtitle">{l.sub}</span>}
               </span>
               <Radio on={level === l.value} />
             </button>
           ))}
         </div>
         <div className="stack-12">
-          <h2 className="t-m semibold">How do you want to learn?</h2>
+          <h2 className="t-m semibold">Lessons</h2>
           <Segmented
-            label="How do you want to learn"
+            label="Lessons"
             value={format}
             onChange={setFormat}
             options={[
@@ -126,7 +133,6 @@ export function S02LevelFormat() {
               <div className="group">
                 <ListRow
                   title={area ? `Near ${area}` : 'No location set'}
-                  subtitle="From your approximate location"
                   value="Change"
                   chevron
                   onClick={() => {
@@ -135,7 +141,7 @@ export function S02LevelFormat() {
                   }}
                 />
               </div>
-              <p className="helper">Location is used only to sort in-person teachers by distance. Exact address is never shared.</p>
+              <p className="helper">Used only to sort in-person teachers. Never shared.</p>
             </div>
           )}
         </div>
@@ -152,7 +158,7 @@ export function S02LevelFormat() {
           },
         }}
       >
-        <TextField label="City or neighborhood" value={draftArea} onChange={setDraftArea} autoComplete="address-level2" enterKeyHint="done" helper="Leave empty to skip. Only in-person teachers use it." />
+        <TextField label="City or neighborhood" value={draftArea} onChange={setDraftArea} autoComplete="address-level2" enterKeyHint="done" helper="Optional." />
       </Sheet>
     </Screen>
   );

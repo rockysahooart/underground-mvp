@@ -1,7 +1,8 @@
 // Shared screens for both roles: A05 Notifications, A06 Messages, A07 Account, A08 Delete Account.
 import { useEffect, useRef, useState } from 'react';
 import { ActionSheet, Alert, GlassButton, GlassText, Screen } from '../../layout/layout';
-import { Avatar, Button, EmptyState, Group, InlineAlert, ListRow } from '../../components/ui';
+import { Avatar, Button, EmptyState, Group, InlineAlert, ListRow, Segmented } from '../../components/ui';
+import { setAppearance, useAppearance } from '../../data/appearance';
 import { ReportSheet } from '../../components/ReportSheet';
 import { Icon } from '../../components/Icon';
 import { useMe, type ScreenProps } from '../../app/hooks';
@@ -71,7 +72,7 @@ function A05Notifications(_: ScreenProps) {
   return (
     <Screen title="Notifications" navTitle back trailing={<GlassText onClick={() => notInPrototype('Notification settings')}>Settings</GlassText>}>
       <div className="stack">
-        {!groups.length && <EmptyState icon="bell" title="No notifications yet" message="Bookings, lesson notes, reschedule requests and messages show up here." />}
+        {!groups.length && <EmptyState icon="bell" title="No notifications yet" message="Bookings, notes and messages show up here." />}
         {groups.map((g) => (
           <section key={g.label} className="stack-6" aria-labelledby={`ng-${g.label}`}>
             <h2 id={`ng-${g.label}`} className="section-label">
@@ -132,7 +133,7 @@ function A05Notifications(_: ScreenProps) {
             </ul>
           </section>
         ))}
-        <p className="helper">Notifications follow the role you are using. Switch roles in Account to see the other set.</p>
+        <p className="helper">Showing {role} notifications.</p>
       </div>
     </Screen>
   );
@@ -267,6 +268,7 @@ function A06Messages({ params }: ScreenProps) {
 
 function A07Account(_: ScreenProps) {
   const { db, me, role } = useMe();
+  const appearance = useAppearance();
   const has = (r: Role) => me.roles.includes(r);
   const roleRow = (r: Role, title: string, sub: string) => {
     const isActive = role === r;
@@ -275,7 +277,7 @@ function A07Account(_: ScreenProps) {
         <ListRow
           key={r}
           title={title}
-          subtitle={sub}
+          subtitle={sub || undefined}
           value="Add role"
           chevron
           label={`Add the ${r} role. Current role: ${role}`}
@@ -289,7 +291,7 @@ function A07Account(_: ScreenProps) {
       <ListRow
         key={r}
         title={title}
-        subtitle={sub}
+        subtitle={sub || undefined}
         value={isActive ? 'Active' : 'Switch'}
         chevron={!isActive}
         label={isActive ? `${title}, active role` : `Switch to ${r}. Current role: ${role}`}
@@ -326,10 +328,10 @@ function A07Account(_: ScreenProps) {
         </div>
         <section className="stack-6">
           <Group label="Roles" labelId="roles-h">
-            {roleRow('student', 'Student', 'Find teachers, book, track progress')}
-            {roleRow('teacher', 'Teacher', 'Sell lessons and get paid on Scale')}
+            {roleRow('student', 'Student', '')}
+            {roleRow('teacher', 'Teacher', '')}
           </Group>
-          <p className="helper">One account can hold both roles. Each role has its own tabs, notifications and money. Switching never signs you out.</p>
+          <p className="helper">Switching never signs you out.</p>
         </section>
         <Group label="Settings" labelId="set-h">
           <ListRow title="Notifications" subtitle="Lessons, messages, payments" chevron onClick={() => notInPrototype('Notification settings')} />
@@ -340,6 +342,20 @@ function A07Account(_: ScreenProps) {
             <ListRow title="Payment methods" subtitle="Apple Pay · Visa ending 4417" chevron onClick={() => notInPrototype('Payment methods')} />
           )}
           {!isTeacherView && <ListRow title="Guardian account" subtitle="Book for someone under 18" chevron onClick={() => notInPrototype('Guardian accounts')} />}
+        </Group>
+        <Group label="Appearance" labelId="look-h">
+          <div className="group__pad">
+            <Segmented
+              label="Appearance"
+              value={appearance}
+              onChange={setAppearance}
+              options={[
+                { value: 'light', label: 'Light' },
+                { value: 'dark', label: 'Dark' },
+                { value: 'system', label: 'Match device' },
+              ]}
+            />
+          </div>
         </Group>
         <Group label="Help and safety" labelId="help-h">
           <ListRow title="Help center" chevron onClick={() => notInPrototype('The help center')} />

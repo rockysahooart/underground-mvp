@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useMemo, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useDB } from '../data/store';
 import * as sel from '../data/selectors';
 import type { DB, Role } from '../data/schema';
@@ -100,6 +100,11 @@ export default function App() {
   const loc = useLocation();
   const me = sel.currentUser(db);
   const r = useMemo(() => resolve(db, loc), [db, loc]);
+  // Demo tools load only when asked for (?dev), then stay mounted so their confirmations can finish.
+  const [devOpenedOnce, setDevOpenedOnce] = useState(false);
+  useEffect(() => {
+    if (loc.query.has('dev')) setDevOpenedOnce(true);
+  }, [loc.query]);
 
   useEffect(() => {
     if (r.redirect) {
@@ -157,9 +162,11 @@ export default function App() {
       </ErrorBoundary>
       {def?.tabbar && me?.activeRole && <TabBar role={me.activeRole} active={activeTab} />}
       <Toasts />
-      <Suspense fallback={null}>
-        <DevPanel />
-      </Suspense>
+      {(loc.query.has('dev') || devOpenedOnce) && (
+        <Suspense fallback={null}>
+          <DevPanel />
+        </Suspense>
+      )}
     </div>
   );
 }

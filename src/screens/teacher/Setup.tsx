@@ -71,8 +71,8 @@ export function WindowsEditor({ value, onChange }: { value: WindowInput[]; onCha
 export function RulesGroup() {
   return (
     <Group label="Rules" labelId="rules-h">
-      <ListRow title="Lesson length" subtitle="Default for new offerings" value="45 min" />
-      <ListRow title="Break after each lesson" subtitle="Keeps back-to-back times apart" value="15 min" />
+      <ListRow title="Lesson length" value="45 min" />
+      <ListRow title="Break after each lesson" value="15 min" />
     </Group>
   );
 }
@@ -94,10 +94,7 @@ export function T01TeachingType() {
     <Screen title="How do you teach?" back bottom={<Button onClick={next}>Next: What you teach</Button>}>
       <div className="stack">
         <StepIndicator total={5} current={1} label="How you teach" />
-        <div className="title-block">
-          <h1 className="t-l">How do you teach?</h1>
-          <p className="t-m c-secondary">This sets up your profile and payouts.</p>
-        </div>
+        <h1 className="t-l">How do you teach?</h1>
         <div className="group" role="radiogroup" aria-label="Teaching type">
           <button
             type="button"
@@ -111,14 +108,14 @@ export function T01TeachingType() {
           >
             <span className="row__text">
               <span className="row__title">Independent teacher</span>
-              <span className="row__subtitle">I teach my own students and get paid directly</span>
+              <span className="row__subtitle">Your own students, paid directly</span>
             </span>
             <Radio on={type === 'independent'} />
           </button>
           <div className="row" role="radio" aria-checked={false} aria-disabled="true" aria-label="Music school, coming after launch">
             <span className="row__text">
               <span className="row__title c-tertiary">Music school</span>
-              <span className="row__subtitle">Several teachers under one business · Coming after launch</span>
+              <span className="row__subtitle">Coming after launch</span>
             </span>
             <Radio on={false} />
           </div>
@@ -156,10 +153,7 @@ export function T02Specialties() {
     <Screen title="What do you teach?" back bottom={<Button onClick={next}>Next: Availability</Button>}>
       <div className="stack">
         <StepIndicator total={5} current={2} label="What you teach" />
-        <div className="title-block">
-          <h1 className="t-l">What do you teach?</h1>
-          <p className="t-m c-secondary">Students search by these. You can change them later.</p>
-        </div>
+        <h1 className="t-l">What do you teach?</h1>
         <section className="stack-6">
           <h2 className="section-label">Instruments</h2>
           <div className="chips" role="group" aria-label="Instruments">
@@ -208,7 +202,7 @@ export function T02Specialties() {
                       }}
                     />
                   </div>
-                  <p className="helper">Students see only the neighborhood. The full address is shared after a booking is confirmed.</p>
+                  <p className="helper">Students see the neighborhood. The address is shared after booking.</p>
                 </div>
               )}
             </section>
@@ -251,12 +245,8 @@ export function T03Availability() {
     <Screen title="When can students book?" back bottom={<Button onClick={next}>Next: Payouts</Button>}>
       <div className="stack">
         <StepIndicator total={5} current={3} label="Availability" />
-        <div className="title-block">
-          <h1 className="t-l">When can students book?</h1>
-          <p className="t-m c-secondary">Students pick a recurring weekly time inside these windows. You can change them later in Schedule.</p>
-        </div>
-        <section className="stack-6">
-          <h2 className="section-label">Weekly windows</h2>
+        <h1 className="t-l">When can students book?</h1>
+        <section className="stack-6" aria-label="Weekly windows">
           <WindowsEditor
             value={windows}
             onChange={(w) => {
@@ -265,7 +255,7 @@ export function T03Availability() {
             }}
           />
           {error && <FieldError>{error}</FieldError>}
-          <p className="helper">Windows become 45-minute bookable times with a 15-minute break after each lesson. Times are in Central Time.</p>
+          <p className="helper">Students book a weekly time inside these windows. Central Time.</p>
         </section>
         <RulesGroup />
       </div>
@@ -289,7 +279,7 @@ export function T04Payouts() {
       bottom={
         <>
           <Button onClick={next}>Next: Preview your profile</Button>
-          {!pending && tp.idStatus !== 'passed' && <p className="bottombar__note">You can skip for now. Students cannot book you until your ID check passes.</p>}
+          {!pending && tp.idStatus !== 'passed' && <p className="bottombar__note">Students can book you once your ID check passes.</p>}
         </>
       }
     >
@@ -298,13 +288,11 @@ export function T04Payouts() {
         <h1 className="t-l">Get paid and get verified</h1>
         {pending && (
           <InlineAlert tone="info" title="ID check in review">
-            Usually under 10 minutes. You can finish your profile now; publishing unlocks when the check passes.
+            Usually under 10 minutes. Publishing unlocks when it passes.
           </InlineAlert>
         )}
         {tp.idStatus === 'passed' && (
-          <InlineAlert tone="success" title="ID verified">
-            You can publish courses once your profile is finished.
-          </InlineAlert>
+          <InlineAlert tone="success" title="ID verified" />
         )}
         <Group label="Payouts" labelId="po-h">
           <ListRow
@@ -335,7 +323,7 @@ export function T04Payouts() {
             />
             <ListRow title="Background check" subtitle="Required before in-person lessons with students under 18" value={tp.backgroundCheck === 'passed' ? 'Passed' : 'Start'} chevron onClick={() => notInPrototype('Background checks')} />
           </Group>
-          <p className="helper">Checks are run by our verification partner. Scale stores only the result and the date.</p>
+          <p className="helper">Scale stores only the result and date.</p>
         </section>
       </div>
     </Screen>
@@ -369,12 +357,12 @@ export function T05Preview() {
           aria-label="Preview, as students see it"
         >
           <p className="section-label" style={{ margin: 0 }}>
-            Preview · As students see it
+            As students see it
           </p>
           <Avatar initials={sel.initials(me.name)} large />
           <p className="t-l">{me.name}</p>
           <p className="t-m c-secondary">
-            Independent {(tp.instruments[0] ?? 'music').toLowerCase()} teacher
+            {tp.instruments.slice(0, 2).join(' and ') || 'Music'}
             {tp.serviceArea ? ` · ${tp.serviceArea}` : ''}
           </p>
           <div className="hstack wrap" style={{ justifyContent: 'center' }}>
@@ -391,11 +379,11 @@ export function T05Preview() {
         </section>
         <section className="stack-6">
           <Group label="Finish your profile" labelId="fin-h">
-            <ListRow title="Photo" subtitle="Helps students recognize you" value="Add" chevron onClick={() => notInPrototype('Profile photos')} />
-            <ListRow title="About you" subtitle="2 to 4 sentences, shown above your offerings" value={tp.bio ? 'Edit' : 'Write'} chevron onClick={() => setBioOpen(true)} />
-            <ListRow title="Teaching since" subtitle="Shown on your profile" value={tp.teachingSince ? String(tp.teachingSince) : 'Add'} chevron onClick={() => setSinceOpen(true)} />
+            <ListRow title="Photo" value="Add" chevron onClick={() => notInPrototype('Profile photos')} />
+            <ListRow title="About you" value={tp.bio ? 'Edit' : 'Write'} chevron onClick={() => setBioOpen(true)} />
+            <ListRow title="Teaching since" value={tp.teachingSince ? String(tp.teachingSince) : 'Add'} chevron onClick={() => setSinceOpen(true)} />
           </Group>
-          <p className="helper">Ratings and lesson counts appear after your first completed lessons. Nothing here is visible to students until you publish a course.</p>
+          <p className="helper">Students see your profile once you publish a course.</p>
         </section>
       </div>
       <Sheet

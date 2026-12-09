@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActionSheet, Screen, Sheet } from '../../layout/layout';
 import { Badge, Button, EmptyState, Group, InlineAlert, ListRow, MilestoneRow, TextField } from '../../components/ui';
 import { Icon } from '../../components/Icon';
-import { Photo, photoFor } from '../../components/Photo';
+import { Thumb, photoFor } from '../../components/Photo';
 import { useMe, type ScreenProps } from '../../app/hooks';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
@@ -80,7 +80,7 @@ export function LogPracticeSheet({ assignment, onClose }: { assignment: Practice
             {error}
           </p>
         )}
-        <TextField label="How did it feel? · optional" value={comment} onChange={setComment} enterKeyHint="done" helper="Your teacher sees what you log. Logging practice does not confirm a skill; your teacher confirms skills in lessons." />
+        <TextField label="How did it feel? (optional)" value={comment} onChange={setComment} enterKeyHint="done" helper="Your teacher sees this. Skills are confirmed in lessons." />
       </Sheet>
       <ActionSheet
         open={discard}
@@ -141,14 +141,14 @@ function ReviewSheet({ db, enr, open, onClose }: { db: DB; enr: Enrollment; open
           ))}
         </div>
         <p className="t-s c-secondary" style={{ marginTop: -12 }} aria-live="polite">
-          {rating ? `${rating} of 5 · Tap a star to change` : 'Tap a star to rate. Post enables after a rating.'}
+          {rating ? `${rating} of 5` : 'Tap a star to rate.'}
         </p>
         <div>
           <label htmlFor="review-text" className="sr-only">
             Your review (optional)
           </label>
           <textarea id="review-text" className="plain-input" rows={4} placeholder="What was it like? (optional)" value={text} onChange={(e) => setText(e.target.value)} />
-          <p className="helper">Shown on {first}'s profile with your first name and the course. You can edit or delete it later.</p>
+          <p className="helper">Shown on {first}'s profile with your first name.</p>
         </div>
       </Sheet>
       <ActionSheet
@@ -179,7 +179,7 @@ export function S15CourseProgress({ params }: ScreenProps) {
           Learning
         </h1>
         <div style={{ paddingTop: 60 }}>
-          <EmptyState icon="music.note.list" title="Nothing here yet" message="Courses and lessons you book show up here, with notes, practice and skills from your teacher." action={<Button onClick={() => navigate('/s/discover')}>Find a course</Button>} />
+          <EmptyState icon="music.note.list" title="Nothing here yet" message="Courses you book show up here." action={<Button onClick={() => navigate('/s/discover')}>Find a course</Button>} />
         </div>
       </Screen>
     );
@@ -254,18 +254,23 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
           </div>
         )}
         <section className="card" aria-labelledby="course-h">
-          <span className="card__media" aria-hidden="true" style={{ display: 'block', aspectRatio: '21 / 9' }}>
-            <Photo name={photoFor(off.instrument || off.title)} eager />
-          </span>
-          <div className="spread" style={{ alignItems: 'flex-start' }}>
-            <h2 id="course-h" className="t-m semibold">
-              {off.title}
-            </h2>
-            {badge}
+          <div className="hstack" style={{ gap: 12, alignItems: 'center' }}>
+            <Thumb name={photoFor(off.instrument || off.title)} />
+            <div className="grow stack-2">
+              <div className="spread" style={{ alignItems: 'flex-start' }}>
+                <h2 id="course-h" className="t-m semibold">
+                  {off.title}
+                </h2>
+                {badge}
+              </div>
+              <p className="t-s c-secondary">
+                {p.taught} of {p.total} lesson{p.total === 1 ? '' : 's'}{p.skills.length ? ` · ${p.confirmed} of ${p.skills.length} skills` : ''}
+              </p>
+            </div>
           </div>
-          <p className="t-s c-secondary">
-            {p.taught} of {p.total} lesson{p.total === 1 ? '' : 's'} done{p.skills.length ? ` · ${p.confirmed} of ${p.skills.length} skills confirmed` : ''}
-          </p>
+          <div className="progress" role="progressbar" aria-label="Lessons taught" aria-valuemin={0} aria-valuemax={p.total} aria-valuenow={p.taught}>
+            <span style={{ width: `${(p.taught / Math.max(1, p.total)) * 100}%` }} />
+          </div>
           {enr.status === 'active' && p.next && (
             <div className="kv t-m">
               <span>Next lesson</span>
@@ -313,7 +318,7 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
             <h2 id="next-h" className="t-m semibold">
               What next?
             </h2>
-            {reviewed ? <p className="t-m c-success">Thanks for your review</p> : <p className="t-m c-secondary">Leave {tFirst} a review, or book their next course. Your notes and materials stay here.</p>}
+            {reviewed && <p className="t-m c-success">Thanks for your review</p>}
             {!reviewed && <Button onClick={() => setReviewing(true)}>Review {tFirst}</Button>}
             <Button variant={reviewed ? 'filled' : 'plain'} onClick={() => navigate(`/s/teacher/${enr.teacherId}`)}>
               See {tFirst}'s next course
@@ -333,14 +338,14 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
         )}
         {assignments.length > 0 && (
           <section className="stack-6">
-            <Group label="Practice this week" labelId="prac-h">
+            <Group label="Practice" labelId="prac-h">
               {assignments.map((a) => {
                 const days = sel.daysLoggedThisWeek(db, a.id, t);
                 return (
                   <ListRow
                     key={a.id}
                     title={`${a.title}${a.minutesPerDay ? `, ${a.minutesPerDay} minutes a day` : ''}`}
-                    subtitle={`Assigned by ${tFirst} · ${days ? `${days} of ${a.daysPerWeek ?? 5} days logged` : 'not started'}`}
+                    subtitle={days ? `${days} of ${a.daysPerWeek ?? 5} days this week` : 'Not started'}
                     value="Log"
                     chevron
                     onClick={() => setLogFor(a)}
@@ -348,7 +353,7 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
                 );
               })}
             </Group>
-            <p className="helper">Practice you log is visible to {tFirst}. It does not count as a confirmed skill until they check it in a lesson.</p>
+            <p className="helper">{tFirst} sees what you log and confirms skills in lessons.</p>
           </section>
         )}
         {p.skills.length > 0 && (
@@ -364,12 +369,12 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
                 const logs = assignments.reduce((n, a) => n + sel.logsOf(db, a.id).length, 0);
                 const status =
                   state === 'confirmed'
-                    ? `Confirmed by ${tFirst} · ${fmtMonthDay(rec!.confirmedAt!)}`
+                    ? `Confirmed ${fmtMonthDay(rec!.confirmedAt!)}`
                     : state === 'practicing'
                       ? logs
-                        ? `Practicing · you logged ${logs} practice session${logs === 1 ? '' : 's'}`
-                        : 'Practicing · waiting for your teacher to confirm'
-                      : `Starts in lesson ${firstLesson ?? '—'}`;
+                        ? `Practicing · ${logs} logged`
+                        : 'Practicing'
+                      : `Lesson ${firstLesson ?? '—'}`;
                 return <MilestoneRow key={s} title={s} state={state} status={status} />;
               })}
             </div>
@@ -452,24 +457,22 @@ export function S16LessonNotes({ params }: ScreenProps) {
             </p>
           </section>
         ) : (
-          <InlineAlert tone="info" title="No notes yet">
-            {tFirst} has not shared notes for this lesson yet.
-          </InlineAlert>
+          <InlineAlert tone="info" title="No notes yet" />
         )}
         {skillIdx >= 0 && (
           <section className="stack-6">
-            <h2 className="section-label">{rec?.state === 'confirmed' ? 'Skill confirmed in this lesson' : 'Skill from this lesson'}</h2>
+            <h2 className="section-label">Skill</h2>
             <div className="group">
               <MilestoneRow
                 title={skills[skillIdx]}
                 state={rec?.state ?? 'practicing'}
-                status={rec?.state === 'confirmed' ? `Confirmed by ${tFirst} · ${fmtMonthDay(rec.confirmedAt!)}` : 'Practicing · not confirmed yet'}
+                status={rec?.state === 'confirmed' ? `Confirmed ${fmtMonthDay(rec.confirmedAt!)}` : 'Practicing'}
               />
             </div>
           </section>
         )}
         {assignments.length > 0 && (
-          <Group label="Practice assigned" labelId="pa-h">
+          <Group label="Practice" labelId="pa-h">
             {assignments.map((a) => (
               <ListRow key={a.id} title={a.title} subtitle={[a.minutesPerDay && `${a.minutesPerDay} minutes a day`, a.daysPerWeek && `${a.daysPerWeek} days`].filter(Boolean).join(' · ') || 'Practice'} value="Log" chevron onClick={() => setLogFor(a)} />
             ))}
@@ -482,7 +485,6 @@ export function S16LessonNotes({ params }: ScreenProps) {
                 <ListRow key={m.title} title={m.title} subtitle={`${m.kind} · ${m.detail}`} value="Open" chevron label={`${m.title}, ${m.kind} file`} onClick={() => toast('Materials are placeholders in the prototype.', { icon: 'info' })} />
               ))}
             </Group>
-            <p className="helper">Materials stay available after the course ends.</p>
           </section>
         )}
       </div>

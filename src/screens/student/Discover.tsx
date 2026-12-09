@@ -37,13 +37,13 @@ export function S04Discover() {
           <SearchField label="Search teachers and courses" placeholder="Instrument, genre or teacher" value={q} onChange={setQ} onSubmit={(v) => v.trim() && runSearch(me.id, defaultsFor(v, sp))} />
         </div>
         <section className="stack-12" aria-labelledby="browse-h">
-          <h2 id="browse-h" className="t-m semibold">
-            Browse by instrument
+          <h2 id="browse-h" className="sr-only">
+            Instruments
           </h2>
           <div className="tile-grid">
             {TILES.map((i) => (
               <button key={i} type="button" className="tile tile--photo" onClick={() => runSearch(me.id, { ...defaultsFor('', sp), level: undefined, format: undefined, instruments: [i] })}>
-                <Photo name={TILE_PHOTO[i]} />
+                <Photo name={TILE_PHOTO[i]} eager sizes="(max-width: 430px) 50vw, 215px" />
                 <span className="t-m semibold">{i}</span>
               </button>
             ))}
@@ -122,7 +122,7 @@ export function S05SearchResults({ query }: ScreenProps) {
         </h1>
         {offline && (
           <InlineAlert tone="warning" title="You're offline">
-            Showing results saved at {fmtTime(savedAt.current)}. Booking needs a connection.
+            Results from {fmtTime(savedAt.current)}. Booking needs a connection.
           </InlineAlert>
         )}
         <SearchField label="Search teachers and courses" placeholder="Instrument, genre or teacher" value={text} onChange={setText} onSubmit={(v) => runSearch(me.id, { ...f, q: v.trim() }, true)} />
@@ -137,12 +137,9 @@ export function S05SearchResults({ query }: ScreenProps) {
             <Chip key={c.key} label={c.label} removable onToggle={() => apply(c.remove(f))} />
           ))}
         </div>
-        <div className="spread t-s">
-          <span className="c-secondary" aria-live="polite">
-            {busy ? `Searching near ${area}…` : `${shown?.count ?? 0} result${shown?.count === 1 ? '' : 's'} near ${area}`}
-          </span>
-          <span>Sort: Best match</span>
-        </div>
+        <p className="t-s c-secondary" aria-live="polite">
+          {busy ? `Searching near ${area}…` : `${shown?.count ?? 0} result${shown?.count === 1 ? '' : 's'} near ${area}`}
+        </p>
         {busy ? (
           <div className="stack-16" aria-busy="true" aria-label="Loading results">
             {phase === 'skeleton' && [0, 1, 2].map((i) => <SkeletonCard key={i} />)}

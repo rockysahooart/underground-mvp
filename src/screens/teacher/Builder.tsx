@@ -5,7 +5,7 @@ import { Alert, GlassButton, GlassText, Screen, Sheet } from '../../layout/layou
 import { Badge, Button, Chip, EmptyState, Group, InlineAlert, ListRow, Segmented, StepIndicator, TextField, SuccessHeader } from '../../components/ui';
 import { CourseCard } from '../../components/cards';
 import { Icon } from '../../components/Icon';
-import { Photo, photoFor } from '../../components/Photo';
+import { Thumb, photoFor } from '../../components/Photo';
 import { share, useMe, type ScreenProps } from '../../app/hooks';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
@@ -46,7 +46,7 @@ export function T06Offerings() {
           <EmptyState
             icon="music.note.list"
             title="No offerings yet"
-            message="Students find you through what you offer. Most teachers start with one course and one single lesson."
+            message="Students find you through what you offer."
             action={<Button onClick={() => navigate('/t/builder/new/basics')}>Create a course</Button>}
             secondary={
               <Button variant="plain" onClick={() => navigate('/t/builder/new/basics?type=single')}>
@@ -72,11 +72,9 @@ export function T06Offerings() {
             if (o.status === 'published')
               return (
                 <button key={o.id} type="button" className="card card--tap" onClick={() => navigate(`/t/builder/${o.id}/preview`)} aria-label={`${o.title}, published. Opens details`}>
-                  <span className="card__media" aria-hidden="true" style={{ display: 'block', aspectRatio: '21 / 9' }}>
-                    <Photo name={photoFor(o.instrument || o.title)} />
-                  </span>
-                  <span className="spread" style={{ alignItems: 'flex-start' }}>
-                    <span className="t-m semibold">{o.title}</span>
+                  <span className="spread" style={{ alignItems: 'flex-start', gap: 12 }}>
+                    <Thumb name={photoFor(o.instrument || o.title)} />
+                    <span className="grow t-m semibold">{o.title}</span>
                     <Badge tone="success">Published</Badge>
                   </span>
                   <span className="t-s c-secondary">
@@ -94,7 +92,7 @@ export function T06Offerings() {
                   <Badge>Draft</Badge>
                 </span>
                 <span className="t-s c-secondary">
-                  {o.type === 'single' ? 'Single lesson' : 'Course'} · {o.lessonCount} lesson{o.lessonCount === 1 ? '' : 's'} · Step {Math.max(0, o.draftStep - 1)} of 4 done
+                  {o.type === 'single' ? 'Single lesson' : 'Course'} · Step {Math.max(0, o.draftStep - 1)} of 4 done
                 </span>
                 <Button variant="gray" onClick={() => navigate(`/t/builder/${o.id}/${STEP_ROUTE[Math.min(o.draftStep, 4) - 1]}`)}>
                   Continue setup
@@ -103,7 +101,7 @@ export function T06Offerings() {
             );
           })}
         </div>
-        <p className="helper">Students only see published offerings. Drafts save automatically.</p>
+        <p className="helper">Drafts save automatically.</p>
       </div>
     </Screen>
   );
@@ -149,9 +147,9 @@ function BuilderScreen({ title, step, children, onSaveDraft, saving, bottom, bac
 
 /* ---------- T07 Course Basics ---------- */
 const TYPE_HELP: Record<string, string> = {
-  single: 'A single lesson is one session students book at one of your weekly times.',
-  weekly: 'Weekly lessons repeat at the same time each week, with no fixed curriculum length.',
-  course: 'A course is a fixed set of lessons with a start date and a curriculum. Students pay once for the whole course.',
+  single: 'One session at one of your weekly times.',
+  weekly: 'Same time each week, no fixed length.',
+  course: 'A set of lessons with a curriculum. Paid once.',
 };
 
 export function T07Basics({ params, query }: ScreenProps) {
@@ -298,10 +296,7 @@ export function T08Curriculum({ params }: ScreenProps) {
         </Button>
       }
     >
-      <div className="title-block">
-        <h1 className="t-l">Plan the lessons</h1>
-        <p className="t-m c-secondary">Students see lesson titles before they book. Objectives become the milestones you confirm later.</p>
-      </div>
+      <h1 className="t-l">Plan the lessons</h1>
       <section className="stack-6">
         <div className="spread">
           <h2 className="section-label" style={{ margin: 0 }}>
@@ -316,7 +311,7 @@ export function T08Curriculum({ params }: ScreenProps) {
             const missing = tried && (!x.title.trim() || !x.milestone.trim());
             return (
               <li key={`${x.index}-${x.title}`} className="row" style={{ alignItems: 'center' }}>
-                <span className="avatar" style={{ width: 32, height: 32, background: 'var(--bg-fill)', color: 'var(--text-secondary)', fontSize: 'var(--fs-s)', fontWeight: 600 }} aria-hidden="true">
+                <span className="avatar" style={{ width: 32, height: 32, background: 'var(--bg-fill)', color: 'var(--text-secondary)', fontSize: 'var(--text-body)', fontWeight: 600 }} aria-hidden="true">
                   {i + 1}
                 </span>
                 <button type="button" className="row__text" style={{ textAlign: 'left' }} onClick={() => !reorder && openEdit(i)} aria-label={`Lesson ${i + 1}: ${x.title || 'no title'}. Milestone: ${x.milestone || 'none'}. Edit`}>
@@ -359,7 +354,7 @@ export function T08Curriculum({ params }: ScreenProps) {
           </div>
         )}
         <p className="helper">
-          1 to 24 lessons. {skills.length} unique milestone{skills.length === 1 ? '' : 's'} become{skills.length === 1 ? 's' : ''} the student's skills. Lessons can share a milestone.
+          {skills.length} milestone{skills.length === 1 ? '' : 's'} become{skills.length === 1 ? 's' : ''} the student's skills.
         </p>
       </section>
       <Sheet
@@ -466,7 +461,7 @@ export function T09Price({ params }: ScreenProps) {
           <span style={{ color: 'var(--text-primary)' }}>You earn</span>
           <span className="tabular">{fmt(netCents(totalCents, FEE_RATE))}</span>
         </div>
-        <p className="t-s c-secondary">Released lesson by lesson as you mark each one complete, then paid out weekly.</p>
+        <p className="t-s c-secondary">Released as each lesson is taught, paid out weekly.</p>
       </section>
       <section className="stack-6">
         <Group label="Schedule and capacity" labelId="sc-h">
@@ -474,7 +469,6 @@ export function T09Price({ params }: ScreenProps) {
           <ListRow title="Weekly availability" subtitle={availabilitySummary(db, me.id) || 'No windows yet'} value="Edit" chevron onClick={() => navigate('/t/availability')} />
           <ListRow title="Students at once" subtitle={`Up to ${capacity} enrolled`} value={String(capacity)} label={`Students at once, ${capacity}, the number of weekly times you offer`} />
         </Group>
-        <p className="helper">Each student picks one recurring weekly time inside these windows, so students at once equals your weekly times.</p>
       </section>
     </BuilderScreen>
   );
@@ -514,9 +508,7 @@ export function T10Preview({ params }: ScreenProps) {
             <h1 className="t-l">{off.title}</h1>
           </div>
           <CourseCard db={db} off={off} static />
-          <InlineAlert tone="info" title="Read only">
-            Editing or unpublishing a published offering is not in the prototype. Anyone enrolled keeps their lessons.
-          </InlineAlert>
+          <InlineAlert tone="info" title="Editing is not in the prototype" />
           <div className="group">
             <ListRow title="Share link" subtitle={`scale.app/${sel.firstName(me.name).toLowerCase()}/${off.id.slice(-6)}`} chevron onClick={() => share(off.title, `/s/course/${off.id}`, () => toast('Link copied', { icon: 'check' }))} />
             <ListRow title="Weekly times open" subtitle={availabilitySummary(db, me.id, ' to ')} value={String(sel.openCount(db, off, now()))} chevron onClick={() => navigate('/t/availability')} />
@@ -536,7 +528,7 @@ export function T10Preview({ params }: ScreenProps) {
             Publish course
           </Button>
           <p id="publish-note" className="bottombar__note">
-            {ready ? 'Publishing makes the course searchable right away. You can unpublish any time; booked students keep their seats.' : 'Publish unlocks when every checklist row is done.'}
+            {ready ? 'Searchable right away. Booked students keep their seats if you unpublish.' : 'Finish the checklist to publish.'}
           </p>
         </>
       }
@@ -545,7 +537,7 @@ export function T10Preview({ params }: ScreenProps) {
       <CourseCard db={db} off={off} static />
       <section className="stack-6">
         <h2 className="section-label" id="ready-h">
-          Ready to publish
+          Checklist
         </h2>
         <ul className="group" aria-labelledby="ready-h">
           {checks.map((c) => (
@@ -557,7 +549,7 @@ export function T10Preview({ params }: ScreenProps) {
                   </span>
                   <span className="row__text">
                     <span className="row__title">{c.label}</span>
-                    {c.key === 'policy' && <span className="row__subtitle">Using the standard 24-hour policy</span>}
+                    {c.key === 'policy' && <span className="row__subtitle">Standard 24-hour policy</span>}
                   </span>
                 </div>
               ) : (
@@ -567,7 +559,7 @@ export function T10Preview({ params }: ScreenProps) {
                   </span>
                   <span className="row__text">
                     <span className="row__title c-danger">{c.label}</span>
-                    <span className="row__subtitle">Missing · tap to fix</span>
+                    <span className="row__subtitle">Missing</span>
                   </span>
                   <Icon name="chevron.right" size={16} className="row__chev" />
                 </button>
@@ -579,7 +571,7 @@ export function T10Preview({ params }: ScreenProps) {
       <Alert
         open={confirm}
         title={`Publish ${off.title}?`}
-        message="Students can find and book it right away. You can unpublish later; anyone already enrolled keeps their lessons."
+        message="Students can book it right away."
         cancel={{ label: 'Cancel', onClick: () => setConfirm(false) }}
         confirm={{ label: 'Publish', bold: true, onClick: doPublish, loading: publishing }}
       />
@@ -591,15 +583,14 @@ export function T10Preview({ params }: ScreenProps) {
 export function T11Published({ params }: ScreenProps) {
   const { db, me, off, bad } = useOffering(params);
   if (bad || !off) return null;
-  const tp = sel.teacherProfile(db, me.id);
   return (
     <Screen title="Your course is live" noNav bottom={<Button onClick={() => navigate('/t/offerings', { replace: true, dir: 'back' })}>Back to Offerings</Button>}>
       <div className="stack">
         <SuccessHeader title="Your course is live">
-          {off.title} now appears in Discover for {off.instrument.toLowerCase().replace('acoustic ', '') || 'music'} students {tp?.formats === 'online' ? 'online' : `near ${tp?.city.replace(/, TX$/, '') ?? 'you'} and online`}. We will tell you the moment someone books.
+          Students can find it in Discover now. We'll tell you when someone books.
         </SuccessHeader>
         <div className="group">
-          <ListRow title="View as a student" subtitle="Opens the public course page" chevron onClick={() => navigate(`/t/preview/${off.id}`)} />
+          <ListRow title="View as a student" chevron onClick={() => navigate(`/t/preview/${off.id}`)} />
           <ListRow title="Share link" subtitle={`scale.app/${sel.firstName(me.name).toLowerCase()}/${off.title.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 24)}`} chevron onClick={() => share(off.title, `/s/course/${off.id}`, () => toast('Link copied', { icon: 'check' }))} />
           <ListRow title="Weekly times open" subtitle={availabilitySummary(db, me.id, ' to ')} value={String(sel.openCount(db, off, now()))} chevron onClick={() => navigate('/t/availability')} />
         </div>

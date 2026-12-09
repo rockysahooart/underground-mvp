@@ -7,21 +7,17 @@
 }
 
 html {
-  font-size: 17px;
+  /* 100% keeps the reader's own browser text size: 16px by default, larger if they have chosen larger text. */
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-}
-@supports (font: -apple-system-body) {
-  html {
-    font: -apple-system-body;
-  }
 }
 
 body {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-primary);
   background: var(--page-outside);
   -webkit-font-smoothing: antialiased;
@@ -68,6 +64,17 @@ a {
 :focus-visible {
   outline: 2px solid var(--tint-primary);
   outline-offset: 2px;
+}
+/* After a tap or click, no keyboard-style ring; any key press (Tab, arrows) brings rings back. */
+html[data-input='pointer'] :focus-visible {
+  outline: none;
+}
+/* Headings receive focus after navigation so screen readers announce them; they are not controls. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+.group__pad {
+  padding: 12px 16px;
 }
 .sr-only {
   position: absolute;
@@ -186,28 +193,29 @@ a {
   text-align: center;
 }
 
-/* ---------- Type styles: three sizes, two weights ----------
-   L 28/34 screen titles and key amounts · M 17/24 everything you read and tap · S 14/20 supporting text.
+/* ---------- Type styles: two sizes, two weights ----------
+   Display 24/30 for page titles and key amounts; Body 15/22 for everything else.
+   .t-m and .t-s are the same size: .t-s marks supporting text, which takes its hierarchy from color, not size.
    Weights: 400 and 600 only. The serif appears only in the Scale wordmark (.t-brand). */
 .t-l {
-  font-size: var(--fs-l);
-  line-height: var(--lh-l);
+  font-size: var(--text-display);
+  line-height: var(--lh-display);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .t-m {
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .t-s {
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .t-brand {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: var(--fs-l);
-  line-height: var(--lh-l);
+  font-size: var(--text-display);
+  line-height: var(--lh-display);
   letter-spacing: -0.005em;
 }
 .c-secondary {
@@ -238,20 +246,20 @@ a {
   text-decoration: line-through;
 }
 .section-label {
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   font-weight: 600;
   color: var(--text-secondary);
   margin: 0 0 6px;
 }
 .section-title {
   font-weight: 600;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .helper {
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-secondary);
   margin-top: 6px;
 }
@@ -284,8 +292,8 @@ a {
 .navbar__title {
   text-align: center;
   font-weight: 600;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -303,7 +311,7 @@ a {
   background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-hairline);
+  box-shadow: 0 0 0 1px var(--border-default);
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass {
@@ -333,9 +341,9 @@ a {
 .glass-text {
   height: 42px;
   padding: 0 16px;
-  border-radius: var(--radius-full);
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  border-radius: var(--radius-control);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
@@ -368,11 +376,12 @@ a {
 /* ---------- Tab bar ---------- */
 .tabbar {
   z-index: 25;
-  bottom: calc(var(--tabbar-bottom) + env(safe-area-inset-bottom) * 0.4);
-  margin: 0 14px;
-  height: var(--tabbar-height);
-  border-radius: var(--radius-full);
-  padding: 0 8px;
+  /* Docked and flat: a hairline separates it from content; no floating capsule. */
+  bottom: 0;
+  height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  border-radius: 0;
+  padding: 0 8px env(safe-area-inset-bottom);
+  box-shadow: 0 -1px 0 var(--border-default) !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -383,19 +392,19 @@ a {
   max-width: 96px;
   height: 49px;
   padding: 6px 12px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   color: var(--text-secondary);
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .tabbar__item[aria-current='page'] {
-  background: var(--bg-fill-strong);
   color: var(--text-primary);
+  font-weight: 600;
 }
 .tabbar__item:active {
   opacity: 0.7;
@@ -429,8 +438,8 @@ a {
   flex: 1;
 }
 .bottombar__note {
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-secondary);
 }
 
@@ -438,10 +447,10 @@ a {
 .btn {
   min-height: 52px;
   padding: 0 20px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   font-weight: 600;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -540,8 +549,8 @@ a {
   gap: 6px;
 }
 .field__label {
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-secondary);
 }
 .field__box {
@@ -549,7 +558,7 @@ a {
   display: flex;
   align-items: center;
   min-height: 52px;
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-control);
   background: var(--bg-elevated);
   box-shadow: inset 0 0 0 1px var(--border-strong);
   padding: 0 16px;
@@ -573,8 +582,8 @@ a {
   outline: 0;
   background: transparent;
   padding: 14px 0;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .field__input::placeholder {
   color: var(--text-secondary);
@@ -599,8 +608,8 @@ textarea.field__input {
   gap: 6px;
   align-items: flex-start;
   color: var(--status-danger);
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .field__error svg {
   flex: none;
@@ -611,10 +620,10 @@ textarea.field__input {
   border: 0;
   outline: 0;
   background: var(--bg-elevated);
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-surface);
   padding: 14px 16px;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   resize: none;
 }
 .plain-input:focus-visible {
@@ -628,7 +637,7 @@ textarea.field__input {
   align-items: center;
   gap: 8px;
   height: 40px;
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-control);
   background: var(--bg-fill-strong);
   padding: 0 12px;
   color: var(--text-secondary);
@@ -644,8 +653,8 @@ textarea.field__input {
   outline: 0;
   background: transparent;
   color: var(--text-primary);
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   -webkit-appearance: none;
   appearance: none;
 }
@@ -690,12 +699,12 @@ textarea.field__input {
 .chip__face {
   height: 36px;
   padding: 0 14px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   font-weight: 600;
   white-space: nowrap;
   background: var(--bg-elevated);
@@ -721,11 +730,11 @@ textarea.field__input {
   align-items: center;
   height: 28px;
   padding: 0 12px;
-  border-radius: var(--radius-full);
+  border-radius: 2px;
   background: var(--bg-fill);
   color: var(--text-secondary);
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   white-space: nowrap;
 }
 .tag--success {
@@ -738,15 +747,15 @@ textarea.field__input {
   display: flex;
   height: 38px;
   padding: 2px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   background: var(--bg-fill-strong);
 }
 .seg__item {
   flex: 1;
   height: 34px;
-  border-radius: var(--radius-full);
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  border-radius: 3px;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   white-space: nowrap;
   color: var(--text-primary);
   display: grid;
@@ -758,7 +767,7 @@ textarea.field__input {
 .seg__item[aria-checked='true'] {
   background: var(--bg-elevated);
   font-weight: 600;
-  box-shadow: var(--elev-control);
+  box-shadow: inset 0 0 0 1px var(--border-default);
 }
 
 /* ---------- Status badge ---------- */
@@ -768,9 +777,9 @@ textarea.field__input {
   gap: 4px;
   height: 26px;
   padding: 0 10px;
-  border-radius: var(--radius-full);
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  border-radius: 2px;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   font-weight: 600;
   white-space: nowrap;
   flex: none;
@@ -803,7 +812,7 @@ textarea.field__input {
 /* ---------- Inset groups and list rows ---------- */
 .group {
   background: var(--bg-elevated);
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-surface);
   overflow: hidden;
 }
 .row {
@@ -847,12 +856,12 @@ a.row:active {
   gap: 2px;
 }
 .row__title {
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .row__subtitle {
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-secondary);
 }
 .row__value {
@@ -883,7 +892,7 @@ a.row:active {
 /* ---------- Cards ---------- */
 .card {
   background: var(--bg-elevated);
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-surface);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -912,8 +921,8 @@ a.row:active {
   flex-wrap: wrap;
   gap: 4px 16px;
   color: var(--text-secondary);
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .meta span {
   display: inline-flex;
@@ -967,7 +976,7 @@ a.row:active {
 }
 .tile {
   background: var(--bg-elevated);
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-surface);
   padding: 14px 14px 16px;
   display: flex;
   flex-direction: column;
@@ -991,16 +1000,16 @@ a.row:active {
   background: var(--accent-gold-bg);
   color: var(--accent-gold-text);
   font-weight: 600;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .avatar--lg {
   width: 72px;
   height: 72px;
   
   font-weight: 600;
-  font-size: var(--fs-l);
-  line-height: var(--lh-l);
+  font-size: var(--text-display);
+  line-height: var(--lh-display);
 }
 
 /* ---------- Time slot, day pill, steps ---------- */
@@ -1012,7 +1021,7 @@ a.row:active {
 .slot {
   min-height: 57px;
   padding: 10px 8px;
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-control);
   box-shadow: inset 0 0 0 1px var(--border-strong);
   background: var(--bg-elevated);
   display: flex;
@@ -1022,12 +1031,12 @@ a.row:active {
 }
 .slot__time {
   font-weight: 600;
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .slot__status {
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-secondary);
 }
 .slot[aria-checked='true'] {
@@ -1052,7 +1061,7 @@ a.row:active {
 .day {
   width: 44px;
   height: 67px;
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-control);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1060,13 +1069,13 @@ a.row:active {
   gap: 4px;
 }
 .day__wd {
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-tertiary);
 }
 .day__date {
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   font-weight: 600;
 }
 .day__dot {
@@ -1109,9 +1118,9 @@ a.row:active {
   display: flex;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: var(--radius-12);
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  border-radius: var(--radius-control);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .inline-alert svg {
   flex: none;
@@ -1203,8 +1212,8 @@ a.row:active {
   align-items: flex-end;
   gap: 2px;
   flex: none;
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 
 /* ---------- Empty state, skeleton ---------- */
@@ -1218,8 +1227,8 @@ a.row:active {
 }
 .empty__msg {
   color: var(--text-secondary);
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   max-width: 320px;
 }
 .empty .btn {
@@ -1227,7 +1236,7 @@ a.row:active {
 }
 .skeleton {
   background: var(--bg-elevated);
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-surface);
   padding: 16px;
   min-height: 116px;
   display: grid;
@@ -1237,7 +1246,7 @@ a.row:active {
 .skeleton i {
   display: block;
   background: var(--bg-fill-strong);
-  border-radius: 6px;
+  border-radius: 2px;
   height: 10px;
 }
 .skeleton i.circle {
@@ -1269,7 +1278,7 @@ a.row:active {
   right: max(0px, calc(50% - var(--column) / 2));
   max-height: 92dvh;
   background: var(--bg-grouped);
-  border-radius: var(--radius-28) var(--radius-28) 0 0;
+  border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
   display: flex;
   flex-direction: column;
   animation: sheetUp var(--dur-sheet) ease-out;
@@ -1343,7 +1352,7 @@ a.row:active {
 }
 .alert {
   width: 270px;
-  border-radius: var(--radius-22);
+  border-radius: var(--radius-overlay);
   background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
@@ -1365,12 +1374,12 @@ a.row:active {
 }
 .alert__title {
   font-weight: 600;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .alert__msg {
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-secondary);
 }
 .alert__actions {
@@ -1381,8 +1390,8 @@ a.row:active {
   flex: 1;
   min-height: 44px;
   padding: 10px 8px;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
 }
 .alert__actions button + button {
   border-left: 1px solid var(--border-default);
@@ -1405,22 +1414,22 @@ a.row:active {
 }
 .actionsheet__group {
   background: var(--bg-elevated);
-  border-radius: 14px;
+  border-radius: var(--radius-overlay);
   overflow: hidden;
 }
 .actionsheet__msg {
   padding: 14px 16px;
   text-align: center;
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-default);
 }
 .actionsheet__btn {
   width: 100%;
   min-height: 56px;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   text-align: center;
 }
 .actionsheet__btn + .actionsheet__btn {
@@ -1442,13 +1451,13 @@ a.row:active {
   pointer-events: auto;
   background: var(--tint-primary);
   color: var(--text-on-tint);
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-surface);
   padding: 14px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   animation: fadeIn var(--dur-alert) ease-out;
   box-shadow: var(--elev-overlay);
 }
@@ -1472,10 +1481,10 @@ a.row:active {
 .bubble {
   max-width: 78%;
   padding: 12px 16px;
-  border-radius: 20px;
+  border-radius: 8px;
   background: var(--bg-fill-strong);
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   overflow-wrap: anywhere;
 }
 .bubble--me {
@@ -1485,8 +1494,8 @@ a.row:active {
 }
 .bubble__meta {
   align-self: flex-end;
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   color: var(--text-secondary);
   margin-top: -6px;
 }
@@ -1507,12 +1516,12 @@ a.row:active {
 .composer__input {
   flex: 1;
   min-height: 40px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   border: 0;
   background: var(--bg-fill-strong);
   padding: 8px 16px;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   outline: 0;
 }
 .composer__input:focus-visible {
@@ -1565,7 +1574,7 @@ a.row:active {
 .stepper {
   display: flex;
   background: var(--bg-fill-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 .stepper button {
@@ -1644,11 +1653,11 @@ a.row:active {
   flex: 1 1 0;
   min-width: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--bg-fill-strong);
   padding: 6px 8px;
-  font-size: var(--fs-m);
-  line-height: var(--lh-m);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
   min-height: 36px;
   color: var(--text-primary);
   text-align: center;
@@ -1657,28 +1666,12 @@ a.row:active {
 .time-input::-webkit-calendar-picker-indicator {
   display: none;
 }
-.dev-pill {
-  /* Demo tool only: a slim vertical tab on the left edge so it never covers navigation or titles. */
-  position: fixed;
-  z-index: 70;
-  top: 42%;
-  left: max(0px, calc(50% - var(--column) / 2));
-  writing-mode: vertical-rl;
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
-  padding: 8px 1px;
-  border-radius: 0 8px 8px 0;
-  border-left: 0 !important;
-  background: var(--status-warning-bg);
-  color: var(--status-warning);
-  border: 1px solid var(--status-warning);
-}
 .dev-panel .row {
   min-height: 44px;
 }
 .lesson-room {
   min-height: 60dvh;
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-surface);
   background: #111;
   color: #fff;
   display: grid;
@@ -1759,12 +1752,12 @@ a.row:active {
 .card__media {
   margin: -16px -16px 4px;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-16) var(--radius-16) 0 0;
+  border-radius: var(--radius-surface) var(--radius-surface) 0 0;
   overflow: hidden;
 }
 .hero-media {
   aspect-ratio: 4 / 3;
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-surface);
   overflow: hidden;
 }
 .tile-grid:has(.tile--photo) {
@@ -1797,6 +1790,101 @@ a.row:active {
   z-index: 1;
 }
 
+/* ---------- Teacher profile head (S07): teaching photo, identity overlapping its edge ---------- */
+.profile-head {
+  position: relative;
+  margin-bottom: 20px;
+}
+.profile-head__media {
+  aspect-ratio: 2 / 1;
+}
+.profile-head__avatar {
+  position: absolute;
+  left: 16px;
+  bottom: -28px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--bg-grouped);
+}
+/* ---------- Photo card: a tappable choice led by a photo (role choice) ---------- */
+.photo-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-surface);
+  overflow: hidden;
+  text-align: left;
+  color: var(--text-primary);
+}
+.photo-card > svg {
+  margin-right: 16px;
+  color: var(--text-tertiary);
+}
+.photo-card__media {
+  grid-column: 1 / -1;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.photo-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 0 14px 16px;
+}
+.photo-card:active {
+  transform: scale(0.985);
+}
+/* ---------- Progress bar (S15): lessons taught, with the count in text beside it ---------- */
+.progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-fill-strong);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--tint-primary);
+}
+/* ---------- Thumbnails in rows ---------- */
+.thumb {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--bg-fill);
+}
+.thumb .photo {
+  height: 100%;
+}
+/* ---------- Instrument picker (S01): photo tiles that toggle ---------- */
+.tile--photo[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--tint-primary);
+}
+.tile__check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+.tile--photo[aria-pressed='true'] .tile__check {
+  background: #fff;
+  color: #1d1d1f;
+  box-shadow: none;
+}
+
 /* ---------- Welcome (A01) ---------- */
 .welcome {
   display: flex;
@@ -1805,7 +1893,9 @@ a.row:active {
   padding-top: var(--space-8);
 }
 .welcome__media {
-  aspect-ratio: 4 / 5;
+  /* Sized to the screen, not a fixed ratio, so the title and subtitle stay above the buttons on small iPhones. */
+  aspect-ratio: auto;
+  height: clamp(200px, 48dvh, 440px);
 }
 
 /* Content revealed by an earlier choice fades in once; no motion under Reduce Motion. */
@@ -1840,4 +1930,16 @@ a.row:active {
 .check-circle--lg {
   width: 56px;
   height: 56px;
+}
+
+/* The one documented exception to the two sizes: on iOS, Safari zooms the whole page when a text field
+   under 16px receives focus. Text-entry fields on touch-only Apple devices render at 16px to prevent that. */
+@supports (-webkit-touch-callout: none) {
+  .field__input,
+  .search input,
+  .plain-input,
+  .composer__input,
+  .time-input {
+    font-size: max(var(--text-body), 16px);
+  }
 }

@@ -14,7 +14,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Surfaces: a warm off-white page with white cards */
   --bg-primary: #ffffff;
@@ -48,20 +48,20 @@
   --scrim: rgba(29, 29, 31, 0.28);
   --glass-hairline: rgba(255, 255, 255, 0.6);
   /* Elevation (Fluent-style, two levels). Content surfaces are flat layers; only floating layers cast shadows. */
-  --elev-control: 0 1px 2px rgba(29, 29, 31, 0.08), 0 0 1px rgba(29, 29, 31, 0.08); /* selected segment, slider thumb */
-  --elev-overlay: 0 8px 28px rgba(29, 29, 31, 0.14), 0 0 2px rgba(29, 29, 31, 0.08); /* tab bar, sheets, toasts, menus */
-  --glass-shadow: var(--elev-overlay);
+  /* One shadow, used only where a layer truly sits above content: sheets, toasts, menus. Controls are flat. */
+  --elev-control: 0 0 0 1px var(--border-default); /* a hairline, not a bevel: selected segment, slider thumb */
+  --elev-overlay: 0 6px 20px rgba(29, 29, 31, 0.12);
+  --glass-shadow: none;
   --page-outside: #e8e8ec;
 
-  /* Typography: system sans for everything; three sizes, two weights (400, 600) */
+  /* Typography: exactly two sizes (pass 5). Hierarchy below the title comes from weight (400/600), color and spacing.
+     Sizes are in rem so the browser's text-size setting scales everything together. */
   --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Source Serif 4', Georgia, serif;
-  --fs-l: 1.647rem; /* 28px: screen titles and key amounts */
-  --lh-l: 1.215; /* 34px */
-  --fs-m: 1rem; /* 17px: everything you read and tap */
-  --lh-m: 1.412; /* 24px */
-  --fs-s: 0.8235rem; /* 14px: supporting text */
-  --lh-s: 1.43; /* 20px */
+  --text-display: 1.5rem; /* 24px: page titles, the welcome title, key amounts, the wordmark */
+  --text-body: 0.9375rem; /* 15px: everything else */
+  --lh-display: 1.25; /* 30px */
+  --lh-body: 1.467; /* 22px */
 
   /* Spacing: Carbon's 8-point scale (2, 4, 8, 12, 16, 24, 32, 40, 48). Group by spacing before adding containers. */
   --space-2: 2px;
@@ -74,17 +74,18 @@
   --space-40: 40px;
   --space-48: 48px;
 
-  /* Radii: restrained. Controls 10, grouped content 14, dialogs 20, sheets 24 (iOS), capsules for touch targets. */
-  --radius-8: 8px;
-  --radius-12: 10px;
-  --radius-16: 14px;
-  --radius-22: 20px;
-  --radius-28: 24px;
-  --radius-full: 999px;
+  /* Radii: architectural, not inflated (pass 4). Softness comes from color and spacing, not shape.
+     Controls (buttons, fields, search, chips, segments) 4; surfaces (cards, groups, panels) 4; images 2;
+     overlays (sheets, alerts, action sheets) 12, close to iOS. Circles stay circles where the shape is the control. */
+  --radius-control: 4px;
+  --radius-surface: 4px;
+  --radius-image: 2px;
+  --radius-overlay: 12px;
+  --radius-full: 999px; /* circles only: avatars, round icon buttons, radio, dots */
 
   --tabbar-height: 64px;
-  --tabbar-bottom: 24px;
-  --clearance: 140px;
+  --tabbar-bottom: 0px;
+  --clearance: 112px;
   --column: 430px;
 
   --dur-push: 300ms;
@@ -94,8 +95,9 @@
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Dark is opt-in (Account › Appearance); light is the default regardless of the device setting. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
     --bg-primary: #000000;
     --bg-grouped: #000000;
     --bg-elevated: #1c1c1e;
@@ -119,9 +121,8 @@
     --status-info: #5aa9ff;
     --status-info-bg: #0b2140;
     --glass-hairline: rgba(255, 255, 255, 0.12);
-    --elev-control: 0 0 0 1px rgba(255, 255, 255, 0.08);
-    --elev-overlay: 0 8px 28px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --elev-control: 0 0 0 1px var(--border-default);
+    --elev-overlay: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
     --page-outside: #111113;
     --scrim: rgba(0, 0, 0, 0.5);
   }
-}

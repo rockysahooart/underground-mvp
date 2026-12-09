@@ -5,6 +5,9 @@ import './styles/base.css';
 import App from './app/App';
 import { storageAvailable } from './data/store';
 import { toast } from './data/ui';
+import { trackInputModality } from './data/appearance';
+
+trackInputModality();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
