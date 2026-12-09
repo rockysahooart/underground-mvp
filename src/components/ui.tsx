@@ -356,22 +356,19 @@ export function MilestoneRow({ title, state, status, onToggle, pressed }: { titl
 }
 
 /* ---------- Transaction row ---------- */
-const TXN_TONE: Record<string, Tone> = { pending: 'warning', available: 'success', paid_out: 'neutral', refunded: 'danger' };
+const TXN_TONE: Record<string, string> = { pending: 'c-warning', available: 'c-success', paid_out: 'c-secondary', refunded: 'c-danger' };
 const TXN_LABEL: Record<string, string> = { pending: 'Pending', available: 'Available', paid_out: 'Paid out', refunded: 'Refunded' };
 export function TransactionRow({ title, subtitle, amount, state, onClick }: { title: ReactNode; subtitle: ReactNode; amount: string; state: string; onClick?: () => void }) {
   const inner = (
     <>
       <span className="row__text">
-        <span className="t-s semibold">
-          {title}
-        </span>
+        <span className="row__title">{title}</span>
         <span className="row__subtitle">{subtitle}</span>
       </span>
+      {/* State is text, not a pill: it repeats on every row, so it stays quiet unless it needs attention. */}
       <span className="txn__amount">
-        <span className={state === 'refunded' ? 'strike' : undefined}>
-          {amount}
-        </span>
-        <Badge tone={TXN_TONE[state]}>{TXN_LABEL[state]}</Badge>
+        <span className={`t-m semibold tabular${state === 'refunded' ? ' strike' : ''}`}>{amount}</span>
+        <span className={`t-s ${TXN_TONE[state]}`}>{TXN_LABEL[state]}</span>
       </span>
     </>
   );
@@ -381,6 +378,23 @@ export function TransactionRow({ title, subtitle, amount, state, onClick }: { ti
     </button>
   ) : (
     <div className="txn">{inner}</div>
+  );
+}
+
+/* ---------- Success header ----------
+   The top of every flow's confirmation: what happened (title) and what changed (message).
+   The screen continues with what happens next and one primary action to carry on. */
+export function SuccessHeader({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="success-header">
+      <span className="check-circle check-circle--lg" aria-hidden="true">
+        <Icon name="checkmark" size={30} />
+      </span>
+      <h1 className="t-l" role="alert">
+        {title}
+      </h1>
+      <p className="t-m c-secondary">{children}</p>
+    </div>
   );
 }
 

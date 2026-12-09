@@ -217,7 +217,7 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
   let badge;
   if (enr.status === 'completed') badge = <Badge tone="success">Completed</Badge>;
   else if (enr.status === 'cancelled') badge = <Badge tone="danger">Cancelled</Badge>;
-  else if (p.next) badge = <Badge tone="info">Lesson {p.next.index} next</Badge>;
+  // Active courses need no badge: the Next lesson row already says what is next.
 
   const accept = (lessonId: string) => {
     setPendingAccept(lessonId);
@@ -244,6 +244,15 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
         <h1 className="t-l" style={{ paddingTop: 8 }}>
           Learning
         </h1>
+        {others.length > 0 && (
+          <div className="chips chips--scroll" role="group" aria-label="Your courses">
+            {sel.studentEnrollments(db, me.id).map((e) => (
+              <button key={e.id} type="button" className={`chip${e.id === enr.id ? ' chip--selected' : ''}`} aria-pressed={e.id === enr.id} onClick={() => navigate(`/s/learning/${e.id}`, { replace: true, dir: 'none' })}>
+                <span className="chip__face">{sel.offering(db, e.offeringId)?.title}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <section className="card" aria-labelledby="course-h">
           <span className="card__media" aria-hidden="true" style={{ display: 'block', aspectRatio: '21 / 9' }}>
             <Photo name={photoFor(off.instrument || off.title)} eager />
@@ -276,15 +285,6 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
             </div>
           )}
         </section>
-        {others.length > 0 && (
-          <div className="chips chips--scroll" role="group" aria-label="Your courses">
-            {[enr, ...others].map((e) => (
-              <button key={e.id} type="button" className={`chip${e.id === enr.id ? ' chip--selected' : ''}`} aria-pressed={e.id === enr.id} onClick={() => navigate(`/s/learning/${e.id}`, { replace: true, dir: 'none' })}>
-                <span className="chip__face">{sel.offering(db, e.offeringId)?.title}</span>
-              </button>
-            ))}
-          </div>
-        )}
         {requests.map((l) => (
           <section key={l.id} className="card" aria-label={`Reschedule request for lesson ${l.index}`}>
             <p className="t-m semibold">
@@ -315,8 +315,8 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
             </h2>
             {reviewed ? <p className="t-m c-success">Thanks for your review</p> : <p className="t-m c-secondary">Leave {tFirst} a review, or book their next course. Your notes and materials stay here.</p>}
             {!reviewed && <Button onClick={() => setReviewing(true)}>Review {tFirst}</Button>}
-            <Button variant="gray" onClick={() => navigate(`/s/teacher/${enr.teacherId}`)}>
-              See next course
+            <Button variant={reviewed ? 'filled' : 'plain'} onClick={() => navigate(`/s/teacher/${enr.teacherId}`)}>
+              See {tFirst}'s next course
             </Button>
           </section>
         )}

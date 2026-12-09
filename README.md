@@ -30,15 +30,16 @@ One account can hold both roles, and switching never signs you out.
 4. [The marketplace loop](#the-marketplace-loop)
 5. [The eight MVP flows](#the-eight-mvp-flows)
 6. [Design system](#design-system)
-7. [Key product decisions](#key-product-decisions)
-8. [Accessibility](#accessibility)
-9. [Visual consistency audit](#visual-consistency-audit)
-10. [From design to working prototype](#from-design-to-working-prototype)
-11. [How it was validated](#how-it-was-validated)
-12. [Trade-offs and open decisions](#trade-offs-and-open-decisions)
-13. [What is not validated yet, and next steps](#what-is-not-validated-yet-and-next-steps)
-14. [Try the demo](#try-the-demo)
-15. [Run it locally](#run-it-locally)
+7. [Sequence and action hierarchy](#sequence-and-action-hierarchy)
+8. [Key product decisions](#key-product-decisions)
+9. [Accessibility](#accessibility)
+10. [Visual consistency audit](#visual-consistency-audit)
+11. [From design to working prototype](#from-design-to-working-prototype)
+12. [How it was validated](#how-it-was-validated)
+13. [Trade-offs and open decisions](#trade-offs-and-open-decisions)
+14. [What is not validated yet, and next steps](#what-is-not-validated-yet-and-next-steps)
+15. [Try the demo](#try-the-demo)
+16. [Run it locally](#run-it-locally)
 
 ---
 
@@ -108,14 +109,19 @@ Screen IDs are fixed: **A** = both roles, **S** = student, **T** = teacher. They
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/01-welcome.jpg" alt="Welcome: a photo of a guitarist, the Scale wordmark, three core features and the sign-in buttons" width="200"><br><sub>A01 Welcome</sub></td>
-    <td align="center"><img src="docs/screenshots/02-home.jpg" alt="Home: search first, then a recommended beginner course and matched teachers" width="200"><br><sub>S03 Home</sub></td>
-    <td align="center"><img src="docs/screenshots/03-discover.jpg" alt="Discover: search field and photo tiles for six instruments" width="200"><br><sub>S04 Discover</sub></td>
+    <td align="center"><img src="docs/screenshots/01-welcome.jpg" alt="Welcome: a photo of a guitarist, the title Music starts here, one Get started button and a Sign in link" width="200"><br><sub>A01 Welcome</sub></td>
+    <td align="center"><img src="docs/screenshots/01b-choose-role.jpg" alt="What brings you here: two rows, I want to learn and I want to teach" width="200"><br><sub>A03 Choose Role (before sign-up)</sub></td>
+    <td align="center"><img src="docs/screenshots/02-home.jpg" alt="Home: the student's picks in one line, search, a recommended beginner course and matched teachers" width="200"><br><sub>S03 Home</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/04-search-results.jpg" alt="Search results for guitar with Guitar and Beginner filters applied" width="200"><br><sub>S05 Search Results</sub></td>
+    <td align="center"><img src="docs/screenshots/03-discover.jpg" alt="Discover: search field and photo tiles for six instruments" width="200"><br><sub>S04 Discover</sub></td>
+    <td align="center"><img src="docs/screenshots/04-search-results.jpg" alt="Search results for guitar: one course and three-line teacher rows with price per lesson" width="200"><br><sub>S05 Search Results</sub></td>
+    <td align="center"><img src="docs/screenshots/04b-teacher-profile.jpg" alt="Teacher profile for Leo Park with trust badges, stats, offerings and one See course details button" width="200"><br><sub>S07 Teacher Profile</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/screenshots/05-course-details.jpg" alt="Course details with a photo, facts and a fixed booking bar" width="200"><br><sub>S08 Course Details</sub></td>
-    <td align="center"><img src="docs/screenshots/06-choose-time.jpg" alt="Choose a weekly time: Thursday time slots and the first and last lesson dates" width="200"><br><sub>S10 Choose Time</sub></td>
+    <td align="center"><img src="docs/screenshots/06-choose-time.jpg" alt="Choose a weekly time: Thursday 5:00 PM selected, the Where choice and the first and last lesson dates" width="200"><br><sub>S10 Choose Time</sub></td>
+    <td></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/07-payment-sheet.jpg" alt="Review and pay with the simulated Apple Pay sheet showing $260.00" width="200"><br><sub>S11 + S12 Review and Pay</sub></td>
@@ -134,8 +140,8 @@ Screen IDs are fixed: **A** = both roles, **S** = student, **T** = teacher. They
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/10-update-progress.jpg" alt="Update progress sheet: confirm a skill, write a note, assign practice" width="200"><br><sub>T18 Update Progress</sub></td>
-    <td align="center"><img src="docs/screenshots/12-earnings.jpg" alt="Earnings: Available $27.63, Pending $193.37 and activity by lesson" width="200"><br><sub>T19 Earnings</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/12-earnings.jpg" alt="Earnings: Available $27.63, Pending $193.37 and activity by lesson, with each line's state in words" width="200"><br><sub>T19 Earnings</sub></td>
+    <td align="center"><img src="docs/screenshots/15-course-live.jpg" alt="Your course is live: a check mark, what happens next, and one Back to Offerings button" width="200"><br><sub>T11 Published</sub></td>
   </tr>
 </table>
 
@@ -199,6 +205,29 @@ Existing pages were not changed. Inside Figma, Inter stands in for SF Pro, match
 
 ![Figma page: core components built from the variables](docs/figma-components.jpg)
 
+## Sequence and action hierarchy
+
+A third pass treated every screen as one step in a sequence: **introduce → orient → choose → act → confirm → continue**. Each screen has one job, one obvious next step and a clear way back.
+
+**The first minute.** Welcome says what the product is ("Music starts here."), with one filled **Get started** button and a plain **Sign in** link. Get started asks one question, *What brings you here?*, as two tappable rows (learn or teach) that move on immediately. Only then does it ask for an account, and the account screen already knows which role it is for. A new teacher's setup starts with the common answer (Independent teacher) preselected; Music school is shown but marked "Coming after launch".
+
+**Action rules, applied through the shared components:**
+
+| Level | Treatment | Used for |
+|---|---|---|
+| Primary | Filled capsule, one per screen, in the bottom bar | The step that moves the task forward |
+| Secondary | Plain text button under the primary, or a gray button in content | A real alternative: Sign in, Message Leo, Add a single lesson |
+| Tertiary | Inline link or list row | Edit, See all, Preview |
+| Destructive | Red text, always behind a confirmation that states the consequence | Cancel course, Delete account, Unpublish |
+
+Labels say what happens: step flows use **Next: Your level**, **Next: Payouts**; the last step names its outcome (**Finish setup**, **Publish course**, **Create account**). A button that cannot be used yet stays visible with a short reason ("Choose a time above to continue") rather than changing its label.
+
+**Progressive disclosure.** Questions appear when they become relevant: music styles after an instrument is chosen, lesson location only for in-person or mixed formats, the teacher's levels and formats after the instrument, the Where choice after a time is picked. Filters on Offerings appear only once there is something to filter.
+
+**Meaningful endings.** Booking, publishing and setup end on one shared confirmation pattern: a check mark, a title that states the outcome (*You're booked*, *Your course is live*), what happens next, and one button to continue. Toasts never repeat a confirmation screen and always sit above the bottom bar.
+
+**Cross-role continuity.** What one side does is visible on the other side's next screen: Leo publishes and the course appears in Alex's search; Alex books and Leo's Today leads with the enrollment and the pending $221.00; Leo saves progress and Alex's Learning shows the note and practice. A brand-new teacher's Today shows exactly one thing to do: publish the first course.
+
 ## Key product decisions
 
 **Booking is a weekly time, not a calendar slot.** A course is the same time every week. The student picks one recurring time and sees the first and last lesson dates, plus a warning when a date falls on a holiday. This matches how private lessons actually run and keeps checkout to three steps.
@@ -235,7 +264,7 @@ The target is WCAG 2.2 AA.
 - **Motion and transparency:** transitions become a short cross-fade under Reduce Motion; glass becomes opaque under Reduce Transparency.
 - **Images:** photos are decorative and have empty alt text; the information they accompany is always in text.
 
-An automated scan with axe-core (WCAG 2.0, 2.1 and 2.2, levels A and AA) reported **no violations on 33 screens** after the redesign, including sheets and dialogs. Automated checks do not cover everything; see [What is not validated yet](#what-is-not-validated-yet-and-next-steps).
+An automated scan with axe-core (WCAG 2.0, 2.1 and 2.2, levels A and AA) reported **no violations on 43 screens** (19 student, 19 teacher, 5 public) after the latest pass, including sheets and dialogs. Automated checks do not cover everything; see [What is not validated yet](#what-is-not-validated-yet-and-next-steps).
 
 ## Visual consistency audit
 
@@ -249,7 +278,7 @@ Each rendered screen was reviewed against these questions after the redesign. Fi
 | Is every visual treatment purposeful? | Looked for decoration with no job | Removed card shadows, metadata icons and tag pills; prose sections lost their cards |
 | Is content readable? | Measured computed text sizes on every screen | Only 28, 17 and 14 px, weights 400 and 600; no horizontal overflow at 390 px |
 | Are component states consistent? | Pressed, focus, disabled and loading reviewed in shared CSS | One pressed treatment per component type; reduced-motion fallback for all |
-| Are primary actions obvious? | One filled button per task screen | Secondary actions use the neutral fill or plain text |
+| Are primary actions obvious? | One filled button per task screen; labels read aloud out of context | Secondary actions are plain text under the primary; step buttons say "Next: <step>"; side-by-side button pairs removed |
 | Does it keep Underground's identity? | Review against the brand cues | Ink, the gold accent, the Scale wordmark and real music photography |
 | Does it avoid generic AI-generated styling? | Checked against the avoid list above | No gradients except the legibility scrim on photo tiles; no glass on content; no purple or blue SaaS palette |
 
@@ -259,7 +288,8 @@ Each rendered screen was reviewed against these questions after the redesign. Fi
 2. **Implementation handoff:** a 98-page document that puts every screen image next to its specification: purpose, entry points, layout, components, actions, validation, states, data changes, cross-role effects, accessibility and open questions. It also defines the data model, the state machines for bookings, payments and payouts, the seed data and a 13-step acceptance scenario.
 3. **Build:** the prototype was implemented from the handoff with Claude Code (Anthropic's AI coding tool), screen by screen.
 4. **Design system 2.0:** a second pass standardized typography to three sizes, replaced the display serif, added photography, brought core actions forward and applied the Apple / Carbon / Fluent synthesis above, then documented it in Figma.
-5. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
+5. **Sequence and action pass:** a role-first start, one primary action per screen, progressive disclosure, a shared confirmation pattern and a new-teacher Today, walked end to end in both roles (see [Sequence and action hierarchy](#sequence-and-action-hierarchy)).
+6. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
 
 Because every value in the handoff was either specified or explicitly marked UNSPECIFIED, the build could follow the design without inventing behavior; every gap was logged as a decision. The full list is in [DECISIONS.md](DECISIONS.md).
 
@@ -322,7 +352,7 @@ Natural next steps: moderated usability sessions with both roles, iPhone Safari 
 
 ## Try the demo
 
-Open the [live prototype](https://rockysahooart.github.io/underground-mvp/) at phone width. A small **Dev** pill in the top-left corner opens a developer panel to switch accounts and control the simulation. The demo clock starts on Mon, Nov 2, 2026, 10:00 AM Central.
+Open the [live prototype](https://rockysahooart.github.io/underground-mvp/) at phone width. A small **Dev** tab on the left edge opens a developer panel to switch accounts and control the simulation. The demo clock starts on Mon, Nov 2, 2026, 10:00 AM Central.
 
 1. Dev › **Leo Park · teacher**. Offerings › **+**, or Dev › **Create the demo course draft** to skip typing the 8 lessons.
 2. Basics → Curriculum → Price: enter **260**. The preview shows a $39.00 fee and $221.00 earnings.

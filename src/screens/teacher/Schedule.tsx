@@ -45,6 +45,12 @@ export function T12Today() {
     .filter((x) => x.last && x.last.senderId === x.th.studentUserId && t - x.last.sentAt < 7 * 86400000)
     .slice(0, 3);
   const b = sel.balances(db, me.id);
+  // Sequence for a new teacher: publish first, then bookings, then lessons and money.
+  const mine = db.offerings.filter((o) => o.teacherId === me.id);
+  const live = mine.filter((o) => o.status === 'published');
+  const draft = mine.filter((o) => o.status === 'draft').slice(-1)[0];
+  const hasStudents = myEnr.size > 0;
+  const tp = sel.teacherProfile(db, me.id);
   return (
     <Screen title="Today" noNav>
       <div className="stack">
@@ -70,81 +76,119 @@ export function T12Today() {
                 <h2 id={`ne-${e.id}`} className="t-m semibold">
                   New enrollment
                 </h2>
-                <Badge tone="gold">New</Badge>
               </div>
               <p className="t-m c-secondary">
-                {name} booked {off.title} · {WEEKDAYS[e.weekday]}s at {fmtHM(e.startTime)}, {e.format === 'online' ? 'online' : 'in person'}, starting {fmtMonthDay(sel.lessonsOf(db, e.id)[0]?.scheduledAt ?? e.startedAt)}. Paid {fmt(pay?.amountCents ?? 0)}.
+                {name} booked {off.title} · {WEEKDAYS[e.weekday]}s at {fmtHM(e.startTime)}, {e.format === 'online' ? 'online' : 'in person'}, starting {fmtMonthDay(sel.lessonsOf(db, e.id)[0]?.scheduledAt ?? e.startedAt)}. Paid{' '}
+                {fmt(pay?.amountCents ?? 0)}.
               </p>
-              <div className="bottombar__row">
-                <Button variant="gray" onClick={() => navigate(`/messages/${getOrCreateThread(e.studentUserId, me.id)}`)}>
-                  Message {sel.firstName(name)}
-                </Button>
-                <Button onClick={() => navigate(`/t/students/${e.studentUserId}`)}>View student</Button>
+              <div>
+                <button type="button" className="link-btn" onClick={() => navigate(`/t/students/${e.studentUserId}`)}>
+                  See {sel.firstName(name)}'s details <Icon name="chevron.right" size={14} />
+                </button>
               </div>
             </section>
           );
         })}
-        <section className="stack-6">
-          <h2 className="section-label">Next up</h2>
-          {lessons.length ? (
+        {!hasStudents && !live.length && (
+          <section className="card" style={{ gap: 12 }} aria-labelledby="first-h">
+            <div className="stack-2">
+              <h2 id="first-h" className="t-m semibold">
+                {draft ? 'Finish your first course' : 'Publish your first course'}
+              </h2>
+              <p className="t-m c-secondary">{draft ? `${draft.title || 'Your draft'} is saved. Publish it so students can find and book you.` : 'Students can find and book you once a course is live. It takes about five minutes.'}</p>
+            </div>
+            <Button onClick={() => navigate(draft ? `/t/builder/${draft.id}/basics` : '/t/builder/new/basics')}>{draft ? 'Continue your draft' : 'Create a course'}</Button>
+            {tp?.idStatus !== 'passed' && <p className="t-s c-secondary">Your ID check must pass before you publish. You can start it from the last step.</p>}
+          </section>
+        )}
+        {!hasStudents && live.length > 0 && (
+          <section className="stack-6">
+            <h2 className="section-label">Your course is live</h2>
             <div className="group">
-              {lessons.map(({ lesson, enr }) => {
-                const off = sel.offering(db, enr.offeringId);
-                const startable = t >= lesson.scheduledAt - 10 * 60000;
-                return (
-                  <ListRow
-                    key={lesson.id}
-                    title={fmtDateTime(lesson.scheduledAt)}
-                    subtitle={`${studentName(db, enr.studentUserId)} · ${off?.type === 'single' ? 'Private lesson' : `Lesson ${lesson.index} of ${off?.lessonCount}`} · ${enr.format === 'online' ? 'Online' : 'In person'}`}
-                    value={startable ? 'Start' : undefined}
-                    chevron
-                    onClick={() => navigate(`/t/lesson/${lesson.id}`)}
-                  />
-                );
-              })}
+              <ListRow title={live[0].title} subtitle="Students can find it in Discover. New bookings show up here." value="Preview" chevron onClick={() => navigate(`/t/preview/${live[0].id}`)} />
             </div>
-          ) : (
-            <div className="card">
-              <p className="t-m c-secondary">No lessons in the next 7 days.</p>
-            </div>
-          )}
-        </section>
-        <section className="stack-6">
-          <h2 className="section-label">This week</h2>
-          <div className="group">
-            <ListRow title="Available to pay out" value={<span style={{ color: 'var(--text-primary)' }}>{fmt(b.available)}</span>} chevron onClick={() => navigate('/t/earnings')} />
-            <ListRow title="Pending" subtitle={b.pendingCount ? `${b.pendingCount} untaught lesson${b.pendingCount === 1 ? '' : 's'}` : undefined} value={<span style={{ color: 'var(--text-primary)' }}>{fmt(b.pending)}</span>} chevron onClick={() => navigate('/t/earnings')} />
-          </div>
-        </section>
-        <section className="stack-6">
-          <h2 className="section-label">Student activity</h2>
-          {practice.length || questions.length ? (
+          </section>
+        )}
+        {hasStudents && (
+          <section className="stack-6">
+            <h2 className="section-label">Next up</h2>
+            {lessons.length ? (
+              <div className="group">
+                {lessons.map(({ lesson, enr }) => {
+                  const off = sel.offering(db, enr.offeringId);
+                  const startable = t >= lesson.scheduledAt - 10 * 60000;
+                  return (
+                    <ListRow
+                      key={lesson.id}
+                      title={fmtDateTime(lesson.scheduledAt)}
+                      subtitle={`${studentName(db, enr.studentUserId)} · ${off?.type === 'single' ? 'Private lesson' : `Lesson ${lesson.index} of ${off?.lessonCount}`} · ${enr.format === 'online' ? 'Online' : 'In person'}`}
+                      value={startable ? 'Start' : undefined}
+                      chevron
+                      onClick={() => navigate(`/t/lesson/${lesson.id}`)}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="card">
+                <p className="t-m c-secondary">No lessons in the next 7 days.</p>
+              </div>
+            )}
+          </section>
+        )}
+        {(hasStudents || b.available > 0 || b.pending > 0) && (
+          <section className="stack-6">
+            <h2 className="section-label">This week</h2>
             <div className="group">
-              {practice.map((p) => {
-                const a = myAssign.find((x) => x.id === p.assignmentId)!;
-                const enr = sel.enrollment(db, a.enrollmentId)!;
-                const days = sel.daysLoggedThisWeek(db, a.id, t);
-                return (
+              <ListRow title="Available to pay out" value={<span style={{ color: 'var(--text-primary)' }}>{fmt(b.available)}</span>} chevron onClick={() => navigate('/t/earnings')} />
+              <ListRow
+                title="Pending"
+                subtitle={b.pendingCount ? `${b.pendingCount} untaught lesson${b.pendingCount === 1 ? '' : 's'}` : undefined}
+                value={<span style={{ color: 'var(--text-primary)' }}>{fmt(b.pending)}</span>}
+                chevron
+                onClick={() => navigate('/t/earnings')}
+              />
+            </div>
+          </section>
+        )}
+        {hasStudents && (
+          <section className="stack-6">
+            <h2 className="section-label">Student activity</h2>
+            {practice.length || questions.length ? (
+              <div className="group">
+                {practice.map((p) => {
+                  const a = myAssign.find((x) => x.id === p.assignmentId)!;
+                  const enr = sel.enrollment(db, a.enrollmentId)!;
+                  const days = sel.daysLoggedThisWeek(db, a.id, t);
+                  return (
+                    <ListRow
+                      key={p.id}
+                      title={`${sel.firstName(studentName(db, enr.studentUserId))} logged practice`}
+                      subtitle={`${a.title} · ${p.minutes} min · ${startOfDay(p.loggedAt) === startOfDay(t) ? 'today' : fmtDate(p.loggedAt)}`}
+                      value={`${days} of ${a.daysPerWeek ?? 5}`}
+                      chevron
+                      onClick={() => navigate(`/t/students/${enr.studentUserId}`)}
+                    />
+                  );
+                })}
+                {questions.map(({ th, last }) => (
                   <ListRow
-                    key={p.id}
-                    title={`${sel.firstName(studentName(db, enr.studentUserId))} logged practice`}
-                    subtitle={`${a.title} · ${p.minutes} min · ${startOfDay(p.loggedAt) === startOfDay(t) ? 'today' : fmtDate(p.loggedAt)}`}
-                    value={`${days} of ${a.daysPerWeek ?? 5}`}
+                    key={th.id}
+                    title={`${studentName(db, th.studentUserId)} sent a message`}
+                    subtitle={`Messages · ${last!.text.slice(0, 40)}${last!.text.length > 40 ? '…' : ''}`}
+                    value="New"
                     chevron
-                    onClick={() => navigate(`/t/students/${enr.studentUserId}`)}
+                    onClick={() => navigate(`/messages/${th.id}`)}
                   />
-                );
-              })}
-              {questions.map(({ th, last }) => (
-                <ListRow key={th.id} title={`${studentName(db, th.studentUserId)} sent a message`} subtitle={`Messages · ${last!.text.slice(0, 40)}${last!.text.length > 40 ? '…' : ''}`} value="New" chevron onClick={() => navigate(`/messages/${th.id}`)} />
-              ))}
-            </div>
-          ) : (
-            <div className="card">
-              <p className="t-m c-secondary">Practice logs and messages from students show up here.</p>
-            </div>
-          )}
-        </section>
+                ))}
+              </div>
+            ) : (
+              <div className="card">
+                <p className="t-m c-secondary">Practice logs and messages from students show up here.</p>
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </Screen>
   );
@@ -194,16 +238,18 @@ export function T13Schedule({ query }: ScreenProps) {
   const wd = zoned(day).weekday;
   const windows = db.availability.filter((a) => a.teacherId === me.id && a.weekday === wd);
   const blocking = sel.blockingBookings(db, me.id, t);
-  const openTimes = windows.flatMap((w) => sel.windowStarts(w, 45)).filter((time) => {
-    const s = toMinutes(time);
-    const busyLesson = todays.some((x) => {
-      const ls = zoned(x.lesson.scheduledAt);
-      const m = ls.h * 60 + ls.min;
-      return m < s + 60 && s < m + x.lesson.durationMin + 15;
+  const openTimes = windows
+    .flatMap((w) => sel.windowStarts(w, 45))
+    .filter((time) => {
+      const s = toMinutes(time);
+      const busyLesson = todays.some((x) => {
+        const ls = zoned(x.lesson.scheduledAt);
+        const m = ls.h * 60 + ls.min;
+        return m < s + 60 && s < m + x.lesson.durationMin + 15;
+      });
+      const weekly = blocking.some((b) => b.weekday === wd && Math.abs(toMinutes(b.startTime) - s) < 60);
+      return !busyLesson && !weekly;
     });
-    const weekly = blocking.some((b) => b.weekday === wd && Math.abs(toMinutes(b.startTime) - s) < 60);
-    return !busyLesson && !weekly;
-  });
   const go = (d: number) => navigate(`/t/schedule?day=${dayKey(d)}`, { replace: true, dir: 'none' });
   return (
     <Screen title="Schedule" noNav>
@@ -240,19 +286,14 @@ export function T13Schedule({ query }: ScreenProps) {
           />
         ) : (
           <div className="stack-16">
-            {[
-              ...todays.map(({ lesson, enr }) => ({ at: lesson.scheduledAt, key: lesson.id, lesson, enr })),
-              ...openTimes.map((time) => ({ at: atTime(day, time), key: time, lesson: undefined, enr: undefined })),
-            ]
+            {[...todays.map(({ lesson, enr }) => ({ at: lesson.scheduledAt, key: lesson.id, lesson, enr })), ...openTimes.map((time) => ({ at: atTime(day, time), key: time, lesson: undefined, enr: undefined }))]
               .sort((a, b) => a.at - b.at)
               .map(({ key, at, lesson, enr }) => {
                 if (!lesson || !enr)
                   return (
                     <div key={key} className="stack-6" style={{ padding: '4px 0' }}>
                       <div className="spread">
-                        <span className="t-m semibold">
-                          {fmtRange(at, 45, ' – ')}
-                        </span>
+                        <span className="t-m semibold">{fmtRange(at, 45, ' – ')}</span>
                         <span className="t-s c-secondary">Open</span>
                       </div>
                       <p className="t-s c-secondary">Available for course students. Booked weekly times block this slot automatically.</p>
@@ -263,9 +304,7 @@ export function T13Schedule({ query }: ScreenProps) {
                 return (
                   <button key={key} type="button" className="card card--tap" onClick={() => navigate(`/t/lesson/${lesson.id}`)}>
                     <span className="spread">
-                      <span className="t-m semibold">
-                        {fmtRange(lesson.scheduledAt, lesson.durationMin, ' – ')}
-                      </span>
+                      <span className="t-m semibold">{fmtRange(lesson.scheduledAt, lesson.durationMin, ' – ')}</span>
                       {lesson.status === 'taught' ? <Badge tone="success">Taught</Badge> : <Badge tone="info">Scheduled</Badge>}
                     </span>
                     <span className="t-m">
@@ -373,35 +412,52 @@ export function T16StudentDetail({ params }: ScreenProps) {
       <div className="stack">
         <div className="stack-8" style={{ alignItems: 'center', textAlign: 'center' }}>
           <Avatar initials={sel.initials(name)} large />
-          <h2 className="t-l">
-            {name}
-          </h2>
+          <h2 className="t-l">{name}</h2>
           <p className="t-m c-secondary">
             {studentLevelLabel(db, sid)} · Student since {fmtYear(since)}
           </p>
         </div>
-        <div className="bottombar__row">
-          <Button variant="gray-elevated" onClick={() => navigate(`/messages/${getOrCreateThread(sid, me.id)}`)}>
-            Message
-          </Button>
-          <Button variant="gray-elevated" disabled={!lastTaught || !isCourse} describedBy="up-hint" onClick={() => lastTaught && setProgressFor(lastTaught)}>
-            Update progress
+        <div className="stack-8">
+          {isCourse ? (
+            <>
+              <Button disabled={!lastTaught} describedBy="up-hint" onClick={() => lastTaught && setProgressFor(lastTaught)}>
+                Update progress
+              </Button>
+              {!lastTaught && (
+                <p id="up-hint" className="helper center" style={{ marginTop: 0 }}>
+                  Available after the first lesson is marked complete.
+                </p>
+              )}
+            </>
+          ) : null}
+          <Button variant={isCourse ? 'plain' : 'gray'} onClick={() => navigate(`/messages/${getOrCreateThread(sid, me.id)}`)}>
+            Message {sel.firstName(name)}
           </Button>
         </div>
-        {(!lastTaught || !isCourse) && (
-          <p id="up-hint" className="helper" style={{ marginTop: -16 }}>
-            {isCourse ? 'Update progress is available after the first lesson is marked complete.' : 'Progress tracking is for courses.'}
-          </p>
-        )}
         <Group label="Enrollment" labelId="enr-h">
-          <ListRow title={off.title} subtitle={`${off.lessonCount} one-on-one lesson${off.lessonCount === 1 ? '' : 's'} · paid ${fmt(pay?.amountCents ?? 0)}`} value={enr.status === 'active' ? 'Active' : enr.status === 'completed' ? 'Completed' : 'Cancelled'} />
-          <ListRow title="Weekly time" subtitle={`${WEEKDAYS[enr.weekday]}s, ${fmtHM(enr.startTime)} · ${enr.format === 'online' ? 'Online' : 'In person'}`} value="Change" chevron onClick={() => notInPrototype('Changing the weekly time')} />
+          <ListRow
+            title={off.title}
+            subtitle={`${off.lessonCount} one-on-one lesson${off.lessonCount === 1 ? '' : 's'} · paid ${fmt(pay?.amountCents ?? 0)}`}
+            value={enr.status === 'active' ? 'Active' : enr.status === 'completed' ? 'Completed' : 'Cancelled'}
+          />
+          <ListRow
+            title="Weekly time"
+            subtitle={`${WEEKDAYS[enr.weekday]}s, ${fmtHM(enr.startTime)} · ${enr.format === 'online' ? 'Online' : 'In person'}`}
+            value="Change"
+            chevron
+            onClick={() => notInPrototype('Changing the weekly time')}
+          />
           {p.next && <ListRow title="Next lesson" subtitle={`Lesson ${p.next.index} · ${fmtDate(p.next.scheduledAt)}`} value="Open" chevron onClick={() => navigate(`/t/lesson/${p.next!.id}`)} />}
         </Group>
         <Group label="Progress" labelId="prog-h">
           <ListRow title="Lessons completed" subtitle="Released to your earnings as each one is marked" value={`${p.taught} of ${p.total}`} />
           {p.skills.length > 0 && <ListRow title="Skills confirmed" value={`${p.confirmed} of ${p.skills.length}`} />}
-          <ListRow title="Practice logged" subtitle={assignments.length ? assignments.map((a) => a.title).join(', ') : 'No practice assigned yet'} value={`${minutes} min · ${logs.length}`} label={`Practice logged, ${minutes} minutes in ${logs.length} sessions`} />
+          <ListRow
+            title="Practice logged"
+            subtitle={assignments.length ? assignments.map((a) => a.title).join(', ') : 'No practice assigned yet'}
+            value={`${minutes} min · ${logs.length}`}
+            label={`Practice logged, ${minutes} minutes in ${logs.length} sessions`}
+          />
           {lastNote && <ListRow title="Last note" subtitle={lastNote.note} />}
         </Group>
         {p.skills.length > 0 && (
@@ -417,15 +473,17 @@ export function T16StudentDetail({ params }: ScreenProps) {
         )}
         <Group label="Lessons" labelId="les-h">
           {enrs.flatMap((e) =>
-            sel.lessonsOf(db, e.id).map((l) => (
-              <ListRow
-                key={l.id}
-                title={`Lesson ${l.index}${sel.offering(db, e.offeringId)?.type === 'single' ? ' · Private lesson' : ''}`}
-                subtitle={`${fmtDateTime(l.scheduledAt)} · ${l.status === 'taught' ? 'Taught' : l.status === 'cancelled' ? 'Cancelled' : 'Scheduled'}`}
-                chevron
-                onClick={() => navigate(`/t/lesson/${l.id}`)}
-              />
-            )),
+            sel
+              .lessonsOf(db, e.id)
+              .map((l) => (
+                <ListRow
+                  key={l.id}
+                  title={`Lesson ${l.index}${sel.offering(db, e.offeringId)?.type === 'single' ? ' · Private lesson' : ''}`}
+                  subtitle={`${fmtDateTime(l.scheduledAt)} · ${l.status === 'taught' ? 'Taught' : l.status === 'cancelled' ? 'Cancelled' : 'Scheduled'}`}
+                  chevron
+                  onClick={() => navigate(`/t/lesson/${l.id}`)}
+                />
+              )),
           )}
         </Group>
       </div>
@@ -524,16 +582,16 @@ export function T14SessionDetail({ params }: ScreenProps) {
           {off.type === 'single' ? 'Mark complete' : 'Mark complete and update progress'}
         </Button>
         <p id="complete-note" className="bottombar__note">
-          {started ? `Completing releases ${fmt(txn?.netCents ?? 0)} to Available${off.type === 'single' ? '.' : ` and shares your notes with ${first}.`}` : `Available from ${fmtDate(lesson.scheduledAt)} at ${fmtTime(lesson.scheduledAt)}, when the lesson starts.`}
+          {started
+            ? `Completing releases ${fmt(txn?.netCents ?? 0)} to Available${off.type === 'single' ? '.' : ` and shares your notes with ${first}.`}`
+            : `Available from ${fmtDate(lesson.scheduledAt)} at ${fmtTime(lesson.scheduledAt)}, when the lesson starts.`}
         </p>
       </>
     );
   else if (lesson.status === 'taught' && off.type !== 'single')
     bottom = (
       <>
-        <Button variant="gray" onClick={() => setProgress(true)}>
-          Update progress
-        </Button>
+        <Button onClick={() => setProgress(true)}>Update progress</Button>
         <p className="bottombar__note">
           Taught {fmtMonthDay(lesson.taughtAt ?? lesson.scheduledAt)} · {fmt(txn?.netCents ?? 0)} released to your earnings.
         </p>
@@ -547,9 +605,7 @@ export function T14SessionDetail({ params }: ScreenProps) {
           <div className="hstack" style={{ gap: 12 }}>
             <Avatar initials={sel.initials(name)} />
             <div className="stack-6" style={{ gap: 2 }}>
-              <span className="t-m semibold">
-                {name}
-              </span>
+              <span className="t-m semibold">{name}</span>
               <span className="t-m c-secondary">
                 {studentLevelLabel(db, enr.studentUserId)} · {off.type === 'single' ? 'Private lesson' : `${ordinal(Math.max(1, nth))} course with you`}
               </span>
@@ -606,7 +662,7 @@ export function T14SessionDetail({ params }: ScreenProps) {
                 { value: 'teacher_cancelled', label: 'I cancelled' },
               ]}
             />
-            <p className="helper">Stored with the lesson. Payment and progress effects of No-show and I cancelled are an open decision (Q-21).</p>
+            <p className="helper">Saved with the lesson for your records. It does not change payment or progress.</p>
           </section>
         )}
         {enr.status === 'active' && (
@@ -807,9 +863,7 @@ export function T18UpdateProgress({ lesson, enr, onClose }: { lesson: Lesson; en
         <section className="stack-6">
           <h3 className="section-label">Practice assignment</h3>
           <div className="group">
-            {existing && !assignOpen && (
-              <ListRow title={existing.title} subtitle={`${existing.minutesPerDay ?? '–'} minutes a day · ${existing.daysPerWeek ?? '–'} days`} value="Edit" chevron onClick={() => setAssignOpen(true)} />
-            )}
+            {existing && !assignOpen && <ListRow title={existing.title} subtitle={`${existing.minutesPerDay ?? '–'} minutes a day · ${existing.daysPerWeek ?? '–'} days`} value="Edit" chevron onClick={() => setAssignOpen(true)} />}
             {!assignOpen && (
               <ListRow
                 title="Add assignment"
@@ -873,7 +927,8 @@ export function T17EditAvailability() {
       <div className="stack">
         <InlineAlert tone="info" title="Booked times stay booked">
           Changes apply to new bookings only.
-          {keeps.length ? ` ${keeps.map((e) => `${sel.firstName(studentName(db, e.studentUserId))} keeps ${WEEKDAYS[e.weekday]}s at ${fmtHM(e.startTime)}`).join('; ')}.` : ''} To move an existing lesson, request a reschedule from the lesson.
+          {keeps.length ? ` ${keeps.map((e) => `${sel.firstName(studentName(db, e.studentUserId))} keeps ${WEEKDAYS[e.weekday]}s at ${fmtHM(e.startTime)}`).join('; ')}.` : ''} To move an existing lesson, request a reschedule from the
+          lesson.
         </InlineAlert>
         <section className="stack-6">
           <h2 className="section-label">Weekly windows</h2>
@@ -896,4 +951,3 @@ export function T17EditAvailability() {
     </Screen>
   );
 }
-

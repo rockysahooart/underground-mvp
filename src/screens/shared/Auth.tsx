@@ -1,7 +1,7 @@
 // Flow 01 entry screens: A01 Welcome, A02 Create Account, A03 Choose Role, A04 Sign In.
 import { useRef, useState } from 'react';
 import { Screen } from '../../layout/layout';
-import { Button, Radio, TextField } from '../../components/ui';
+import { Button, ListRow, TextField } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { Photo } from '../../components/Photo';
 import { navigate } from '../../router/hashRouter';
@@ -12,71 +12,88 @@ import type { Role } from '../../data/schema';
 
 type P = { screen: string; params: Record<string, string>; query: URLSearchParams };
 
-export function AuthScreens({ screen }: P) {
+export function AuthScreens({ screen, query }: P) {
   if (screen === 'A01') return <A01Welcome />;
-  if (screen === 'A02') return <A02CreateAccount />;
+  if (screen === 'A02') return <A02CreateAccount role={roleFrom(query)} />;
+  if (screen === 'A03S') return <A03Start />;
   if (screen === 'A03') return <A03ChooseRole />;
   return <A04SignIn />;
 }
 
-function useApple() {
+const roleFrom = (q: URLSearchParams): Role | null => (q.get('role') === 'teacher' ? 'teacher' : q.get('role') === 'student' ? 'student' : null);
+const ONBOARDING: Record<Role, string> = { student: '/s/onboarding/interests', teacher: '/t/onboarding/type' };
+
+/** After an account exists: apply the role chosen before sign-up, or ask for one. */
+function enter(userId: string, role: Role | null, isNew: boolean) {
+  if (isNew && role) {
+    chooseRole(userId, role);
+    navigate(ONBOARDING[role], { replace: true });
+  } else navigate(isNew ? '/role' : '/', { replace: true });
+}
+
+function useApple(role: Role | null = null) {
   const [loading, setLoading] = useState(false);
   const run = async () => {
     setLoading(true);
     const r = await signInWithApple();
     setLoading(false);
-    if (r.ok) navigate(r.value.isNew ? '/role' : '/', { replace: true });
+    if (r.ok) enter(r.value.id, role, r.value.isNew);
   };
   return { loading, run };
+}
+
+/** The two ways to use Underground. Choosing one moves on at once: no separate Continue. */
+const ROLE_OPTIONS: { value: Role; title: string; sub: string }[] = [
+  { value: 'student', title: 'I want to learn', sub: 'Find a teacher and book a weekly lesson' },
+  { value: 'teacher', title: 'I want to teach', sub: 'Publish a course, take bookings, get paid' },
+];
+
+function RoleList({ onChoose }: { onChoose: (r: Role) => void }) {
+  return (
+    <div className="group" role="list" aria-label="How you will use Underground">
+      {ROLE_OPTIONS.map((o) => (
+        <div role="listitem" key={o.value}>
+          <ListRow title={o.title} subtitle={o.sub} chevron onClick={() => onChoose(o.value)} />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 const AppleIcon = <Icon name="apple.logo" size={20} />;
 
 function A01Welcome() {
-  const apple = useApple();
   return (
-    <Screen title="Welcome" plain noNav bottomGlass={false}>
-      <div className="stack" style={{ paddingBottom: 240 }}>
-        <div className="hero-media" style={{ aspectRatio: '16 / 9' }}>
+    <Screen
+      title="Welcome"
+      plain
+      noNav
+      bottomGlass={false}
+      bottom={
+        <>
+          <Button onClick={() => navigate('/start')}>Get started</Button>
+          <Button variant="plain" onClick={() => navigate('/signin')}>
+            Sign in
+          </Button>
+        </>
+      }
+    >
+      <div className="welcome">
+        <div className="hero-media welcome__media">
           <Photo name="welcome" eager />
         </div>
-        <div className="stack-8">
-          <h1 className="t-brand">Scale</h1>
-          <p className="t-m c-secondary">Learn from independent music teachers, online or near you.</p>
+        <div className="title-block">
+          <p className="t-s semibold c-secondary">Scale by Underground</p>
+          <h1 className="t-l">Music starts here.</h1>
+          <p className="t-m c-secondary">Find your next music teacher, learn at your pace, or share your skills with students.</p>
         </div>
-        <ul className="stack-12" aria-label="What you can do">
-          {[
-            ['Find a teacher you trust', 'Verified teachers, reviews from real lessons'],
-            ['Book one weekly time', 'Pay once for the whole course'],
-            ['See your progress', 'Notes and skills after every lesson'],
-          ].map(([title, sub]) => (
-            <li key={title} className="stack-6" style={{ gap: 0 }}>
-              <span className="t-m semibold">{title}</span>
-              <span className="t-s c-secondary">{sub}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="fixed-col" style={{ bottom: 0, padding: '0 16px max(24px, env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 8, background: 'var(--bg-primary)' }}>
-        <Button onClick={apple.run} loading={apple.loading} icon={AppleIcon}>
-          Sign in with Apple
-        </Button>
-        <Button variant="gray" onClick={() => navigate('/signup')}>
-          Continue with email
-        </Button>
-        <Button variant="plain" onClick={() => navigate('/signin')}>
-          I already have an account
-        </Button>
-        <p className="t-s c-secondary" style={{ textAlign: 'center', padding: '4px 0 6px' }}>
-          By continuing you agree to the Terms and Privacy Policy.
-        </p>
       </div>
     </Screen>
   );
 }
 
 function A04SignIn() {
-  const apple = useApple();
+  const apple = useApple(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -116,10 +133,10 @@ function A04SignIn() {
         }}
       >
         <h1 className="t-l">Welcome back</h1>
-        <Button onClick={apple.run} loading={apple.loading} icon={AppleIcon}>
+        <Button variant="gray" onClick={apple.run} loading={apple.loading} icon={AppleIcon}>
           Sign in with Apple
         </Button>
-        <p className="t-s c-secondary center">or</p>
+        <p className="t-s c-secondary center">or use your email</p>
         <TextField
           label="Email"
           type="email"
@@ -170,7 +187,8 @@ function validate(name: string, email: string, password: string, dob: string) {
   return errs;
 }
 
-function A02CreateAccount() {
+function A02CreateAccount({ role }: { role: Role | null }) {
+  const apple = useApple(role);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -198,7 +216,7 @@ function A02CreateAccount() {
       if (r.code === 'email_in_use') setInUse(email.trim().toLowerCase());
       return;
     }
-    navigate('/role');
+    enter(r.value, role, true);
   };
   const blur = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }));
   return (
@@ -206,9 +224,12 @@ function A02CreateAccount() {
       title="Create your account"
       back
       bottom={
-        <Button onClick={submit} loading={loading} disabled={emailInUse} describedBy={emailInUse ? 'in-use' : undefined}>
-          Create account
-        </Button>
+        <>
+          <Button onClick={submit} loading={loading} disabled={emailInUse} describedBy={emailInUse ? 'in-use' : undefined}>
+            Create account
+          </Button>
+          <p className="bottombar__note">By creating an account you agree to the Terms and Privacy Policy.</p>
+        </>
       }
     >
       <form
@@ -219,7 +240,14 @@ function A02CreateAccount() {
         }}
         noValidate
       >
-        <h1 className="t-l">Create your account</h1>
+        <div className="title-block">
+          <h1 className="t-l">Create your account</h1>
+          <p className="t-m c-secondary">{role === 'teacher' ? 'Next, you set up your teaching profile.' : role === 'student' ? 'Next, tell us what you want to play.' : 'Then choose how you will use Underground.'}</p>
+        </div>
+        <Button variant="gray" onClick={apple.run} loading={apple.loading} icon={AppleIcon}>
+          Continue with Apple
+        </Button>
+        <p className="t-s c-secondary center">or use your email</p>
         <TextField ref={refs.name} label="Full name" autoComplete="name" enterKeyHint="next" value={name} onChange={setName} onBlur={blur('name')} error={show('name')} />
         <TextField ref={refs.email} label="Email" type="email" inputMode="email" autoComplete="email" enterKeyHint="next" value={email} onChange={setEmail} onBlur={blur('email')} error={show('email')} />
         <TextField
@@ -260,62 +288,37 @@ function A02CreateAccount() {
   );
 }
 
+function A03Start() {
+  return (
+    <Screen title="What brings you here?" back>
+      <div className="stack">
+        <div className="title-block">
+          <h1 className="t-l">What brings you here?</h1>
+          <p className="t-m c-secondary">Choose one to start. You can add the other later in Account.</p>
+        </div>
+        <RoleList onChoose={(r) => navigate(`/signup?role=${r}`)} />
+      </div>
+    </Screen>
+  );
+}
+
 function A03ChooseRole() {
   const db = useDB();
   const me = sel.currentUser(db);
-  const [role, setRole] = useState<Role | null>(null);
-  const [error, setError] = useState(false);
-  const options: { value: Role; title: string; sub: string; icon: string }[] = [
-    { value: 'student', title: 'I want to learn', sub: 'Find a teacher, book lessons, track progress', icon: 'music.note' },
-    { value: 'teacher', title: 'I want to teach', sub: 'Sell lessons and courses, manage students, get paid', icon: 'person.fill' },
-  ];
-  const go = () => {
-    if (!role || !me) {
-      setError(true);
-      return;
-    }
-    chooseRole(me.id, role);
-    navigate(role === 'student' ? '/s/onboarding/interests' : '/t/onboarding/type');
-  };
   return (
-    <Screen title="How will you use Scale?" back bottom={<Button onClick={go}>Continue</Button>}>
+    <Screen title="How will you use Underground?" back>
       <div className="stack">
         <div className="title-block">
-          <h1 className="t-l">How will you use Scale?</h1>
-          <p className="t-m c-secondary">Choose one to start. You can add the other in Account at any time without a new sign-in.</p>
+          <h1 className="t-l">How will you use Underground?</h1>
+          <p className="t-m c-secondary">Choose one to start. You can add the other later in Account.</p>
         </div>
-        <div className="stack-16" role="radiogroup" aria-label="Role" aria-describedby={error ? 'role-err' : undefined}>
-          {options.map((o) => (
-            <button
-              key={o.value}
-              type="button"
-              role="radio"
-              aria-checked={role === o.value}
-              className="choice-card"
-              onClick={() => {
-                setRole(o.value);
-                setError(false);
-              }}
-            >
-              <span className="icon-circle">
-                <Icon name={o.icon} size={22} />
-              </span>
-              <span className="row__text">
-                <span className="t-m semibold">
-                  {o.title}
-                </span>
-                <span className="t-m c-secondary">{o.sub}</span>
-              </span>
-              <Radio on={role === o.value} />
-            </button>
-          ))}
-        </div>
-        {error && (
-          <p id="role-err" className="field__error" role="alert">
-            <Icon name="exclamationmark.circle.fill" size={16} />
-            Choose how you want to use Scale to continue.
-          </p>
-        )}
+        <RoleList
+          onChoose={(r) => {
+            if (!me) return;
+            chooseRole(me.id, r);
+            navigate(ONBOARDING[r]);
+          }}
+        />
       </div>
     </Screen>
   );

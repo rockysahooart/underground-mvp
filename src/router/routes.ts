@@ -15,6 +15,7 @@ export interface RouteDef {
 
 export const ROUTES: RouteDef[] = [
   { pattern: '/welcome', screen: 'A01', public: true },
+  { pattern: '/start', screen: 'A03S', public: true },
   { pattern: '/signup', screen: 'A02', public: true },
   { pattern: '/signin', screen: 'A04', public: true },
   { pattern: '/role', screen: 'A03' },

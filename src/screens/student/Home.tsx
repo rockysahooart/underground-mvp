@@ -51,7 +51,15 @@ function HomeFirstVisit() {
       <div className="stack">
         <div className="stack-12">
           <Header db={db} userId={me.id} />
-          <h1 className="t-l">Welcome, {sel.firstName(me.name)}</h1>
+          <div className="title-block">
+            <h1 className="t-l">Welcome, {sel.firstName(me.name)}</h1>
+            <p className="t-s c-secondary">
+              Picked for you: {picks.join(' · ')}.{' '}
+              <button type="button" className="link-btn link-btn--inline" onClick={() => navigate('/s/onboarding/interests')} aria-label="Edit your picks">
+                Edit
+              </button>
+            </p>
+          </div>
         </div>
         <button type="button" className="search" style={{ width: '100%', textAlign: 'left' }} onClick={() => navigate('/s/discover')}>
           <Icon name="magnifyingglass" size={20} />
@@ -82,17 +90,6 @@ function HomeFirstVisit() {
             ))}
           </section>
         )}
-        <section className="card" aria-labelledby="picks-h">
-          <div className="spread">
-            <h2 id="picks-h" className="t-m semibold">
-              Your picks
-            </h2>
-            <button type="button" className="link-btn" style={{ minHeight: 32 }} onClick={() => navigate('/s/onboarding/interests')} aria-label="Edit your picks">
-              Edit
-            </button>
-          </div>
-          <p className="t-s c-secondary">{picks.join(' · ')}</p>
-        </section>
       </div>
     </Screen>
   );
@@ -125,9 +122,7 @@ function HomeBooked() {
     upNext = (
       <section className="card card--dark" style={{ gap: 12 }} aria-labelledby="upnext-h">
         <button type="button" className="stack-6" style={{ textAlign: 'left', color: 'inherit' }} onClick={() => navigate(`/s/learning/${next.e.id}`)} aria-describedby="upnext-meta">
-          <span className="t-s" style={{ textTransform: 'uppercase', letterSpacing: '0.02em' }}>
-            Up next
-          </span>
+          <span className="t-s semibold">Up next</span>
           <span id="upnext-h" className="t-m semibold">
             Lesson {next.l!.index}
             {shortTitle ? ` · ${shortTitle}` : ` · ${off.title}`}
@@ -198,9 +193,9 @@ function HomeBooked() {
           </section>
         )}
         {!more.length && (
-          <Button variant="gray-elevated" onClick={() => navigate('/s/discover')}>
-            Find another course
-          </Button>
+          <div className="group">
+            <ListRow title="Find another course" subtitle="Browse teachers and courses in Discover" chevron onClick={() => navigate('/s/discover')} />
+          </div>
         )}
       </div>
       <LogPracticeSheet assignment={logFor} onClose={() => setLogFor(null)} />

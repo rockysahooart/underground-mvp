@@ -17,39 +17,37 @@ export function TeacherCard({ db, teacherId, onOpen }: { db: DB; teacherId: stri
   const where = tp.formats === 'online' ? 'Online' : tp.formats === 'in_person' ? 'In person' : 'Online + in person';
   const label = `${u.name}, ${tp.instruments.join(' and ')}, ${price !== undefined ? `from ${fmt(price)} per lesson` : ''}, ${r.show ? `rated ${sel.fmtRating(r.avg)} out of 5, ${r.count} reviews` : 'new teacher'}. Opens profile.`;
   return (
-    <button type="button" className="card card--tap" onClick={onOpen} aria-label={label} style={{ gap: 12 }}>
+    <button type="button" className="card card--tap" onClick={onOpen} aria-label={label}>
       <span className="hstack" style={{ gap: 12, alignItems: 'flex-start' }}>
         <Avatar initials={sel.initials(u.name)} />
-        <span className="grow stack-6" style={{ gap: 2 }}>
-          <span className="t-m semibold">{u.name}</span>
-          <span className="t-s c-secondary">
-            {tp.instruments[0]} · {tp.city}
-          </span>
-          {r.show ? (
-            <span className="hstack t-s" style={{ gap: 6 }}>
-              <span style={{ color: 'var(--accent-gold)' }}>
-                <Icon name="star.fill" size={15} />
+        <span className="grow stack-2">
+          <span className="spread" style={{ alignItems: 'baseline' }}>
+            <span className="t-m semibold">{u.name}</span>
+            {price !== undefined && (
+              <span className="t-m tabular">
+                <span className="semibold">{fmtShort(price)}</span>
+                <span className="t-s c-secondary"> / lesson</span>
               </span>
-              {sel.fmtRating(r.avg)} <span className="c-secondary">({r.count} reviews)</span>
-            </span>
-          ) : (
-            <span>
-              <Badge tone="gold">New teacher</Badge>
-            </span>
-          )}
-        </span>
-        {price !== undefined && (
-          <span className="stack-6" style={{ gap: 0, alignItems: 'flex-end', textAlign: 'right' }}>
-            <span className="t-m semibold tabular">
-              {fmt(price)}
-            </span>
-            <span className="t-s c-secondary">from, per lesson</span>
+            )}
           </span>
-        )}
-      </span>
-      <span className="stack-6" style={{ gap: 0 }}>
-        <span className="t-s c-secondary">{[tp.levels.includes('beginner') ? 'Beginner friendly' : null, where].filter(Boolean).join(' · ')}</span>
-        {open && <span className="t-s c-success">Open this week</span>}
+          <span className="t-s c-secondary hstack" style={{ gap: 4, flexWrap: 'wrap' }}>
+            {tp.instruments[0]} · {tp.city} ·{' '}
+            {r.show ? (
+              <>
+                <span style={{ color: 'var(--accent-gold)', display: 'inline-flex' }}>
+                  <Icon name="star.fill" size={14} />
+                </span>
+                {sel.fmtRating(r.avg)} ({r.count})
+              </>
+            ) : (
+              <span className="c-gold-text semibold">New teacher</span>
+            )}
+          </span>
+          <span className="t-s c-secondary">
+            {where}
+            {open && <span className="c-success"> · Open this week</span>}
+          </span>
+        </span>
       </span>
     </button>
   );

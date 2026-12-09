@@ -258,7 +258,7 @@ a {
 .title-block {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-8);
 }
 
 /* ---------- Navigation bar ---------- */
@@ -518,6 +518,15 @@ a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+}
+.link-btn--inline {
+  /* Tertiary action inside a sentence: keeps a 44 pt target without changing the line height. */
+  min-height: 0;
+  padding: 12px 4px;
+  margin: -12px -4px;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--text-primary);
 }
 .link-btn[aria-disabled='true'] {
   color: var(--text-tertiary);
@@ -911,22 +920,6 @@ a.row:active {
   align-items: center;
   gap: 6px;
 }
-.choice-card {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 16px;
-  border-radius: var(--radius-16);
-  background: var(--bg-elevated);
-  text-align: left;
-}
-.choice-card[aria-checked='true'] {
-  box-shadow: inset 0 0 0 2px var(--tint-primary);
-}
-.choice-card[aria-disabled='true'] .row__title {
-  color: var(--text-secondary);
-}
 .icon-circle {
   flex: none;
   width: 44px;
@@ -1186,7 +1179,7 @@ a.row:active {
   display: flex;
   gap: 12px;
   padding: 11px 16px;
-  min-height: 81px;
+  min-height: 66px;
   align-items: center;
   width: 100%;
   text-align: left;
@@ -1208,8 +1201,8 @@ a.row:active {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
-  font-weight: 600;
+  gap: 2px;
+  flex: none;
   font-size: var(--fs-s);
   line-height: var(--lh-s);
 }
@@ -1438,7 +1431,7 @@ a.row:active {
   z-index: 60;
   left: max(16px, calc(50% - var(--column) / 2 + 16px));
   right: max(16px, calc(50% - var(--column) / 2 + 16px));
-  bottom: calc(110px + env(safe-area-inset-bottom));
+  bottom: max(calc(110px + env(safe-area-inset-bottom)), calc(var(--bottombar-h, 0px) + 12px));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1648,6 +1641,8 @@ a.row:active {
   z-index: 20;
 }
 .time-input {
+  flex: 1 1 0;
+  min-width: 0;
   border: 0;
   border-radius: 8px;
   background: var(--bg-fill-strong);
@@ -1656,16 +1651,24 @@ a.row:active {
   line-height: var(--lh-m);
   min-height: 36px;
   color: var(--text-primary);
+  text-align: center;
+}
+/* Desktop Chrome adds a clock icon that clips the time; iOS shows none. The field still opens the native picker. */
+.time-input::-webkit-calendar-picker-indicator {
+  display: none;
 }
 .dev-pill {
+  /* Demo tool only: a slim vertical tab on the left edge so it never covers navigation or titles. */
   position: fixed;
   z-index: 70;
-  top: calc(env(safe-area-inset-top) + 2px);
-  left: max(4px, calc(50% - var(--column) / 2 + 4px));
+  top: 42%;
+  left: max(0px, calc(50% - var(--column) / 2));
+  writing-mode: vertical-rl;
   font-size: var(--fs-s);
   line-height: var(--lh-s);
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 8px 1px;
+  border-radius: 0 8px 8px 0;
+  border-left: 0 !important;
   background: var(--status-warning-bg);
   color: var(--status-warning);
   border: 1px solid var(--status-warning);
@@ -1705,7 +1708,6 @@ a.row:active {
 .tile,
 .slot,
 .chip__face,
-.choice-card,
 .glass-btn,
 .glass-text,
 .tabbar__item,
@@ -1713,7 +1715,6 @@ a.row:active {
   transition: transform var(--dur-press) var(--ease-soft), background-color var(--dur-press) var(--ease-soft);
 }
 .card--tap:active,
-.choice-card:active,
 .tile:active {
   transform: scale(0.985);
 }
@@ -1731,7 +1732,6 @@ a.row:active {
   .tile,
   .slot,
   .chip__face,
-  .choice-card,
   .glass-btn,
   .glass-text,
   .tabbar__item,
@@ -1795,4 +1795,49 @@ a.row:active {
   left: 12px;
   bottom: 10px;
   z-index: 1;
+}
+
+/* ---------- Welcome (A01) ---------- */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding-top: var(--space-8);
+}
+.welcome__media {
+  aspect-ratio: 4 / 5;
+}
+
+/* Content revealed by an earlier choice fades in once; no motion under Reduce Motion. */
+.reveal {
+  animation: reveal var(--dur-press) var(--ease-soft);
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { animation: none; }
+}
+
+.stack-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.c-gold-text {
+  color: var(--accent-gold-text);
+}
+
+/* ---------- Confirmation (end of a flow) ---------- */
+.success-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-12);
+  padding-top: var(--space-48);
+}
+.check-circle--lg {
+  width: 56px;
+  height: 56px;
 }

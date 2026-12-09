@@ -141,7 +141,7 @@ export default function App() {
   const def = r.redirect ? undefined : r.def;
   if (def && !needSwitch) {
     const props = { screen: def.screen, params: r.params, query: loc.query };
-    if (/^A0[1-4]$/.test(def.screen)) content = <AuthScreens {...props} />;
+    if (/^A0[1-4]S?$/.test(def.screen)) content = <AuthScreens {...props} />;
     else if (def.screen.startsWith('A')) content = <SharedScreens {...props} />;
     else if (def.role === 'student') content = <StudentScreens {...props} />;
     else if (def.role === 'teacher') content = <TeacherScreens {...props} />;

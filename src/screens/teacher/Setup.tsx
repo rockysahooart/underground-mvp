@@ -30,7 +30,16 @@ export function WindowsEditor({ value, onChange }: { value: WindowInput[]; onCha
   const set = (d: number, patch: Partial<WindowInput> | null) => {
     const rest = value.filter((w) => w.weekday !== d);
     if (patch === null) onChange(rest);
-    else onChange([...rest, { ...(byDay(d) ?? { weekday: d, start: '16:00', end: '19:00' }), ...patch }].sort((a, b) => ORDER.indexOf(a.weekday) - ORDER.indexOf(b.weekday)));
+    else
+      onChange(
+        [
+          ...rest,
+          {
+            ...(byDay(d) ?? { weekday: d, start: '16:00', end: '19:00' }),
+            ...patch,
+          },
+        ].sort((a, b) => ORDER.indexOf(a.weekday) - ORDER.indexOf(b.weekday)),
+      );
   };
   return (
     <div className="group">
@@ -38,11 +47,11 @@ export function WindowsEditor({ value, onChange }: { value: WindowInput[]; onCha
         const w = byDay(d);
         return (
           <div key={d} className="row" style={{ minHeight: 60 }} role="group" aria-label={w ? `${WEEKDAYS[d]}, ${fmtHM(w.start)} to ${fmtHM(w.end)}` : `${WEEKDAYS[d]}, unavailable`}>
-            <span className="row__title" style={{ width: 104, flex: 'none' }}>
-              {WEEKDAYS[d]}
+            <span className="row__title" style={{ width: 44, flex: 'none' }} aria-hidden="true">
+              {WEEKDAYS[d].slice(0, 3)}
             </span>
             {w ? (
-              <span className="hstack grow" style={{ gap: 8 }}>
+              <span className="hstack grow" style={{ gap: 8, minWidth: 0 }}>
                 <input className="time-input" type="time" step={900} value={w.start} aria-label={`${WEEKDAYS[d]} start`} onChange={(e) => set(d, { start: e.target.value })} />
                 <input className="time-input" type="time" step={900} value={w.end} aria-label={`${WEEKDAYS[d]} end`} onChange={(e) => set(d, { end: e.target.value })} />
               </span>
@@ -69,9 +78,9 @@ export function RulesGroup() {
 }
 
 export function T01TeachingType() {
-  const { db, me } = useMe();
-  const tp = sel.teacherProfile(db, me.id)!;
-  const [type, setType] = useState<'independent' | undefined>(tp.teachingType === 'independent' ? 'independent' : undefined);
+  const { me } = useMe();
+  // Independent is the only type at launch, so it starts selected: one tap to continue.
+  const [type, setType] = useState<'independent' | undefined>('independent');
   const [error, setError] = useState(false);
   const next = () => {
     if (!type) {
@@ -82,47 +91,34 @@ export function T01TeachingType() {
     navigate('/t/onboarding/specialties');
   };
   return (
-    <Screen title="How do you teach?" back bottom={<Button onClick={next}>Continue</Button>}>
+    <Screen title="How do you teach?" back bottom={<Button onClick={next}>Next: What you teach</Button>}>
       <div className="stack">
         <StepIndicator total={5} current={1} label="How you teach" />
         <div className="title-block">
           <h1 className="t-l">How do you teach?</h1>
           <p className="t-m c-secondary">This sets up your profile and payouts.</p>
         </div>
-        <div className="stack-16" role="radiogroup" aria-label="Teaching type">
+        <div className="group" role="radiogroup" aria-label="Teaching type">
           <button
             type="button"
             role="radio"
             aria-checked={type === 'independent'}
-            className="choice-card"
+            className="row"
             onClick={() => {
               setType('independent');
               setError(false);
             }}
           >
-            <span className="icon-circle">
-              <Icon name="person.fill" size={22} />
-            </span>
             <span className="row__text">
-              <span className="t-m semibold">
-                Independent teacher
-              </span>
-              <span className="t-m c-secondary">I teach my own students and get paid directly</span>
+              <span className="row__title">Independent teacher</span>
+              <span className="row__subtitle">I teach my own students and get paid directly</span>
             </span>
             <Radio on={type === 'independent'} />
           </button>
-          <div className="choice-card" role="radio" aria-checked={false} aria-disabled="true" aria-label="Music school, not available yet">
-            <span className="icon-circle">
-              <Icon name="building" size={22} />
-            </span>
+          <div className="row" role="radio" aria-checked={false} aria-disabled="true" aria-label="Music school, coming after launch">
             <span className="row__text">
-              <span className="t-m semibold c-secondary">
-                Music school
-              </span>
-              <span className="t-m c-secondary">Several teachers under one business</span>
-              <span style={{ marginTop: 6 }}>
-                <Badge>Coming after launch</Badge>
-              </span>
+              <span className="row__title c-tertiary">Music school</span>
+              <span className="row__subtitle">Several teachers under one business · Coming after launch</span>
             </span>
             <Radio on={false} />
           </div>
@@ -147,15 +143,23 @@ export function T02Specialties() {
   const next = () => {
     setTried(true);
     if (errs.instruments || errs.levels) return;
-    saveTeacherStep(me.id, 2, { instruments, levels, formats, serviceArea: formats === 'online' ? undefined : area || undefined });
+    saveTeacherStep(me.id, 2, {
+      instruments,
+      levels,
+      formats,
+      serviceArea: formats === 'online' ? undefined : area || undefined,
+    });
     navigate('/t/onboarding/availability');
   };
   const toggle = <T,>(list: T[], set: (v: T[]) => void, v: T) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   return (
-    <Screen title="What do you teach?" back bottom={<Button onClick={next}>Continue</Button>}>
+    <Screen title="What do you teach?" back bottom={<Button onClick={next}>Next: Availability</Button>}>
       <div className="stack">
         <StepIndicator total={5} current={2} label="What you teach" />
-        <h1 className="t-l">What do you teach?</h1>
+        <div className="title-block">
+          <h1 className="t-l">What do you teach?</h1>
+          <p className="t-m c-secondary">Students search by these. You can change them later.</p>
+        </div>
         <section className="stack-6">
           <h2 className="section-label">Instruments</h2>
           <div className="chips" role="group" aria-label="Instruments">
@@ -165,47 +169,51 @@ export function T02Specialties() {
           </div>
           {tried && errs.instruments && <FieldError>Choose at least one instrument.</FieldError>}
         </section>
-        <section className="stack-6">
-          <h2 className="section-label">Levels you take</h2>
-          <div className="chips" role="group" aria-label="Levels you take">
-            {(['beginner', 'intermediate', 'advanced'] as Level[]).map((l) => (
-              <Chip key={l} label={sel.LEVEL_LABEL[l]} selected={levels.includes(l)} onToggle={() => toggle(levels, setLevels, l)} />
-            ))}
-          </div>
-          {tried && errs.levels && <FieldError>Choose at least one level.</FieldError>}
-        </section>
-        <section className="stack-12">
-          <h2 className="section-label" style={{ margin: 0 }}>
-            Where you teach
-          </h2>
-          <Segmented
-            label="Where you teach"
-            value={formats}
-            onChange={setFormats}
-            options={[
-              { value: 'online', label: 'Online' },
-              { value: 'in_person', label: 'In person' },
-              { value: 'either', label: 'Both' },
-            ]}
-          />
-          {formats !== 'online' && (
-            <div>
-              <div className="group">
-                <ListRow
-                  title="In-person location"
-                  subtitle={area ? `Your studio · ${area}` : 'Add the neighborhood you teach in'}
-                  value="Edit"
-                  chevron
-                  onClick={() => {
-                    setDraft(area);
-                    setEditArea(true);
-                  }}
-                />
+        {instruments.length > 0 && (
+          <>
+            <section className="stack-6 reveal">
+              <h2 className="section-label">Levels you take</h2>
+              <div className="chips" role="group" aria-label="Levels you take">
+                {(['beginner', 'intermediate', 'advanced'] as Level[]).map((l) => (
+                  <Chip key={l} label={sel.LEVEL_LABEL[l]} selected={levels.includes(l)} onToggle={() => toggle(levels, setLevels, l)} />
+                ))}
               </div>
-              <p className="helper">Students see only the neighborhood. The full address is shared after a booking is confirmed.</p>
-            </div>
-          )}
-        </section>
+              {tried && errs.levels && <FieldError>Choose at least one level.</FieldError>}
+            </section>
+            <section className="stack-12 reveal">
+              <h2 className="section-label" style={{ margin: 0 }}>
+                Where you teach
+              </h2>
+              <Segmented
+                label="Where you teach"
+                value={formats}
+                onChange={setFormats}
+                options={[
+                  { value: 'online', label: 'Online' },
+                  { value: 'in_person', label: 'In person' },
+                  { value: 'either', label: 'Both' },
+                ]}
+              />
+              {formats !== 'online' && (
+                <div>
+                  <div className="group">
+                    <ListRow
+                      title="In-person location"
+                      subtitle={area ? `Your studio · ${area}` : 'Add the neighborhood you teach in'}
+                      value="Edit"
+                      chevron
+                      onClick={() => {
+                        setDraft(area);
+                        setEditArea(true);
+                      }}
+                    />
+                  </div>
+                  <p className="helper">Students see only the neighborhood. The full address is shared after a booking is confirmed.</p>
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </div>
       <Sheet
         open={editArea}
@@ -240,7 +248,7 @@ export function T03Availability() {
     navigate('/t/onboarding/payouts');
   };
   return (
-    <Screen title="When can students book?" back bottom={<Button onClick={next}>Continue</Button>}>
+    <Screen title="When can students book?" back bottom={<Button onClick={next}>Next: Payouts</Button>}>
       <div className="stack">
         <StepIndicator total={5} current={3} label="Availability" />
         <div className="title-block">
@@ -280,7 +288,7 @@ export function T04Payouts() {
       back
       bottom={
         <>
-          <Button onClick={next}>{pending ? 'Continue to preview' : 'Continue'}</Button>
+          <Button onClick={next}>Next: Preview your profile</Button>
           {!pending && tp.idStatus !== 'passed' && <p className="bottombar__note">You can skip for now. Students cannot book you until your ID check passes.</p>}
         </>
       }
@@ -347,24 +355,37 @@ export function T05Preview() {
     navigate('/t/today', { replace: true });
   };
   return (
-    <Screen title="This is your public profile" back bottom={<Button onClick={finish}>Finish and go to Today</Button>}>
+    <Screen title="This is your public profile" back bottom={<Button onClick={finish}>Finish setup</Button>}>
       <div className="stack">
         <StepIndicator total={5} current={5} label="Preview" />
         <h1 className="t-l">This is your public profile</h1>
-        <section className="card card--outline stack-8" style={{ alignItems: 'center', textAlign: 'center', padding: '20px 16px' }} aria-label="Preview, as students see it">
+        <section
+          className="card card--outline stack-8"
+          style={{
+            alignItems: 'center',
+            textAlign: 'center',
+            padding: '20px 16px',
+          }}
+          aria-label="Preview, as students see it"
+        >
           <p className="section-label" style={{ margin: 0 }}>
             Preview · As students see it
           </p>
           <Avatar initials={sel.initials(me.name)} large />
-          <p className="t-l">
-            {me.name}
-          </p>
+          <p className="t-l">{me.name}</p>
           <p className="t-m c-secondary">
-            Independent {(tp.instruments[0] ?? 'music').toLowerCase()} teacher{tp.serviceArea ? ` · ${tp.serviceArea}` : ''}
+            Independent {(tp.instruments[0] ?? 'music').toLowerCase()} teacher
+            {tp.serviceArea ? ` · ${tp.serviceArea}` : ''}
           </p>
           <div className="hstack wrap" style={{ justifyContent: 'center' }}>
             {tp.idStatus === 'passed' ? <Badge tone="success">ID verified</Badge> : tp.idStatus === 'pending' ? <Badge tone="warning">ID check in review</Badge> : <Badge>ID not verified</Badge>}
-            {r.show ? <Badge>{sel.fmtRating(r.avg)} ★ ({r.count})</Badge> : <Badge tone="gold">New teacher</Badge>}
+            {r.show ? (
+              <Badge>
+                {sel.fmtRating(r.avg)} ★ ({r.count})
+              </Badge>
+            ) : (
+              <Badge tone="gold">New teacher</Badge>
+            )}
           </div>
           {tp.bio && <p className="t-s c-secondary">{tp.bio}</p>}
         </section>
@@ -400,7 +421,9 @@ export function T05Preview() {
           label: 'Save',
           onClick: () => {
             const y = Number(since);
-            saveTeacherStep(me.id, 4, { teachingSince: y > 1940 && y < 2100 ? y : undefined });
+            saveTeacherStep(me.id, 4, {
+              teachingSince: y > 1940 && y < 2100 ? y : undefined,
+            });
             setSinceOpen(false);
           },
         }}

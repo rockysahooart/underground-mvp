@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Screen, Sheet } from '../../layout/layout';
-import { Button, InlineAlert, ListRow, Segmented, TimeSlot } from '../../components/ui';
+import { Button, InlineAlert, ListRow, Segmented, TimeSlot, SuccessHeader } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { useMe, type ScreenProps } from '../../app/hooks';
 import { back as routerBack, navigate } from '../../router/hashRouter';
@@ -67,7 +67,7 @@ export function S10ChooseTime({ params, query }: ScreenProps) {
 
   return (
     <Screen
-      title="Book course"
+      title={isCourse ? "Book course" : "Book lesson"}
       navTitle
       ownHeading
       back
@@ -79,9 +79,14 @@ export function S10ChooseTime({ params, query }: ScreenProps) {
               <span>{taken ?? 'Your hold ended. Pick a time again.'}</span>
             </div>
           )}
-          <Button disabled={!selected || selected.status !== 'open'} onClick={() => navigate(`/s/book/${off.id}/review?day=${selDay}&time=${selTime}&where=${where}`)}>
-            {selected ? 'Continue to review' : 'Choose a time to continue'}
+          <Button disabled={!selected || selected.status !== 'open'} describedBy={selected ? undefined : 'pick-hint'} onClick={() => navigate(`/s/book/${off.id}/review?day=${selDay}&time=${selTime}&where=${where}`)}>
+            Continue to review
           </Button>
+          {!selected && (
+            <p id="pick-hint" className="bottombar__note center">
+              Choose a time above to continue.
+            </p>
+          )}
         </>
       }
     >
@@ -106,8 +111,8 @@ export function S10ChooseTime({ params, query }: ScreenProps) {
             <TimeSlot key={s.time} time={fmtHM(s.time)} status={s.status} selected={s.weekday === selDay && s.time === selTime} onSelect={() => pick(s.time)} />
           ))}
         </div>
-        {off.format === 'either' && (
-          <div className="stack-8">
+        {off.format === 'either' && selected && (
+          <div className="stack-8 reveal">
             <p className="field__label" id="where-l">
               Where
             </p>
@@ -218,8 +223,9 @@ export function S11ReviewPay({ params, query }: ScreenProps) {
   const payDisabled = guardian || offline;
   return (
     <Screen
-      title="Review"
+      title={off.type === 'single' ? 'Book lesson' : 'Book course'}
       navTitle
+      ownHeading
       back
       bottom={
         <>
@@ -240,6 +246,10 @@ export function S11ReviewPay({ params, query }: ScreenProps) {
       }
     >
       <div className="stack">
+        <div className="title-block">
+          <h1 className="t-l">Review and pay</h1>
+          <p className="t-m c-secondary">Check your time, then pay once for all {off.type === 'single' ? '' : `${off.lessonCount} `}lesson{off.type === 'single' ? '' : 's'}.</p>
+        </div>
         {declined && (
           <InlineAlert tone="danger" title="Your card was declined">
             You were not charged. Your {WEEKDAYS[day]} {fmtHM(time)} time is held for {Math.max(1, Math.ceil(remaining / 60000))} more minutes.
@@ -475,26 +485,18 @@ export function S13Booked({ params }: ScreenProps) {
       title="You're booked"
       noNav
       bottom={
-        <div className="bottombar__row">
-          <Button variant="gray" onClick={() => navigate(`/messages/${getOrCreateThread(me.id, teacher.id)}`)}>
+        <>
+          <Button onClick={() => navigate(`/s/learning/${enr.id}`, { replace: true })}>Go to your course</Button>
+          <Button variant="plain" onClick={() => navigate(`/messages/${getOrCreateThread(me.id, teacher.id)}`)}>
             Message {tFirst}
           </Button>
-          <Button onClick={() => navigate(`/s/learning/${enr.id}`, { replace: true })}>Go to Learning</Button>
-        </div>
+        </>
       }
     >
-      <div className="stack" style={{ paddingTop: 60 }}>
-        <div className="stack-12 center">
-          <span className="check-circle" style={{ width: 54, height: 54 }} aria-hidden="true">
-            <Icon name="checkmark" size={30} />
-          </span>
-          <h1 className="t-l" role="alert">
-            You're booked
-          </h1>
-          <p className="t-m c-secondary">
-            {tFirst} has your enrollment and will see you {dayName}.
-          </p>
-        </div>
+      <div className="stack">
+        <SuccessHeader title="You're booked">
+          {tFirst} has your enrollment and will see you {dayName}.
+        </SuccessHeader>
         <div className="group">
           <ListRow
             title={`Lesson 1 · ${fmtDate(first.scheduledAt)}`}

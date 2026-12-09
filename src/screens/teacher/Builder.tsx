@@ -2,7 +2,7 @@
 // T09 Price and Schedule (+ Price Too Low), T10 Preview and Publish (+ Confirm Publish), T11 Published.
 import { useEffect, useRef, useState } from 'react';
 import { Alert, GlassButton, GlassText, Screen, Sheet } from '../../layout/layout';
-import { Badge, Button, Chip, EmptyState, Group, InlineAlert, ListRow, Segmented, StepIndicator, TextField } from '../../components/ui';
+import { Badge, Button, Chip, EmptyState, Group, InlineAlert, ListRow, Segmented, StepIndicator, TextField, SuccessHeader } from '../../components/ui';
 import { CourseCard } from '../../components/cards';
 import { Icon } from '../../components/Icon';
 import { Photo, photoFor } from '../../components/Photo';
@@ -43,14 +43,13 @@ export function T06Offerings() {
       <Screen title="Offerings" noNav>
         <div className="stack">
           {header}
-          <Segmented label="Filter offerings" value={seg} onChange={setSeg} options={[{ value: 'all', label: 'All' }, { value: 'published', label: 'Published' }, { value: 'drafts', label: 'Drafts' }]} />
           <EmptyState
             icon="music.note.list"
             title="No offerings yet"
             message="Students find you through what you offer. Most teachers start with one course and one single lesson."
             action={<Button onClick={() => navigate('/t/builder/new/basics')}>Create a course</Button>}
             secondary={
-              <Button variant="gray-elevated" onClick={() => navigate('/t/builder/new/basics?type=single')}>
+              <Button variant="plain" onClick={() => navigate('/t/builder/new/basics?type=single')}>
                 Add a single lesson
               </Button>
             }
@@ -62,7 +61,9 @@ export function T06Offerings() {
     <Screen title="Offerings" noNav>
       <div className="stack">
         {header}
-        <Segmented label="Filter offerings" value={seg} onChange={setSeg} options={[{ value: 'all', label: 'All' }, { value: 'published', label: 'Published' }, { value: 'drafts', label: 'Drafts' }]} />
+        {mine.length > 2 && (
+          <Segmented label="Filter offerings" value={seg} onChange={setSeg} options={[{ value: 'all', label: 'All' }, { value: 'published', label: 'Published' }, { value: 'drafts', label: 'Drafts' }]} />
+        )}
         <div className="stack-16">
           {!list.length && <p className="t-m c-secondary">Nothing here yet.</p>}
           {list.map((o) => {
@@ -78,7 +79,7 @@ export function T06Offerings() {
                     <span className="t-m semibold">{o.title}</span>
                     <Badge tone="success">Published</Badge>
                   </span>
-                  <span className="t-m c-secondary">
+                  <span className="t-s c-secondary">
                     {o.type === 'single' ? `${o.lessonMinutes} min · ${sel.formatLabel(o.format)} · ${fmtShort(o.pricePerLessonCents)}` : `Course · ${o.lessonCount} lessons · ${fmtShort(sel.offeringTotal(o))}`}
                   </span>
                   <span className="t-s c-secondary">
@@ -92,7 +93,7 @@ export function T06Offerings() {
                   <span className="t-m semibold">{o.title || 'Untitled offering'}</span>
                   <Badge>Draft</Badge>
                 </span>
-                <span className="t-m c-secondary">
+                <span className="t-s c-secondary">
                   {o.type === 'single' ? 'Single lesson' : 'Course'} · {o.lessonCount} lesson{o.lessonCount === 1 ? '' : 's'} · Step {Math.max(0, o.draftStep - 1)} of 4 done
                 </span>
                 <Button variant="gray" onClick={() => navigate(`/t/builder/${o.id}/${STEP_ROUTE[Math.min(o.draftStep, 4) - 1]}`)}>
@@ -592,22 +593,11 @@ export function T11Published({ params }: ScreenProps) {
   if (bad || !off) return null;
   const tp = sel.teacherProfile(db, me.id);
   return (
-    <Screen title="Your course is live" noNav bottom={<Button onClick={() => navigate('/t/offerings', { replace: true, dir: 'back' })}>Done</Button>}>
-      <div className="stack" style={{ paddingTop: 12 }}>
-        <div className="stack-16 center">
-          <div className="hero-media" aria-hidden="true" style={{ aspectRatio: '16 / 9' }}>
-            <Photo name={photoFor(off.instrument || off.title)} eager />
-          </div>
-          <span className="check-circle" style={{ width: 54, height: 54 }} aria-hidden="true">
-            <Icon name="checkmark" size={30} />
-          </span>
-          <h1 className="t-l" role="alert">
-            Your course is live
-          </h1>
-          <p className="t-m c-secondary">
-            {off.title} now appears in Discover for {off.instrument.toLowerCase().replace('acoustic ', '') || 'music'} students {tp?.formats === 'online' ? 'online' : `near ${tp?.city.replace(/, TX$/, '') ?? 'you'} and online`}. We will tell you the moment someone books.
-          </p>
-        </div>
+    <Screen title="Your course is live" noNav bottom={<Button onClick={() => navigate('/t/offerings', { replace: true, dir: 'back' })}>Back to Offerings</Button>}>
+      <div className="stack">
+        <SuccessHeader title="Your course is live">
+          {off.title} now appears in Discover for {off.instrument.toLowerCase().replace('acoustic ', '') || 'music'} students {tp?.formats === 'online' ? 'online' : `near ${tp?.city.replace(/, TX$/, '') ?? 'you'} and online`}. We will tell you the moment someone books.
+        </SuccessHeader>
         <div className="group">
           <ListRow title="View as a student" subtitle="Opens the public course page" chevron onClick={() => navigate(`/t/preview/${off.id}`)} />
           <ListRow title="Share link" subtitle={`scale.app/${sel.firstName(me.name).toLowerCase()}/${off.title.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 24)}`} chevron onClick={() => share(off.title, `/s/course/${off.id}`, () => toast('Link copied', { icon: 'check' }))} />

@@ -11,10 +11,11 @@ const ok = <T,>(value: T): Result<T> => ({ ok: true, value });
 const fail = (code: string, message: string): Result<never> => ({ ok: false, code, message });
 const OFFLINE = fail('offline', 'You are offline. This needs a connection; nothing was changed.');
 
-function notify(db: DB, userId: string, role: Role, type: string, title: string, body: string, targetRoute: string, lessonId?: string) {
+/** Records a notification. A toast is shown only when the person is not already looking at a screen that says the same thing (quiet). */
+function notify(db: DB, userId: string, role: Role, type: string, title: string, body: string, targetRoute: string, lessonId?: string, quiet?: boolean) {
   db.notifications.push({ id: uid('ntf'), userId, role, type, title, body, targetRoute, createdAt: now(), lessonId });
   const s = db.session && db.users.find((u) => u.id === db.session!.userId);
-  if (s && s.id === userId && s.activeRole === role) window.setTimeout(() => toast(title, { icon: 'info' }), 0);
+  if (!quiet && s && s.id === userId && s.activeRole === role) window.setTimeout(() => toast(title, { icon: 'info' }), 0);
 }
 
 /* =================== Auth and roles =================== */
@@ -492,7 +493,7 @@ export async function confirmPayment(bookingId: string, method: 'apple_pay_sim' 
     thread.enrollmentId = enrollmentId;
     const when = `${WEEKDAYS[bk.weekday]}s at ${fmtHM(bk.startTime)}`;
     notify(db, bk.teacherId, 'teacher', 'new_booking', 'New booking', `${student.name} booked ${off.title} · ${when}, ${bk.format === 'online' ? 'online' : 'in person'}, starting ${fmtMonthDay(bk.startDate)}. Paid ${fmt(gross)}.`, `/t/students/${student.id}`);
-    notify(db, bk.studentUserId, 'student', 'booked', 'You are booked', `${off.title}, ${when}. Receipt sent.`, `/s/learning/${enrollmentId}`);
+    notify(db, bk.studentUserId, 'student', 'booked', 'You are booked', `${off.title}, ${when}. Receipt sent.`, `/s/learning/${enrollmentId}`, undefined, true);
     void teacher;
   });
   return ok(enrollmentId);

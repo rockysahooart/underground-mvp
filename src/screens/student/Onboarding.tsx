@@ -26,12 +26,12 @@ export function S01Interests() {
     navigate('/s/onboarding/level');
   };
   return (
-    <Screen title="What do you want to play?" back trailing={<GlassText onClick={() => navigate('/s/onboarding/level')}>Skip</GlassText>} bottom={<Button onClick={next}>Continue</Button>}>
+    <Screen title="What do you want to play?" back trailing={<GlassText onClick={() => navigate('/s/onboarding/level')}>Skip</GlassText>} bottom={<Button onClick={next}>Next: Your level</Button>}>
       <div className="stack">
         <StepIndicator total={2} current={1} label="What you want to play" />
-        <div className="title-block" style={{ gap: 18 }}>
+        <div className="title-block">
           <h1 className="t-l">What do you want to play?</h1>
-          <p className="t-m c-secondary">Pick one or more. This shapes what Discover shows first.</p>
+          <p className="t-m c-secondary">Pick one or more. We use this to suggest teachers and courses.</p>
         </div>
         <div className="stack-6">
           <h2 className="sr-only">Instruments</h2>
@@ -55,14 +55,16 @@ export function S01Interests() {
             </p>
           )}
         </div>
-        <div className="stack-6">
-          <h2 className="section-label">Genres · Optional</h2>
-          <div className="chips" role="group" aria-label="Genres, optional">
-            {GENRES.map((g) => (
-              <Chip key={g} label={g} selected={genres.includes(g)} onToggle={() => toggle(genres, setGenres, g)} />
-            ))}
+        {instruments.length > 0 && (
+          <div className="stack-6 reveal">
+            <h2 className="section-label">Any styles you like? Optional</h2>
+            <div className="chips" role="group" aria-label="Genres, optional">
+              {GENRES.map((g) => (
+                <Chip key={g} label={g} selected={genres.includes(g)} onToggle={() => toggle(genres, setGenres, g)} />
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </Screen>
   );
@@ -72,7 +74,11 @@ const LEVELS: { value: StudentLevel; title: string; sub: string }[] = [
   { value: 'never', title: 'Never played', sub: 'I am starting from zero' },
   { value: 'basics', title: 'Know a few basics', sub: 'A few chords or songs' },
   { value: 'comfortable', title: 'Comfortable', sub: 'I play regularly' },
-  { value: 'advanced', title: 'Advanced', sub: 'Working on technique or performance' },
+  {
+    value: 'advanced',
+    title: 'Advanced',
+    sub: 'Working on technique or performance',
+  },
 ];
 
 export function S02LevelFormat() {
@@ -115,21 +121,23 @@ export function S02LevelFormat() {
               { value: 'either', label: 'Either' },
             ]}
           />
-          <div>
-            <div className="group">
-              <ListRow
-                title={area ? `Near ${area}` : 'No location set'}
-                subtitle="From your approximate location"
-                value="Change"
-                chevron
-                onClick={() => {
-                  setDraftArea(area ?? '');
-                  setEditArea(true);
-                }}
-              />
+          {format !== 'online' && (
+            <div className="reveal">
+              <div className="group">
+                <ListRow
+                  title={area ? `Near ${area}` : 'No location set'}
+                  subtitle="From your approximate location"
+                  value="Change"
+                  chevron
+                  onClick={() => {
+                    setDraftArea(area ?? '');
+                    setEditArea(true);
+                  }}
+                />
+              </div>
+              <p className="helper">Location is used only to sort in-person teachers by distance. Exact address is never shared.</p>
             </div>
-            <p className="helper">Location is used only to sort in-person teachers by distance. Exact address is never shared.</p>
-          </div>
+          )}
         </div>
       </div>
       <Sheet

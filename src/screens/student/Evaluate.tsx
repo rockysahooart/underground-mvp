@@ -69,14 +69,7 @@ export function S07TeacherProfile({ params }: ScreenProps) {
           <GlassButton icon="ellipsis" label="More" onClick={() => setMore(true)} />
         </>
       }
-      bottom={
-        <div className="bottombar__row">
-          <Button variant="gray" onClick={() => navigate(`/messages/${getOrCreateThread(me.id, id)}`)}>
-            Message
-          </Button>
-          <Button onClick={() => navigate(`/s/course/${featured.id}`)}>View course</Button>
-        </div>
-      }
+      bottom={<Button onClick={() => navigate(`/s/course/${featured.id}`)}>{featured.type === 'single' ? 'See lesson details' : 'See course details'}</Button>}
     >
       <div className="stack">
         <div className="stack-8" style={{ alignItems: 'center', textAlign: 'center' }}>
@@ -120,7 +113,7 @@ export function S07TeacherProfile({ params }: ScreenProps) {
               key={o.id}
               title={o.title}
               subtitle={o.type === 'single' ? `${o.lessonMinutes} min · from ${fmtShort(o.pricePerLessonCents)}` : `Course · ${o.lessonCount} lessons · ${fmtShort(sel.offeringTotal(o))}`}
-              value={o.type !== 'single' && sel.isNewCourse(o, t) ? 'New' : 'Book'}
+              value={o.type !== 'single' && sel.isNewCourse(o, t) ? 'New' : undefined}
               chevron
               onClick={() => navigate(`/s/course/${o.id}`)}
             />
@@ -142,7 +135,7 @@ export function S07TeacherProfile({ params }: ScreenProps) {
               <h2 id="rev-h" className="t-m semibold">
                 Reviews
               </h2>
-              <button type="button" className="t-m" style={{ minHeight: 44 }} onClick={() => navigate(`/s/teacher/${id}/reviews`)}>
+              <button type="button" className="link-btn" onClick={() => navigate(`/s/teacher/${id}/reviews`)}>
                 See all {reviews.length}
               </button>
             </div>
@@ -151,6 +144,14 @@ export function S07TeacherProfile({ params }: ScreenProps) {
             ))}
           </section>
         )}
+        <Group label="Questions before booking?" labelId="q-h">
+          <ListRow
+            title={`Message ${sel.firstName(u!.name)}`}
+            subtitle={tp!.replyTime ? `Usually replies in ${tp!.replyTime}` : 'Ask about level, gear or times'}
+            chevron
+            onClick={() => navigate(`/messages/${getOrCreateThread(me.id, id)}`)}
+          />
+        </Group>
       </div>
       <ActionSheet
         open={more}

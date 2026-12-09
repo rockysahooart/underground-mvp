@@ -67,6 +67,22 @@ export function Screen({ children, title, navTitle, back, close, trailing, plain
     // Focus the title once per screen mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Toasts sit above whatever is fixed at the bottom, so feedback never covers the primary action.
+  const barRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const el = barRef.current;
+    if (!el) {
+      root.style.removeProperty('--bottombar-h');
+      return;
+    }
+    const ro = new ResizeObserver(() => root.style.setProperty('--bottombar-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--bottombar-h');
+    };
+  }, [!!bottom]);
   const hasNav = !noNav && (back || close || trailing || navTitle);
   const anim = loc.dir === 'back' ? 'screen-enter-back' : loc.dir === 'fwd' ? 'screen-enter-fwd' : '';
   return (
@@ -94,7 +110,7 @@ export function Screen({ children, title, navTitle, back, close, trailing, plain
         {navTitle && !ownHeading ? <h1 className="sr-only">{title}</h1> : null}
         {children}
       </main>
-      {bottom && <div className={`fixed-col bottombar${bottomGlass ? ' glass' : ''}`} style={bottomGlass ? undefined : { background: plain ? 'var(--bg-primary)' : 'var(--bg-grouped)' }}>{bottom}</div>}
+      {bottom && <div ref={barRef} className={`fixed-col bottombar${bottomGlass ? ' glass' : ''}`} style={bottomGlass ? undefined : { background: plain ? 'var(--bg-primary)' : 'var(--bg-grouped)' }}>{bottom}</div>}
     </>
   );
 }

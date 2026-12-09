@@ -77,6 +77,26 @@ A second pass replaced the handoff's visual layer while keeping its layout, cont
 - **Icons:** hand-drawn inline SVG stand-ins for the named SF Symbols (`src/components/Icon.tsx`). Icons that carry meaning stay (navigation, notification types, status, milestone states); decorative ones were removed.
 - **Dark mode:** tokens define Dark values, but no dark screens were designed or reviewed (A-10).
 
+## Sequence and action pass (December 2026)
+
+- **Welcome copy.** Title "Music starts here.", subtitle "Find your next music teacher, learn at your pace, or share your skills with students." The eyebrow "Scale by Underground" (14 pt semibold sans) replaces the serif wordmark on A01; the wordmark stays on S03 and T12. The three feature rows were removed so the screen has one message and one action.
+- **Role first.** Get started opens a new public route, `/start` (A03 before sign-up), asking "What brings you here?". The choice is passed to A02 as `?role=` so the account screen's subtitle fits the role, and after sign-up the user lands directly in that role's onboarding. Signing in with an account that has no role still goes to A03 after sign-in. Role rows move on as soon as they are tapped; there is no separate Continue button.
+- **Action hierarchy.** One filled primary per screen, in the bottom bar. A secondary sits under it as plain text (Sign in, Message Leo, Add a single lesson); gray buttons appear only inside content. "Continue with Apple" is a gray button above the email form so the primary stays the form's Create account / Sign in.
+- **Labels.** Step flows read "Next: <step>"; the last step names the outcome (Finish setup, Publish course, Create account). Choose Time keeps a stable "Continue to review" label, disabled with a visible reason until a time is picked. S07's bottom bar has one primary (See course details or See lesson details); "Message" moved to a "Questions before booking?" row.
+- **T01 default.** Independent teacher is preselected; Music school is shown disabled as "Coming after launch" (music schools are out of MVP scope).
+- **Progressive disclosure.** S01 styles appear after an instrument; S02 location only for in-person or mixed formats; T02 levels and formats after an instrument; S10's Where after a time is picked; T06's filter only with more than 2 offerings. Revealed content fades in, with no motion under Reduce Motion.
+- **Confirmations.** S13 Booked and T11 Published share `SuccessHeader` (check mark, outcome title announced as an alert, what happens next) and one continue button. T11 dropped its photo. The "booked" notification is still created but its toast is suppressed, since the confirmation screen already says it.
+- **Toasts** sit above whatever bottom bar is on screen (measured into `--bottombar-h`), so they never cover the primary button.
+- **New-teacher Today.** With no students and no live course, T12 shows one card: Publish your first course (or Continue your draft), with the ID-check note. Next up, Student activity and This week appear once they have content.
+- **T16.** For course students, Update progress is disabled until the first lesson is taught, with a reason.
+- **Earnings rows.** Transaction state (Pending, Available, Paid out, Refunded) is colored text under the amount, not a pill.
+- **Teacher cards** are three lines: name and price per lesson; instrument, city and rating (or "New teacher"); format and "Open this week".
+- **Home.** The "Your picks" card became one line under the greeting with an Edit link.
+- **Learning.** The course switcher sits above the summary in enrollment order; the "Lesson N next" badge was removed (the next lesson row says it).
+- **T14 copy.** Attendance helper text now explains the effect to the teacher ("Saved with the lesson for your records. It does not change payment or progress.") instead of citing an internal question number.
+- **Dev panel** opens from a small tab on the left edge, so it no longer overlaps screen titles.
+- **Audit.** axe-core WCAG 2.2 AA: 0 violations on 43 routes (19 student, 19 teacher, 5 public). Rendered type checked: only 28, 17 and 14 px at weights 400 and 600, plus the wordmark.
+
 ## Not built (out of MVP scope per chapter 02)
 
 Group classes, music schools, saved searches, distance sort, lesson packages, calendar sync, instant payouts, real payments, real identity checks, push notifications, video lessons, multi-device sync.
