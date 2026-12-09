@@ -193,15 +193,24 @@ html[data-input='pointer'] :focus-visible {
   text-align: center;
 }
 
-/* ---------- Type styles: two sizes, two weights ----------
-   Display 24/30 for page titles and key amounts; Body 15/22 for everything else.
+/* ---------- Type styles: two sizes, two weights, plus the serif screen title ----------
+   Title 30/36 light serif for each screen's h1 (the one exception); Display 24/30 for key amounts; Body 15/22 for everything else.
    .t-m and .t-s are the same size: .t-s marks supporting text, which takes its hierarchy from color, not size.
-   Weights: 400 and 600 only. The serif appears only in the Scale wordmark (.t-brand). */
+   Sans weights: 400 and 600. Serif: Light 300 for screen titles, Regular 400 for the Scale wordmark (.t-brand). */
 .t-l {
   font-size: var(--text-display);
   line-height: var(--lh-display);
   font-weight: 600;
   letter-spacing: -0.015em;
+}
+/* Screen titles: every screen's one h1 is set in light serif at the title size.
+   This is the only type outside the two sizes. Amounts and names that use .t-l stay sans at 24. */
+h1.t-l {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+  letter-spacing: -0.01em;
 }
 .t-m {
   font-size: var(--text-body);

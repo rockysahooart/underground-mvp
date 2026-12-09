@@ -154,20 +154,21 @@ Underground's design system is an original synthesis, not a collage of other kit
 | 1 | **Apple HIG, iOS 26** | Interaction and navigation: a docked tab bar, push navigation with Back, sheets with a grabber, safe areas and 44 pt touch targets |
 | 2 | **IBM Carbon** | Structure and precision: an 8-point spacing scale, a strict type hierarchy, near-square corners, flat layered surfaces, predictable forms (label above, helper below, one error per field), and grouping by spacing before containers |
 | 3 | **Microsoft Fluent 2** | Feedback: one elevation level for true overlays only, a named state for every control (default, pressed, focus, disabled, loading), a visible 2 px focus ring |
-| 4 | **Underground** | Identity: soft ink instead of pure black, a warm gold accent used sparingly, real instrument photography, and the Scale wordmark as the only serif |
+| 4 | **Underground** | Identity: soft ink instead of pure black, a warm gold accent used sparingly, real instrument photography, and one serif (Source Serif 4) for screen titles and the Scale wordmark |
 
 No third-party component library is installed: the components are written for Underground in [`src/components`](src/components) and share one set of tokens in [`src/styles/tokens.css`](src/styles/tokens.css).
 
-### Typography: two sizes, two weights
+### Typography: two sizes, plus a serif screen title
 
 | Token | Size / line height | Weight | Used for |
 |---|---|---|---|
-| `--text-display` | 24 / 30 (1.5rem) | Semibold | Page titles and key amounts, once per screen; the "Scale" wordmark in Source Serif 4 |
+| `--text-title` | 30 / 36 (1.875rem) | Source Serif 4 Light | Each screen's main title, once per screen. **The only exception to the two sizes.** |
+| `--text-display` | 24 / 30 (1.5rem) | Semibold | Key amounts and names in previews; the "Scale" wordmark in Source Serif 4 Regular |
 | `--text-body` | 15 / 22 (0.9375rem) | Regular or Semibold | Everything else: body, rows, labels, buttons, tab labels, badges, metadata, fields |
 
 Below the title, hierarchy comes from weight (section headings and card titles are semibold), color (metadata is secondary ink) and spacing, never from a third size or uppercase labels. Sizes are in rem and the root follows the browser's text size, so enlarged text scales everything together; at 125% no text clipped and nothing overflowed horizontally.
 
-A computed-style audit of every text element on 41 routes found only 15 px and 24 px. **One documented exception:** on iPhone, Safari zooms the page when a text field under 16 px gets focus, so text-entry fields render at 16 px on touch-only Apple devices. Everywhere else, fields are 15 px like the rest of the body.
+The light serif title gives each screen an editorial voice without adding weight; everything people read and tap stays in the system sans. A computed-style audit of every text element on 41 routes found only 15 px and 24 px, plus the 30 px serif on each screen's one main title. Pushed detail screens (a lesson, payouts, a student) keep the iOS inline title in the top bar at body size. **One documented exception:** on iPhone, Safari zooms the page when a text field under 16 px gets focus, so text-entry fields render at 16 px on touch-only Apple devices. Everywhere else, fields are 15 px like the rest of the body.
 
 ### Tokens
 
@@ -277,7 +278,7 @@ Each rendered screen was reviewed against these questions after the redesign. Fi
 | Is the layout structured and consistent? | Compared spacing and radii across screens | Radii reduced to 4 / 2 / 12; spacing aligned to the 8-point scale; sheet gaps 24 |
 | Are components reusable? | Grepped for one-off styles | No hardcoded font sizes; all text uses the two size tokens |
 | Is every visual treatment purposeful? | Looked for decoration with no job | Removed card shadows, metadata icons and tag pills; prose sections lost their cards |
-| Is content readable? | Computed-style audit of every text element on 41 routes | Only 24 and 15 px, weights 400 and 600; no horizontal overflow at 375 or 390 px; no clipping at 125% text size |
+| Is content readable? | Computed-style audit of every text element on 41 routes | Only 24 and 15 px (weights 400 and 600) plus the 30 px light serif screen title; no horizontal overflow at 375 or 390 px; no clipping at 125% text size |
 | Are component states consistent? | Pressed, focus, disabled and loading reviewed in shared CSS | One pressed treatment per component type; reduced-motion fallback for all |
 | Are primary actions obvious? | One filled button per task screen; labels read aloud out of context | Secondary actions are plain text under the primary; step buttons say "Next: <step>"; side-by-side button pairs removed |
 | Does it keep Underground's identity? | Review against the brand cues | Ink, the gold accent, the Scale wordmark and real music photography |
@@ -290,7 +291,7 @@ Each rendered screen was reviewed against these questions after the redesign. Fi
 3. **Build:** the prototype was implemented from the handoff with Claude Code (Anthropic's AI coding tool), screen by screen.
 4. **Design system 2.0:** a second pass standardized typography to three sizes, replaced the display serif, added photography, brought core actions forward and applied the Apple / Carbon / Fluent synthesis above, then documented it in Figma.
 5. **Sequence and action pass:** a role-first start, one primary action per screen, progressive disclosure, a shared confirmation pattern and a new-teacher Today, walked end to end in both roles (see [Sequence and action hierarchy](#sequence-and-action-hierarchy)).
-6. **Minimal, image-led, precise:** copy cut on every screen (no step names repeated under titles, no labels that restate the obvious), light mode by default with an Appearance setting, image-led discovery, corner radii reduced to 4 px with bevels and stacked shadows removed, and type reduced to two sizes, 24 and 15 px.
+6. **Minimal, image-led, precise:** copy cut on every screen (no step names repeated under titles, no labels that restate the obvious), light mode by default with an Appearance setting, image-led discovery, corner radii reduced to 4 px with bevels and stacked shadows removed, and type reduced to two sizes, 24 and 15 px, with a light serif for screen titles as the one exception.
 7. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
 
 Because every value in the handoff was either specified or explicitly marked UNSPECIFIED, the build could follow the design without inventing behavior; every gap was logged as a decision. The full list is in [DECISIONS.md](DECISIONS.md).

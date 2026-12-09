@@ -4,7 +4,14 @@
    then Underground's own identity (ink, warm gold accent, music photography, the Scale wordmark).
    Color roles and contrast follow the handoff (chapter 08). Dark values are implemented, not yet reviewed (A-10). */
 
-/* The only serif: Source Serif 4 Regular, used for the Scale wordmark and nothing else. */
+/* The only serif: Source Serif 4. Light (300) for screen titles, Regular (400) for the Scale wordmark. */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/source-serif-4-latin-300-normal.woff2') format('woff2');
+}
 @font-face {
   font-family: 'Source Serif 4';
   font-style: normal;
@@ -58,9 +65,12 @@
      Sizes are in rem so the browser's text-size setting scales everything together. */
   --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Source Serif 4', Georgia, serif;
-  --text-display: 1.5rem; /* 24px: page titles, the welcome title, key amounts, the wordmark */
+  --text-display: 1.5rem; /* 24px: key amounts, names in previews, the wordmark */
   --text-body: 0.9375rem; /* 15px: everything else */
   --lh-display: 1.25; /* 30px */
+  /* The one exception to the two sizes: each screen's main title, in light serif. */
+  --text-title: 1.875rem; /* 30px */
+  --lh-title: 1.2; /* 36px */
   --lh-body: 1.467; /* 22px */
 
   /* Spacing: Carbon's 8-point scale (2, 4, 8, 12, 16, 24, 32, 40, 48). Group by spacing before adding containers. */
