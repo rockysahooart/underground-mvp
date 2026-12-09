@@ -86,8 +86,8 @@ export function T01TeachingType() {
       <div className="stack">
         <StepIndicator total={5} current={1} label="How you teach" />
         <div className="title-block">
-          <h1 className="t-title1">How do you teach?</h1>
-          <p className="t-body c-secondary">This sets up your profile and payouts.</p>
+          <h1 className="t-l">How do you teach?</h1>
+          <p className="t-m c-secondary">This sets up your profile and payouts.</p>
         </div>
         <div className="stack-16" role="radiogroup" aria-label="Teaching type">
           <button
@@ -104,10 +104,10 @@ export function T01TeachingType() {
               <Icon name="person.fill" size={22} />
             </span>
             <span className="row__text">
-              <span className="t-headline" style={{ fontSize: '1.06rem' }}>
+              <span className="t-m semibold">
                 Independent teacher
               </span>
-              <span className="t-body c-secondary">I teach my own students and get paid directly</span>
+              <span className="t-m c-secondary">I teach my own students and get paid directly</span>
             </span>
             <Radio on={type === 'independent'} />
           </button>
@@ -116,10 +116,10 @@ export function T01TeachingType() {
               <Icon name="building" size={22} />
             </span>
             <span className="row__text">
-              <span className="t-headline c-secondary" style={{ fontSize: '1.06rem' }}>
+              <span className="t-m semibold c-secondary">
                 Music school
               </span>
-              <span className="t-body c-secondary">Several teachers under one business</span>
+              <span className="t-m c-secondary">Several teachers under one business</span>
               <span style={{ marginTop: 6 }}>
                 <Badge>Coming after launch</Badge>
               </span>
@@ -155,7 +155,7 @@ export function T02Specialties() {
     <Screen title="What do you teach?" back bottom={<Button onClick={next}>Continue</Button>}>
       <div className="stack">
         <StepIndicator total={5} current={2} label="What you teach" />
-        <h1 className="t-title1">What do you teach?</h1>
+        <h1 className="t-l">What do you teach?</h1>
         <section className="stack-6">
           <h2 className="section-label">Instruments</h2>
           <div className="chips" role="group" aria-label="Instruments">
@@ -244,8 +244,8 @@ export function T03Availability() {
       <div className="stack">
         <StepIndicator total={5} current={3} label="Availability" />
         <div className="title-block">
-          <h1 className="t-title1">When can students book?</h1>
-          <p className="t-body c-secondary">Students pick a recurring weekly time inside these windows. You can change them later in Schedule.</p>
+          <h1 className="t-l">When can students book?</h1>
+          <p className="t-m c-secondary">Students pick a recurring weekly time inside these windows. You can change them later in Schedule.</p>
         </div>
         <section className="stack-6">
           <h2 className="section-label">Weekly windows</h2>
@@ -287,7 +287,7 @@ export function T04Payouts() {
     >
       <div className="stack">
         <StepIndicator total={5} current={4} label="Payouts and verification" />
-        <h1 className="t-title1">Get paid and get verified</h1>
+        <h1 className="t-l">Get paid and get verified</h1>
         {pending && (
           <InlineAlert tone="info" title="ID check in review">
             Usually under 10 minutes. You can finish your profile now; publishing unlocks when the check passes.
@@ -350,23 +350,23 @@ export function T05Preview() {
     <Screen title="This is your public profile" back bottom={<Button onClick={finish}>Finish and go to Today</Button>}>
       <div className="stack">
         <StepIndicator total={5} current={5} label="Preview" />
-        <h1 className="t-title1">This is your public profile</h1>
+        <h1 className="t-l">This is your public profile</h1>
         <section className="card card--outline stack-8" style={{ alignItems: 'center', textAlign: 'center', padding: '20px 16px' }} aria-label="Preview, as students see it">
           <p className="section-label" style={{ margin: 0 }}>
             Preview · As students see it
           </p>
           <Avatar initials={sel.initials(me.name)} large />
-          <p className="t-title1" style={{ fontSize: '1.9rem' }}>
+          <p className="t-l">
             {me.name}
           </p>
-          <p className="t-body c-secondary">
+          <p className="t-m c-secondary">
             Independent {(tp.instruments[0] ?? 'music').toLowerCase()} teacher{tp.serviceArea ? ` · ${tp.serviceArea}` : ''}
           </p>
           <div className="hstack wrap" style={{ justifyContent: 'center' }}>
             {tp.idStatus === 'passed' ? <Badge tone="success">ID verified</Badge> : tp.idStatus === 'pending' ? <Badge tone="warning">ID check in review</Badge> : <Badge>ID not verified</Badge>}
             {r.show ? <Badge>{sel.fmtRating(r.avg)} ★ ({r.count})</Badge> : <Badge tone="gold">New teacher</Badge>}
           </div>
-          {tp.bio && <p className="t-subhead c-secondary">{tp.bio}</p>}
+          {tp.bio && <p className="t-s c-secondary">{tp.bio}</p>}
         </section>
         <section className="stack-6">
           <Group label="Finish your profile" labelId="fin-h">

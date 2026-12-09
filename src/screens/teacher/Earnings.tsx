@@ -59,23 +59,23 @@ export function T19Earnings() {
   return (
     <Screen title="Earnings" noNav>
       <div className="stack">
-        <h1 className="t-large-title" style={{ paddingTop: 8 }}>
+        <h1 className="t-l" style={{ paddingTop: 8 }}>
           Earnings
         </h1>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <section className="card" aria-label={`Available, ${fmt(b.available)}`}>
-            <p className="t-headline c-success">Available</p>
-            <p className="t-title1 tabular" style={{ fontSize: '1.75rem' }}>
+            <p className="t-m semibold c-success">Available</p>
+            <p className="t-l tabular">
               {fmt(b.available)}
             </p>
-            <p className="t-subhead c-secondary">{b.available ? `Next payout ${fmtDate(nextMonday(t))}` : 'Nothing to pay out'}</p>
+            <p className="t-s c-secondary">{b.available ? `Next payout ${fmtDate(nextMonday(t))}` : 'Nothing to pay out'}</p>
           </section>
           <section className="card" aria-label={`Pending, ${fmt(b.pending)}`}>
-            <p className="t-headline c-warning">Pending</p>
-            <p className="t-title1 tabular" style={{ fontSize: '1.75rem' }}>
+            <p className="t-m semibold c-warning">Pending</p>
+            <p className="t-l tabular">
               {fmt(b.pending)}
             </p>
-            <p className="t-subhead c-secondary">{b.pendingCount ? `${b.pendingCount} untaught lesson${b.pendingCount === 1 ? '' : 's'}` : 'No lessons booked'}</p>
+            <p className="t-s c-secondary">{b.pendingCount ? `${b.pendingCount} untaught lesson${b.pendingCount === 1 ? '' : 's'}` : 'No lessons booked'}</p>
           </section>
         </div>
         {!rows.length ? (
@@ -117,13 +117,13 @@ export function T19Earnings() {
           />
         </Group>
         <section className="card">
-          <p className="hstack t-headline" style={{ fontSize: '1.06rem' }}>
+          <p className="hstack t-m semibold">
             <span className="c-info">
               <Icon name="info.circle.fill" size={20} />
             </span>
             How your money moves
           </p>
-          <p className="t-body c-secondary">Booked: the student paid. Pending: lessons not yet taught. Available: taught and ready to send. Paid out: sent to your bank every Monday.</p>
+          <p className="t-m c-secondary">Booked: the student paid. Pending: lessons not yet taught. Available: taught and ready to send. Paid out: sent to your bank every Monday.</p>
         </section>
       </div>
     </Screen>
@@ -160,10 +160,10 @@ export function T20BookingEarnings({ params }: ScreenProps) {
           <span className="section-label" style={{ margin: 0 }}>
             {off.title}
           </span>
-          <span className="t-title1" style={{ fontSize: '1.5rem' }}>
+          <span className="t-l">
             {sname}
           </span>
-          <span className="t-body c-secondary">
+          <span className="t-m c-secondary">
             Paid {pay?.paidAt ? fmtMonthDay(pay.paidAt) : ''} with {pay?.method === 'card_sim' ? 'card' : 'Apple Pay'} · {off.lessonCount} one-on-one lesson{off.lessonCount === 1 ? '' : 's'}
           </span>
         </button>

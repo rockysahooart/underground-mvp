@@ -5,6 +5,7 @@ import { Alert, GlassButton, GlassText, Screen, Sheet } from '../../layout/layou
 import { Badge, Button, Chip, EmptyState, Group, InlineAlert, ListRow, Segmented, StepIndicator, TextField } from '../../components/ui';
 import { CourseCard } from '../../components/cards';
 import { Icon } from '../../components/Icon';
+import { Photo, photoFor } from '../../components/Photo';
 import { share, useMe, type ScreenProps } from '../../app/hooks';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
@@ -33,7 +34,7 @@ export function T06Offerings() {
   const t = now();
   const header = (
     <div className="header-row">
-      <h1 className="t-large-title">Offerings</h1>
+      <h1 className="t-l">Offerings</h1>
       <GlassButton icon="plus" label="New offering" onClick={() => navigate('/t/builder/new/basics')} />
     </div>
   );
@@ -63,21 +64,24 @@ export function T06Offerings() {
         {header}
         <Segmented label="Filter offerings" value={seg} onChange={setSeg} options={[{ value: 'all', label: 'All' }, { value: 'published', label: 'Published' }, { value: 'drafts', label: 'Drafts' }]} />
         <div className="stack-16">
-          {!list.length && <p className="t-body c-secondary">Nothing here yet.</p>}
+          {!list.length && <p className="t-m c-secondary">Nothing here yet.</p>}
           {list.map((o) => {
             const enrolled = db.enrollments.filter((e) => e.offeringId === o.id);
             const month = enrolled.filter((e) => t - e.startedAt < 30 * 86400000).length;
             if (o.status === 'published')
               return (
                 <button key={o.id} type="button" className="card card--tap" onClick={() => navigate(`/t/builder/${o.id}/preview`)} aria-label={`${o.title}, published. Opens details`}>
+                  <span className="card__media" aria-hidden="true" style={{ display: 'block', aspectRatio: '21 / 9' }}>
+                    <Photo name={photoFor(o.instrument || o.title)} />
+                  </span>
                   <span className="spread" style={{ alignItems: 'flex-start' }}>
-                    <span className="t-title2">{o.title}</span>
+                    <span className="t-m semibold">{o.title}</span>
                     <Badge tone="success">Published</Badge>
                   </span>
-                  <span className="t-body c-secondary">
+                  <span className="t-m c-secondary">
                     {o.type === 'single' ? `${o.lessonMinutes} min · ${sel.formatLabel(o.format)} · ${fmtShort(o.pricePerLessonCents)}` : `Course · ${o.lessonCount} lessons · ${fmtShort(sel.offeringTotal(o))}`}
                   </span>
-                  <span className="t-subhead c-secondary">
+                  <span className="t-s c-secondary">
                     {o.type === 'single' ? `${month} lesson${month === 1 ? '' : 's'} booked this month` : `${enrolled.filter((e) => e.status === 'active').length} enrolled · ${sel.openCount(db, o, t)} weekly times open`}
                   </span>
                 </button>
@@ -85,10 +89,10 @@ export function T06Offerings() {
             return (
               <section key={o.id} className="card" aria-label={`${o.title || 'Untitled'}, draft`}>
                 <span className="spread" style={{ alignItems: 'flex-start' }}>
-                  <span className="t-title2">{o.title || 'Untitled offering'}</span>
+                  <span className="t-m semibold">{o.title || 'Untitled offering'}</span>
                   <Badge>Draft</Badge>
                 </span>
-                <span className="t-body c-secondary">
+                <span className="t-m c-secondary">
                   {o.type === 'single' ? 'Single lesson' : 'Course'} · {o.lessonCount} lesson{o.lessonCount === 1 ? '' : 's'} · Step {Math.max(0, o.draftStep - 1)} of 4 done
                 </span>
                 <Button variant="gray" onClick={() => navigate(`/t/builder/${o.id}/${STEP_ROUTE[Math.min(o.draftStep, 4) - 1]}`)}>
@@ -194,7 +198,7 @@ export function T07Basics({ params, query }: ScreenProps) {
         </Button>
       }
     >
-      <h1 className="t-title1">What are you offering?</h1>
+      <h1 className="t-l">What are you offering?</h1>
       <div className="stack-8">
         <Segmented
           label="Offering type"
@@ -294,15 +298,15 @@ export function T08Curriculum({ params }: ScreenProps) {
       }
     >
       <div className="title-block">
-        <h1 className="t-title1">Plan the lessons</h1>
-        <p className="t-body c-secondary">Students see lesson titles before they book. Objectives become the milestones you confirm later.</p>
+        <h1 className="t-l">Plan the lessons</h1>
+        <p className="t-m c-secondary">Students see lesson titles before they book. Objectives become the milestones you confirm later.</p>
       </div>
       <section className="stack-6">
         <div className="spread">
           <h2 className="section-label" style={{ margin: 0 }}>
             {items.length} lesson{items.length === 1 ? '' : 's'} · {off.lessonMinutes} min each
           </h2>
-          <button type="button" className="t-subhead semibold" style={{ minHeight: 44 }} onClick={() => setReorder((r) => !r)} aria-pressed={reorder}>
+          <button type="button" className="t-s semibold" style={{ minHeight: 44 }} onClick={() => setReorder((r) => !r)} aria-pressed={reorder}>
             {reorder ? 'Done' : 'Reorder'}
           </button>
         </div>
@@ -311,13 +315,13 @@ export function T08Curriculum({ params }: ScreenProps) {
             const missing = tried && (!x.title.trim() || !x.milestone.trim());
             return (
               <li key={`${x.index}-${x.title}`} className="row" style={{ alignItems: 'center' }}>
-                <span className="avatar" style={{ width: 32, height: 32, background: 'var(--bg-fill)', color: 'var(--text-secondary)', fontSize: 15, fontWeight: 500 }} aria-hidden="true">
+                <span className="avatar" style={{ width: 32, height: 32, background: 'var(--bg-fill)', color: 'var(--text-secondary)', fontSize: 'var(--fs-s)', fontWeight: 600 }} aria-hidden="true">
                   {i + 1}
                 </span>
                 <button type="button" className="row__text" style={{ textAlign: 'left' }} onClick={() => !reorder && openEdit(i)} aria-label={`Lesson ${i + 1}: ${x.title || 'no title'}. Milestone: ${x.milestone || 'none'}. Edit`}>
                   <span className="row__title">{x.title || <span className="c-tertiary">Add a lesson title</span>}</span>
                   <span className="row__subtitle">Milestone: {x.milestone || <span className="c-tertiary">add a milestone</span>}</span>
-                  {missing && <span className="t-footnote c-danger">Add {!x.title.trim() ? 'a title' : ''}{!x.title.trim() && !x.milestone.trim() ? ' and ' : ''}{!x.milestone.trim() ? 'a milestone' : ''}.</span>}
+                  {missing && <span className="t-s c-danger">Add {!x.title.trim() ? 'a title' : ''}{!x.title.trim() && !x.milestone.trim() ? ' and ' : ''}{!x.milestone.trim() ? 'a milestone' : ''}.</span>}
                 </button>
                 {reorder ? (
                   <span className="hstack" style={{ gap: 0 }}>
@@ -436,7 +440,7 @@ export function T09Price({ params }: ScreenProps) {
         </Button>
       }
     >
-      <h1 className="t-title1">Price and schedule</h1>
+      <h1 className="t-l">Price and schedule</h1>
       <TextField
         id="price"
         label={isCourse ? 'Course price' : 'Lesson price'}
@@ -449,19 +453,19 @@ export function T09Price({ params }: ScreenProps) {
         helper={isCourse && totalCents && !tooLow ? `${fmt(perLesson)} per lesson × ${n} lessons` : undefined}
       />
       <section className="card" aria-label="Earnings preview" aria-live="polite">
-        <div className="kv t-body">
+        <div className="kv t-m">
           <span>Student pays</span>
           <span className="tabular">{fmt(totalCents)}</span>
         </div>
-        <div className="kv t-body">
+        <div className="kv t-m">
           <span>Marketplace fee ({Math.round(FEE_RATE * 100)}%)</span>
           <span className="tabular">−{fmt(fee)}</span>
         </div>
-        <div className="kv t-body semibold" style={{ fontSize: '1.06rem' }}>
+        <div className="kv t-m semibold">
           <span style={{ color: 'var(--text-primary)' }}>You earn</span>
           <span className="tabular">{fmt(netCents(totalCents, FEE_RATE))}</span>
         </div>
-        <p className="t-footnote c-secondary">Released lesson by lesson as you mark each one complete, then paid out weekly.</p>
+        <p className="t-s c-secondary">Released lesson by lesson as you mark each one complete, then paid out weekly.</p>
       </section>
       <section className="stack-6">
         <Group label="Schedule and capacity" labelId="sc-h">
@@ -506,7 +510,7 @@ export function T10Preview({ params }: ScreenProps) {
         <div className="stack">
           <div className="stack-8">
             <Badge tone="success">Published</Badge>
-            <h1 className="t-title1">{off.title}</h1>
+            <h1 className="t-l">{off.title}</h1>
           </div>
           <CourseCard db={db} off={off} static />
           <InlineAlert tone="info" title="Read only">
@@ -536,7 +540,7 @@ export function T10Preview({ params }: ScreenProps) {
         </>
       }
     >
-      <h1 className="t-title1">This is what students see</h1>
+      <h1 className="t-l">This is what students see</h1>
       <CourseCard db={db} off={off} static />
       <section className="stack-6">
         <h2 className="section-label" id="ready-h">
@@ -589,15 +593,18 @@ export function T11Published({ params }: ScreenProps) {
   const tp = sel.teacherProfile(db, me.id);
   return (
     <Screen title="Your course is live" noNav bottom={<Button onClick={() => navigate('/t/offerings', { replace: true, dir: 'back' })}>Done</Button>}>
-      <div className="stack" style={{ paddingTop: 110 }}>
+      <div className="stack" style={{ paddingTop: 12 }}>
         <div className="stack-16 center">
+          <div className="hero-media" aria-hidden="true" style={{ aspectRatio: '16 / 9' }}>
+            <Photo name={photoFor(off.instrument || off.title)} eager />
+          </div>
           <span className="check-circle" style={{ width: 54, height: 54 }} aria-hidden="true">
             <Icon name="checkmark" size={30} />
           </span>
-          <h1 className="t-title1" role="alert">
+          <h1 className="t-l" role="alert">
             Your course is live
           </h1>
-          <p className="t-body c-secondary" style={{ fontSize: '1.06rem' }}>
+          <p className="t-m c-secondary">
             {off.title} now appears in Discover for {off.instrument.toLowerCase().replace('acoustic ', '') || 'music'} students {tp?.formats === 'online' ? 'online' : `near ${tp?.city.replace(/, TX$/, '') ?? 'you'} and online`}. We will tell you the moment someone books.
           </p>
         </div>

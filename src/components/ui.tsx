@@ -214,7 +214,7 @@ export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: R
 export function StepIndicator({ total, current, label }: { total: number; current: number; label: string }) {
   return (
     <div className="steps">
-      <p className="t-footnote c-secondary">
+      <p className="t-s c-secondary">
         Step {current} of {total} · {label}
       </p>
       <div className="steps__bar" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current} aria-label={`Step ${current} of ${total}`}>
@@ -340,8 +340,8 @@ export function MilestoneRow({ title, state, status, onToggle, pressed }: { titl
     <>
       <Icon name={icon} size={22} className="milestone__icon" />
       <span className="stack-6" style={{ gap: 2 }}>
-        <span className="t-body milestone__title">{title}</span>
-        {status && <span className={`t-footnote ${state === 'confirmed' ? 'c-success' : 'c-secondary'}`}>{status}</span>}
+        <span className="t-m milestone__title">{title}</span>
+        {status && <span className={`t-s ${state === 'confirmed' ? 'c-success' : 'c-secondary'}`}>{status}</span>}
         <span className="sr-only">, {spoken}</span>
       </span>
     </>
@@ -362,13 +362,13 @@ export function TransactionRow({ title, subtitle, amount, state, onClick }: { ti
   const inner = (
     <>
       <span className="row__text">
-        <span className="t-subhead-em" style={{ fontSize: '1rem' }}>
+        <span className="t-s semibold">
           {title}
         </span>
         <span className="row__subtitle">{subtitle}</span>
       </span>
       <span className="txn__amount">
-        <span className={state === 'refunded' ? 'strike' : undefined} style={{ fontSize: '1rem' }}>
+        <span className={state === 'refunded' ? 'strike' : undefined}>
           {amount}
         </span>
         <Badge tone={TXN_TONE[state]}>{TXN_LABEL[state]}</Badge>
@@ -391,7 +391,7 @@ export function EmptyState({ icon, title, message, action, secondary, inCard }: 
       <span className="icon-circle icon-circle--lg" aria-hidden="true">
         <Icon name={icon} size={30} />
       </span>
-      <h2 className="t-title3">{title}</h2>
+      <h2 className="t-m semibold">{title}</h2>
       <p className="empty__msg">{message}</p>
       {action && <div style={{ width: '100%', maxWidth: 312 }}>{action}</div>}
       {secondary && <div style={{ width: '100%', maxWidth: 312, marginTop: -2 }}>{secondary}</div>}
@@ -427,7 +427,7 @@ export function Stars({ n, size = 16 }: { n: number; size?: number }) {
 export function SectionHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="spread">
-      <h2 className="section-title">{title}</h2>
+      <h2 className="t-m semibold">{title}</h2>
       {action}
     </div>
   );

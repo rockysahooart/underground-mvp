@@ -1,88 +1,97 @@
-/* Design tokens from the handoff PDF, chapter 08 (Light and Dark). Dark is unverified (A-10). */
+/* Design tokens — Underground design system 2.0.
+   A synthesis, in priority order: Apple HIG (interaction, navigation, touch), IBM Carbon (layout discipline,
+   spacing scale, type hierarchy, layers), Microsoft Fluent 2 (elevation, state feedback, accessible depth),
+   then Underground's own identity (ink, warm gold accent, music photography, the Scale wordmark).
+   Color roles and contrast follow the handoff (chapter 08). Dark values are implemented, not yet reviewed (A-10). */
 
+/* The only serif: Source Serif 4 Regular, used for the Scale wordmark and nothing else. */
 @font-face {
-  font-family: 'Playfair Display';
+  font-family: 'Source Serif 4';
   font-style: normal;
-  font-weight: 600;
+  font-weight: 400;
   font-display: swap;
-  src: url('/fonts/playfair-display-latin-600-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/playfair-display-latin-700-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: italic;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/playfair-display-latin-700-italic.woff2') format('woff2');
+  src: url('/fonts/source-serif-4-latin-400-normal.woff2') format('woff2');
 }
 
 :root {
   color-scheme: light dark;
 
+  /* Surfaces: a warm off-white page with white cards */
   --bg-primary: #ffffff;
-  --bg-grouped: #f3f4f6;
+  --bg-grouped: #f5f5f7;
   --bg-elevated: #ffffff;
-  --bg-fill: #f3f4f6;
-  --bg-fill-strong: #e5e7eb;
-  --text-primary: #0a0a0a;
+  --bg-fill: #f0f0f3;
+  --bg-fill-strong: #e6e6eb;
+
+  /* Ink: soft near-black instead of pure black */
+  --text-primary: #1d1d1f;
   --text-secondary: #4a5565;
-  --text-tertiary: #626a79;
+  --text-tertiary: #5f6673;
   --text-on-tint: #ffffff;
-  --tint-primary: #0a0a0a;
-  --border-default: #e5e7eb;
+  --tint-primary: #1d1d1f;
+
+  --border-default: #e6e6eb;
   --border-strong: #858a93;
+
   --accent-gold: #fdc700;
-  --accent-gold-text: #8a6a00;
+  --accent-gold-text: #806300;
   --accent-gold-bg: #fff8db;
   --status-success: #1a7f37;
-  --status-success-bg: #dcfce7;
-  --status-warning: #9a5b00;
+  --status-success-bg: #e3f7ea;
+  --status-warning: #8f5500;
   --status-warning-bg: #fff4e0;
   --status-danger: #c62828;
   --status-danger-bg: #fdecec;
   --status-info: #0b63ce;
-  --status-info-bg: #e8f1fd;
+  --status-info-bg: #eaf2fd;
 
-  --scrim: rgba(0, 0, 0, 0.3);
-  --glass-hairline: rgba(255, 255, 255, 0.55);
-  --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  --page-outside: #d9dce1;
+  --scrim: rgba(29, 29, 31, 0.28);
+  --glass-hairline: rgba(255, 255, 255, 0.6);
+  /* Elevation (Fluent-style, two levels). Content surfaces are flat layers; only floating layers cast shadows. */
+  --elev-control: 0 1px 2px rgba(29, 29, 31, 0.08), 0 0 1px rgba(29, 29, 31, 0.08); /* selected segment, slider thumb */
+  --elev-overlay: 0 8px 28px rgba(29, 29, 31, 0.14), 0 0 2px rgba(29, 29, 31, 0.08); /* tab bar, sheets, toasts, menus */
+  --glass-shadow: var(--elev-overlay);
+  --page-outside: #e8e8ec;
 
-  /* Typography (rem relative to the 17px Dynamic Type root) */
-  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
-  --font-display: 'Playfair Display', Georgia, serif;
+  /* Typography: system sans for everything; three sizes, two weights (400, 600) */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --fs-l: 1.647rem; /* 28px: screen titles and key amounts */
+  --lh-l: 1.215; /* 34px */
+  --fs-m: 1rem; /* 17px: everything you read and tap */
+  --lh-m: 1.412; /* 24px */
+  --fs-s: 0.8235rem; /* 14px: supporting text */
+  --lh-s: 1.43; /* 20px */
 
-  /* Spacing scale: 4, 8, 12, 16, 20, 24, 32, 40 */
+  /* Spacing: Carbon's 8-point scale (2, 4, 8, 12, 16, 24, 32, 40, 48). Group by spacing before adding containers. */
+  --space-2: 2px;
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
   --space-16: 16px;
-  --space-20: 20px;
   --space-24: 24px;
   --space-32: 32px;
   --space-40: 40px;
+  --space-48: 48px;
 
+  /* Radii: restrained. Controls 10, grouped content 14, dialogs 20, sheets 24 (iOS), capsules for touch targets. */
   --radius-8: 8px;
-  --radius-12: 12px;
-  --radius-16: 16px;
-  --radius-22: 22px;
-  --radius-28: 28px;
+  --radius-12: 10px;
+  --radius-16: 14px;
+  --radius-22: 20px;
+  --radius-28: 24px;
   --radius-full: 999px;
 
-  --tabbar-height: 62px;
-  --tabbar-bottom: 26px;
+  --tabbar-height: 64px;
+  --tabbar-bottom: 24px;
   --clearance: 140px;
   --column: 430px;
 
   --dur-push: 300ms;
   --dur-sheet: 350ms;
   --dur-alert: 200ms;
+  --dur-press: 160ms;
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -92,11 +101,11 @@
     --bg-elevated: #1c1c1e;
     --bg-fill: #2c2c2e;
     --bg-fill-strong: #3a3a3c;
-    --text-primary: #ffffff;
+    --text-primary: #f5f5f7;
     --text-secondary: #aeaeb2;
     --text-tertiary: #95959b;
-    --text-on-tint: #0a0a0a;
-    --tint-primary: #ffffff;
+    --text-on-tint: #1d1d1f;
+    --tint-primary: #f5f5f7;
     --border-default: #3a3a3c;
     --border-strong: #8e8e93;
     --accent-gold-text: #fdc700;
@@ -110,6 +119,8 @@
     --status-info: #5aa9ff;
     --status-info-bg: #0b2140;
     --glass-hairline: rgba(255, 255, 255, 0.12);
+    --elev-control: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --elev-overlay: 0 8px 28px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
     --page-outside: #111113;
     --scrim: rgba(0, 0, 0, 0.5);
   }

@@ -72,7 +72,7 @@ export default function DevPanel() {
       </button>
       <Sheet open={open} large title="Developer panel" onCancel={close} cancelLabel="Close">
         <div className="dev-panel stack" aria-hidden={false}>
-          <p className="t-footnote c-secondary">
+          <p className="t-s c-secondary">
             Demo clock: {fmtDateTime(now())} Central · Signed in: {me ? `${me.name} (${me.activeRole ?? 'no role'})` : 'nobody'}
           </p>
           <section className="stack-6">

@@ -4,6 +4,7 @@ import { Screen, Sheet } from '../../layout/layout';
 import { Button, Chip, InlineAlert, ListRow, SearchField, Segmented, SectionHeader, SkeletonCard } from '../../components/ui';
 import { CourseCard, TeacherCard } from '../../components/cards';
 import { Icon } from '../../components/Icon';
+import { Photo, type PhotoKey } from '../../components/Photo';
 import { useMe, type ScreenProps } from '../../app/hooks';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
@@ -11,7 +12,8 @@ import { now, fmtTime } from '../../data/clock';
 import { saveRecentSearch } from '../../services';
 import { AVAIL_LABEL, chipsOf, defaultsFor, parseFilters, PRICE_MAX, PRICE_MIN, recentLabel, search, toQuery, type Filters, type Results } from '../../data/search';
 
-const TILES = ['Guitar', 'Piano', 'Voice', 'Ukulele', 'Bass', 'Drums'];
+const TILES = ['Guitar', 'Piano', 'Voice', 'Ukulele', 'Drums', 'Music theory'];
+const TILE_PHOTO: Record<string, PhotoKey> = { Guitar: 'guitar-headstock', Piano: 'piano', Voice: 'voice', Ukulele: 'ukulele', Drums: 'drums', 'Music theory': 'theory' };
 
 function runSearch(userId: string, f: Filters, replace = false) {
   const query = toQuery(f);
@@ -29,32 +31,20 @@ export function S04Discover() {
     <Screen title="Discover" noNav>
       <div className="stack">
         <div className="stack-12">
-          <h1 className="t-large-title" style={{ paddingTop: 8 }}>
+          <h1 className="t-l" style={{ paddingTop: 8 }}>
             Discover
           </h1>
           <SearchField label="Search teachers and courses" placeholder="Instrument, genre or teacher" value={q} onChange={setQ} onSubmit={(v) => v.trim() && runSearch(me.id, defaultsFor(v, sp))} />
         </div>
-        {!!sp?.recentSearches.length && (
-          <section className="stack-6" aria-labelledby="recent-h">
-            <h2 id="recent-h" className="section-label">
-              Recent searches
-            </h2>
-            <div className="group">
-              {sp.recentSearches.map((r) => (
-                <ListRow key={r.query} title={r.q} subtitle={r.label} onClick={() => navigate(`/s/search?${r.query}`)} />
-              ))}
-            </div>
-          </section>
-        )}
         <section className="stack-12" aria-labelledby="browse-h">
-          <h2 id="browse-h" className="section-title">
+          <h2 id="browse-h" className="t-m semibold">
             Browse by instrument
           </h2>
           <div className="tile-grid">
             {TILES.map((i) => (
-              <button key={i} type="button" className="tile" onClick={() => runSearch(me.id, { ...defaultsFor('', sp), level: undefined, format: undefined, instruments: [i] })}>
-                <Icon name="music.note" size={24} />
-                {i}
+              <button key={i} type="button" className="tile tile--photo" onClick={() => runSearch(me.id, { ...defaultsFor('', sp), level: undefined, format: undefined, instruments: [i] })}>
+                <Photo name={TILE_PHOTO[i]} />
+                <span className="t-m semibold">{i}</span>
               </button>
             ))}
           </div>
@@ -65,6 +55,18 @@ export function S04Discover() {
             {fresh.map((o) => (
               <CourseCard key={o.id} db={db} off={o} onOpen={() => navigate(`/s/course/${o.id}`)} />
             ))}
+          </section>
+        )}
+        {!!sp?.recentSearches.length && (
+          <section className="stack-6" aria-labelledby="recent-h">
+            <h2 id="recent-h" className="section-label">
+              Recent searches
+            </h2>
+            <div className="group">
+              {sp.recentSearches.map((r) => (
+                <ListRow key={r.query} title={r.q} subtitle={r.label} onClick={() => navigate(`/s/search?${r.query}`)} />
+              ))}
+            </div>
           </section>
         )}
       </div>
@@ -115,7 +117,7 @@ export function S05SearchResults({ query }: ScreenProps) {
   return (
     <Screen title="Discover" noNav>
       <div className="stack-16">
-        <h1 className="t-large-title" style={{ paddingTop: 8 }}>
+        <h1 className="t-l" style={{ paddingTop: 8 }}>
           Discover
         </h1>
         {offline && (
@@ -135,7 +137,7 @@ export function S05SearchResults({ query }: ScreenProps) {
             <Chip key={c.key} label={c.label} removable onToggle={() => apply(c.remove(f))} />
           ))}
         </div>
-        <div className="spread t-subhead">
+        <div className="spread t-s">
           <span className="c-secondary" aria-live="polite">
             {busy ? `Searching near ${area}…` : `${shown?.count ?? 0} result${shown?.count === 1 ? '' : 's'} near ${area}`}
           </span>
@@ -151,11 +153,11 @@ export function S05SearchResults({ query }: ScreenProps) {
               <span className="c-secondary">
                 <Icon name="magnifyingglass" size={28} />
               </span>
-              <h2 className="t-headline" style={{ fontSize: '1.06rem' }}>
+              <h2 className="t-m semibold">
                 No {what} teachers near {area.replace(/, TX$/, '')}
                 {f.level ? ` for ${f.level}s` : ''}
               </h2>
-              <p className="t-body c-secondary">
+              <p className="t-m c-secondary">
                 {onlineOnly && onlineOnly.count
                   ? `${onlineOnly.count} ${onlineOnly.count === 1 ? 'result is' : 'results are'} online. `
                   : ''}
@@ -191,7 +193,7 @@ export function S05SearchResults({ query }: ScreenProps) {
             )}
           </>
         ) : (
-          <p className="t-body c-secondary">Results will appear when you are back online.</p>
+          <p className="t-m c-secondary">Results will appear when you are back online.</p>
         )}
       </div>
       {filtersOpen && <S06Filters initial={f} onClose={() => setFiltersOpen(false)} onApply={(nf) => { setFiltersOpen(false); apply(nf); }} />}
@@ -251,7 +253,7 @@ function S06Filters({ initial, onClose, onApply }: { initial: Filters; onClose: 
           <h3 className="section-label" style={{ margin: 0 }} id="price-h">
             Price per lesson
           </h3>
-          <span className="t-headline">
+          <span className="t-m semibold">
             ${min} to ${max}
           </span>
         </div>

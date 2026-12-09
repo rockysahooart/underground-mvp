@@ -5,6 +5,7 @@ import { Badge, Button, Group, InlineAlert, ListRow, Segmented, Stars } from '..
 import { ReportSheet } from '../../components/ReportSheet';
 import { Avatar } from '../../components/ui';
 import { Icon } from '../../components/Icon';
+import { Photo, photoFor } from '../../components/Photo';
 import { share, useMe, type ScreenProps } from '../../app/hooks';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
@@ -18,12 +19,12 @@ function ReviewCard({ r, showCourse }: { r: Review; showCourse?: boolean }) {
   return (
     <article className="card" aria-label={`${r.rating} out of 5 stars, ${r.studentFirstName}`}>
       <div className="spread">
-        <span className="t-headline">{r.studentFirstName}</span>
-        <span className="t-subhead c-secondary">{agoLong(r.createdAt)}</span>
+        <span className="t-m semibold">{r.studentFirstName}</span>
+        <span className="t-s c-secondary">{agoLong(r.createdAt)}</span>
       </div>
       <Stars n={r.rating} />
-      {r.text && <p className="t-body c-secondary">{r.text}</p>}
-      {showCourse && <p className="t-footnote c-secondary">Took {r.offeringTitle}</p>}
+      {r.text && <p className="t-m c-secondary">{r.text}</p>}
+      {showCourse && <p className="t-s c-secondary">Took {r.offeringTitle}</p>}
     </article>
   );
 }
@@ -80,37 +81,37 @@ export function S07TeacherProfile({ params }: ScreenProps) {
       <div className="stack">
         <div className="stack-8" style={{ alignItems: 'center', textAlign: 'center' }}>
           <Avatar initials={sel.initials(u!.name)} large />
-          <h1 className="t-title1" style={{ fontSize: '1.9rem', marginTop: 4 }}>
+          <h1 className="t-l" style={{ marginTop: 4 }}>
             {u!.name}
           </h1>
-          <p className="t-body c-secondary">
+          <p className="t-m c-secondary">
             Independent {tp!.instruments[0]?.toLowerCase()} teacher · {where}
           </p>
           <div className="hstack wrap" style={{ justifyContent: 'center' }}>
             {tp!.idStatus === 'passed' && <Badge tone="success">ID verified</Badge>}
             {tp!.backgroundCheck === 'passed' && <Badge tone="success">Background check</Badge>}
             {!r.show && <Badge tone="gold">New teacher</Badge>}
-            {tp!.teachingSince && <span className="t-subhead c-secondary">Teaching since {tp!.teachingSince}</span>}
+            {tp!.teachingSince && <span className="t-s c-secondary">Teaching since {tp!.teachingSince}</span>}
           </div>
         </div>
         <div className="card" style={{ flexDirection: 'row', justifyContent: 'space-between', textAlign: 'center' }}>
           <div className="stack-6" style={{ gap: 0, flex: 1 }} aria-label={r.show ? `Rated ${sel.fmtRating(r.avg)} out of 5, ${r.count} reviews` : 'New teacher, fewer than 3 reviews'}>
-            <span className="t-headline" style={{ fontSize: '1.15rem' }}>
+            <span className="t-m semibold">
               {r.show ? sel.fmtRating(r.avg) : 'New'}
             </span>
-            <span className="t-footnote c-secondary">{r.show ? `${r.count} reviews` : 'teacher'}</span>
+            <span className="t-s c-secondary">{r.show ? `${r.count} reviews` : 'teacher'}</span>
           </div>
           <div className="stack-6" style={{ gap: 0, flex: 1 }}>
-            <span className="t-headline" style={{ fontSize: '1.15rem' }}>
+            <span className="t-m semibold">
               {sel.lessonsTaught(db, id)}
             </span>
-            <span className="t-footnote c-secondary">lessons taught</span>
+            <span className="t-s c-secondary">lessons taught</span>
           </div>
           <div className="stack-6" style={{ gap: 0, flex: 1 }}>
-            <span className="t-headline" style={{ fontSize: '1.15rem' }}>
+            <span className="t-m semibold">
               {tp!.replyTime ?? '—'}
             </span>
-            <span className="t-footnote c-secondary">reply time</span>
+            <span className="t-s c-secondary">reply time</span>
           </div>
         </div>
         <Group label="Offerings" labelId="off-h">
@@ -126,11 +127,11 @@ export function S07TeacherProfile({ params }: ScreenProps) {
           ))}
         </Group>
         {tp!.bio && (
-          <section className="card" aria-labelledby="about-h">
-            <h2 id="about-h" className="t-headline">
+          <section className="text-section" aria-labelledby="about-h">
+            <h2 id="about-h" className="t-m semibold">
               About
             </h2>
-            <p className="t-body c-secondary" style={{ fontSize: '1.06rem', lineHeight: 1.35 }}>
+            <p className="t-m c-secondary" style={{ lineHeight: 1.35 }}>
               {tp!.bio}
             </p>
           </section>
@@ -138,10 +139,10 @@ export function S07TeacherProfile({ params }: ScreenProps) {
         {reviews.length > 0 && (
           <section className="stack-12" aria-labelledby="rev-h">
             <div className="spread">
-              <h2 id="rev-h" className="section-title">
+              <h2 id="rev-h" className="t-m semibold">
                 Reviews
               </h2>
-              <button type="button" className="t-body" style={{ minHeight: 44 }} onClick={() => navigate(`/s/teacher/${id}/reviews`)}>
+              <button type="button" className="t-m" style={{ minHeight: 44 }} onClick={() => navigate(`/s/teacher/${id}/reviews`)}>
                 See all {reviews.length}
               </button>
             </div>
@@ -261,16 +262,19 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
             </InlineAlert>
           </div>
         )}
+        <div className="hero-media" aria-hidden="true" style={{ aspectRatio: '16 / 9' }}>
+          <Photo name={photoFor(off.instrument || off.title)} eager />
+        </div>
         <div className="stack-8">
           <span>{enr ? <Badge tone="success">Enrolled</Badge> : sel.isNewCourse(off, t) || preview ? <Badge tone="gold">New</Badge> : null}</span>
-          <h1 className="t-title1" style={{ fontSize: '1.9rem' }}>
+          <h1 className="t-l">
             {off.title}
           </h1>
-          <button type="button" className="t-body c-secondary" style={{ textAlign: 'left', minHeight: 32 }} onClick={() => !preview && navigate(`/s/teacher/${teacher.id}`)} aria-label={`with ${teacher.name}${r.show ? `, rated ${sel.fmtRating(r.avg)} out of 5, ${r.count} reviews` : ''}. Opens profile.`}>
+          <button type="button" className="t-m c-secondary" style={{ textAlign: 'left', minHeight: 32 }} onClick={() => !preview && navigate(`/s/teacher/${teacher.id}`)} aria-label={`with ${teacher.name}${r.show ? `, rated ${sel.fmtRating(r.avg)} out of 5, ${r.count} reviews` : ''}. Opens profile.`}>
             with {teacher.name}
             {r.show ? ` · ${sel.fmtRating(r.avg)} ★ (${r.count})` : ' · New teacher'}
           </button>
-          <p className="t-body" style={{ fontSize: '1.06rem' }}>
+          <p className="t-m">
             {off.description}
           </p>
         </div>
@@ -327,17 +331,17 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
             </div>
           </section>
         )}
-        <section className="card" aria-labelledby="before-h">
-          <h2 id="before-h" className="t-headline">
+        <section className="text-section" aria-labelledby="before-h">
+          <h2 id="before-h" className="t-m semibold">
             Before you start
           </h2>
-          <p className="t-body c-secondary">{off.beforeYouStart ?? `Bring your instrument. No instrument yet? Ask ${first} in Messages before booking and they will suggest a starter model.`}</p>
+          <p className="t-m c-secondary">{off.beforeYouStart ?? `Bring your instrument. No instrument yet? Ask ${first} in Messages before booking and they will suggest a starter model.`}</p>
         </section>
-        <section className="card" aria-labelledby="cancel-h">
-          <h2 id="cancel-h" className="t-headline">
+        <section className="text-section" aria-labelledby="cancel-h">
+          <h2 id="cancel-h" className="t-m semibold">
             Cancellation and refunds
           </h2>
-          <p className="t-body c-secondary">
+          <p className="t-m c-secondary">
             Free cancellation until 24 hours before lesson 1. After that, untaught lessons are refunded at {fmt(off.pricePerLessonCents)} each when you cancel more than 24 hours before the next lesson.
           </p>
         </section>
@@ -370,17 +374,17 @@ export function S09Reviews({ params }: ScreenProps) {
       <div className="stack">
         <div className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}>
           <div className="center" aria-label={`${sel.fmtRating(r.avg)} out of 5, ${r.count} reviews`}>
-            <p className="t-large-title" style={{ fontSize: '2.4rem' }}>
+            <p className="t-l">
               {r.count ? sel.fmtRating(r.avg) : '–'}
             </p>
-            <p className="t-subhead c-secondary">{r.count} reviews</p>
+            <p className="t-s c-secondary">{r.count} reviews</p>
           </div>
           <div className="grow stack-6" aria-hidden="true">
             {[5, 4, 3, 2, 1].map((n) => {
               const c = all.filter((x) => x.rating === n).length;
               return (
                 <div key={n} className="hstack" style={{ gap: 10 }}>
-                  <span className="t-footnote c-secondary" style={{ width: 10 }}>
+                  <span className="t-s c-secondary" style={{ width: 10 }}>
                     {n}
                   </span>
                   <span className="bar-track">

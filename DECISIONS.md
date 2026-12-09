@@ -56,16 +56,26 @@ Every value the handoff marks UNSPECIFIED, every prototype assumption (A-nn), an
 - Join opens a "Lesson room" placeholder; video is out of scope.
 - Attendance values are stored only (A-11, Q-21).
 
-## Design system
+## Design system 2.0 (visual direction, December 2026)
 
-- Tokens: `src/styles/tokens.css`, values from chapter 08. Dark values are implemented through `prefers-color-scheme` but no dark screens were designed or reviewed (A-10).
-- Glass: `color-mix(in srgb, var(--bg-elevated) 72%, transparent)` + `backdrop-filter: blur(24px) saturate(180%)` on the tab bar, navigation buttons and bottom action bars only; opaque under `prefers-reduced-transparency` (72% is UNSPECIFIED).
-- Segmented control track and selected colors (UNSPECIFIED): bg/fill-strong track, bg/elevated raised segment.
-- Alert scrim: black at 30% (UNSPECIFIED, 20–40%).
-- Motion (UNSPECIFIED): push 300 ms ease-out slide, sheet 350 ms rise, alert 200 ms fade and scale from 1.05, toast 200 ms fade; 150 ms cross-fade under `prefers-reduced-motion`.
-- Icons: hand-drawn inline SVG stand-ins for the named SF Symbols (`src/components/Icon.tsx`), since SF Symbols cannot ship on the web. Practicing uses a half-filled ring so the three milestone states differ by shape.
-- Fonts: Playfair Display 600, 700 and 700 italic, Latin WOFF2, self-hosted from `@fontsource/playfair-display` (about 70 KB total, slightly over the 60 KB budget; only the 700 weight is preloaded).
-- Section labels are drawn at 13 pt regular uppercase to match the images (the spec table names Caption 1 Emphasized 12).
+A second pass replaced the handoff's visual layer while keeping its layout, content, flows and behavior. Requested by the product designer: standardize type, use a lighter serif very sparingly, add high-quality public-domain photography, bring core features forward, and apply a hybrid of Apple HIG, IBM Carbon and Microsoft Fluent 2 (in that priority order), with Underground's identity last.
+
+- **Type: three sizes, two weights.** Large 28/34, Medium 17/24, Small 14/20; weights 400 and 600 only. This replaces roughly 20 sizes (13 named styles plus 46 inline overrides). The handoff's Display styles (Playfair Display) are retired. Hierarchy comes from weight, color and spacing.
+- **Serif.** Source Serif 4 Regular (one 20 KB Latin WOFF2) replaces Playfair Display (three files, about 70 KB) and appears only in the "Scale" wordmark (A01, S03, T12). This brings fonts under the 60 KB budget.
+- **Section labels** are 14 pt semibold in sentence case (the handoff used uppercase captions).
+- **Spacing:** Carbon's scale (2, 4, 8, 12, 16, 24, 32, 40, 48). Sheet section gaps moved from 20 to 24.
+- **Radius:** controls 10, grouped content 14, dialogs 20, sheets 24, capsules for buttons and chips (the handoff used 12 / 16 / 22 / 28).
+- **Surfaces and elevation:** content is flat (page, then a white layer). Two elevation levels, Control and Overlay, apply only to floating layers (tab bar, sheets, toasts, menus, selected segment).
+- **Ink and page:** text and the filled button use #1D1D1F instead of #0A0A0A; the grouped page is #F5F5F7. Contrast was re-checked with axe on 33 screens.
+- **Glass:** unchanged scope (tab bar, navigation buttons, bottom action bars, sheets): `color-mix(in srgb, var(--bg-elevated) 72%, transparent)` with `backdrop-filter: blur(24px) saturate(180%)`, opaque under Reduce Transparency. The 72% value is UNSPECIFIED in Figma.
+- **Touch feedback:** buttons scale to 98% and dim to 85% when pressed; cards and tiles scale slightly; list rows highlight. All transforms are removed under Reduce Motion.
+- **Reduced decoration:** metadata icons on course cards and tag pills on teacher cards became plain text; prose sections (About, Before you start, Cancellation and refunds, Before your first lesson) are grouped by spacing instead of cards; the welcome screen's logo circle was replaced by a photo, the wordmark and the three core features.
+- **Core features forward:** student Home starts with search, then recommendations ("Your picks" moved to the end); Discover starts with instrument photo tiles ("Recent searches" moved below "New this week"); the teacher's Today shows this week's money before student activity. The Discover "Bass" tile became "Music theory" so every tile has a matching photo and teacher.
+- **Photography:** 8 CC0 photos from Wikimedia Commons (see docs/IMAGE_CREDITS.md), stored as WebP at 960 and 480 px, lazy-loaded with fixed aspect ratios. Photos show instruments and hands only; people in the app remain initials. Each offering's photo is chosen from its instrument text (`photoFor` in `src/components/Photo.tsx`).
+- **Figma.** A new page, "Scale 2.0 — Design system", holds the variables (Light and Dark colors, spacing, radius, with web code syntax), six text styles, two elevation styles, six components and eight renders of the working app. Existing pages were not changed. Inter stands in for SF Pro in Figma, as in the original handoff.
+- **Motion** (UNSPECIFIED in the handoff): push 300 ms ease-out slide, sheet 350 ms rise, alert 200 ms fade and scale, toast 200 ms fade; a 150 ms cross-fade under Reduce Motion.
+- **Icons:** hand-drawn inline SVG stand-ins for the named SF Symbols (`src/components/Icon.tsx`). Icons that carry meaning stay (navigation, notification types, status, milestone states); decorative ones were removed.
+- **Dark mode:** tokens define Dark values, but no dark screens were designed or reviewed (A-10).
 
 ## Not built (out of MVP scope per chapter 02)
 

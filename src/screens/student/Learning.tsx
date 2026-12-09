@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActionSheet, Screen, Sheet } from '../../layout/layout';
 import { Badge, Button, EmptyState, Group, InlineAlert, ListRow, MilestoneRow, TextField } from '../../components/ui';
 import { Icon } from '../../components/Icon';
+import { Photo, photoFor } from '../../components/Photo';
 import { useMe, type ScreenProps } from '../../app/hooks';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
@@ -52,10 +53,10 @@ export function LogPracticeSheet({ assignment, onClose }: { assignment: Practice
       <Sheet open title="Log practice" onCancel={cancel} action={{ label: 'Save', onClick: save, loading: saving }}>
         <div className="card" style={{ flexDirection: 'row', alignItems: 'center' }}>
           <div className="grow stack-6" style={{ gap: 2 }}>
-            <p className="t-headline" style={{ fontSize: '1.15rem' }} aria-live="polite">
+            <p className="t-m semibold" aria-live="polite">
               {minutes} minutes
             </p>
-            <p className="t-subhead c-secondary">{assignment.title} · today</p>
+            <p className="t-s c-secondary">{assignment.title} · today</p>
           </div>
           <div className="stepper" role="group" aria-label="Minutes practiced">
             <button type="button" aria-label="5 minutes less" onClick={() => setMinutes((m) => Math.max(0, m - 5))}>
@@ -139,7 +140,7 @@ function ReviewSheet({ db, enr, open, onClose }: { db: DB; enr: Enrollment; open
             </button>
           ))}
         </div>
-        <p className="t-subhead c-secondary" style={{ marginTop: -12 }} aria-live="polite">
+        <p className="t-s c-secondary" style={{ marginTop: -12 }} aria-live="polite">
           {rating ? `${rating} of 5 · Tap a star to change` : 'Tap a star to rate. Post enables after a rating.'}
         </p>
         <div>
@@ -174,7 +175,7 @@ export function S15CourseProgress({ params }: ScreenProps) {
     if (primary) return null;
     return (
       <Screen title="Learning" noNav>
-        <h1 className="t-large-title" style={{ paddingTop: 8 }}>
+        <h1 className="t-l" style={{ paddingTop: 8 }}>
           Learning
         </h1>
         <div style={{ paddingTop: 60 }}>
@@ -240,33 +241,36 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
   return (
     <Screen title="Learning" noNav>
       <div className="stack">
-        <h1 className="t-large-title" style={{ paddingTop: 8 }}>
+        <h1 className="t-l" style={{ paddingTop: 8 }}>
           Learning
         </h1>
         <section className="card" aria-labelledby="course-h">
+          <span className="card__media" aria-hidden="true" style={{ display: 'block', aspectRatio: '21 / 9' }}>
+            <Photo name={photoFor(off.instrument || off.title)} eager />
+          </span>
           <div className="spread" style={{ alignItems: 'flex-start' }}>
-            <h2 id="course-h" className="t-headline" style={{ fontSize: '1.06rem' }}>
+            <h2 id="course-h" className="t-m semibold">
               {off.title}
             </h2>
             {badge}
           </div>
-          <p className="t-subhead c-secondary">
+          <p className="t-s c-secondary">
             {p.taught} of {p.total} lesson{p.total === 1 ? '' : 's'} done{p.skills.length ? ` · ${p.confirmed} of ${p.skills.length} skills confirmed` : ''}
           </p>
           {enr.status === 'active' && p.next && (
-            <div className="kv t-body">
+            <div className="kv t-m">
               <span>Next lesson</span>
               <span>{fmtDateTime(p.next.scheduledAt)}</span>
             </div>
           )}
           {enr.status === 'completed' && last && (
-            <div className="kv t-body">
+            <div className="kv t-m">
               <span>Finished</span>
               <span>{fmtDate(last.taughtAt ?? last.scheduledAt)}</span>
             </div>
           )}
           {enr.status === 'cancelled' && (
-            <div className="kv t-body">
+            <div className="kv t-m">
               <span>Cancelled {enr.cancelledAt ? fmtMonthDay(enr.cancelledAt) : ''}</span>
               <span>{fmt(enr.refundCents ?? 0)} refunded</span>
             </div>
@@ -283,15 +287,15 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
         )}
         {requests.map((l) => (
           <section key={l.id} className="card" aria-label={`Reschedule request for lesson ${l.index}`}>
-            <p className="t-headline">
+            <p className="t-m semibold">
               {tFirst} asked to move Lesson {l.index}
             </p>
-            <p className="t-subhead c-secondary">
+            <p className="t-s c-secondary">
               {fmtDateTime(l.scheduledAt)} to {fmtDateTime(l.rescheduleRequest!.proposedAt)}
               {l.rescheduleRequest!.message ? ` · "${l.rescheduleRequest!.message}"` : ''}
             </p>
             {pendingAccept === l.id ? (
-              <p className="t-subhead c-success">Accepted. Moving the lesson…</p>
+              <p className="t-s c-success">Accepted. Moving the lesson…</p>
             ) : (
               <div className="hstack">
                 <Button small auto onClick={() => accept(l.id)}>
@@ -306,10 +310,10 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
         ))}
         {enr.status === 'completed' && (
           <section className="card" style={{ gap: 12 }} aria-labelledby="next-h">
-            <h2 id="next-h" className="t-headline" style={{ fontSize: '1.06rem' }}>
+            <h2 id="next-h" className="t-m semibold">
               What next?
             </h2>
-            {reviewed ? <p className="t-body c-success">Thanks for your review</p> : <p className="t-body c-secondary">Leave {tFirst} a review, or book their next course. Your notes and materials stay here.</p>}
+            {reviewed ? <p className="t-m c-success">Thanks for your review</p> : <p className="t-m c-secondary">Leave {tFirst} a review, or book their next course. Your notes and materials stay here.</p>}
             {!reviewed && <Button onClick={() => setReviewing(true)}>Review {tFirst}</Button>}
             <Button variant="gray" onClick={() => navigate(`/s/teacher/${enr.teacherId}`)}>
               See next course
@@ -318,11 +322,11 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
         )}
         {notes[0] && (
           <button type="button" className="card card--note" style={{ textAlign: 'left', width: '100%' }} onClick={() => navigate(`/s/learning/${enr.id}/lesson/${notes[0].id}`)}>
-            <span className="hstack t-subhead-em" style={{ color: 'var(--accent-gold-text)', fontSize: '1rem' }}>
+            <span className="hstack t-s semibold" style={{ color: 'var(--accent-gold-text)' }}>
               <Icon name="bubble.left" size={20} />
               Note from {tFirst} · {fmtMonthDay(notes[0].noteAt!)}
             </span>
-            <span className="t-body" style={{ fontSize: '1.06rem', lineHeight: 1.35 }}>
+            <span className="t-m" style={{ lineHeight: 1.35 }}>
               {notes[0].note}
             </span>
           </button>
@@ -432,18 +436,18 @@ export function S16LessonNotes({ params }: ScreenProps) {
     <Screen title={`Lesson ${lesson!.index} of ${off.lessonCount}`} navTitle ownHeading back>
       <div className="stack">
         <div className="title-block">
-          <h1 className="t-title1">{item?.title ?? off.title}</h1>
-          <p className="t-body c-secondary">
+          <h1 className="t-l">{item?.title ?? off.title}</h1>
+          <p className="t-m c-secondary">
             {fmtDate(lesson!.scheduledAt)} · {fmtRange(lesson!.scheduledAt, lesson!.durationMin)} · {enr!.format === 'online' ? 'Online' : 'In person'} with {teacher?.name}
           </p>
         </div>
         {lesson!.note ? (
           <section className="card card--note" aria-label={`Note from ${tFirst}`}>
-            <p className="hstack t-subhead-em" style={{ color: 'var(--accent-gold-text)', fontSize: '1rem' }}>
+            <p className="hstack t-s semibold" style={{ color: 'var(--accent-gold-text)' }}>
               <Icon name="bubble.left" size={20} />
               Note from {tFirst} · {fmtDate(lesson!.noteAt!)}
             </p>
-            <p className="t-body" style={{ fontSize: '1.06rem', lineHeight: 1.35 }}>
+            <p className="t-m" style={{ lineHeight: 1.35 }}>
               {lesson!.note}
             </p>
           </section>
@@ -499,8 +503,8 @@ export function LessonRoom({ params }: ScreenProps) {
       <div className="lesson-room">
         <div className="stack-12" style={{ alignItems: 'center' }}>
           <Icon name="video" size={44} />
-          <p className="t-headline">Lesson {l?.index ?? ''} · {teacher?.name} and {student?.name}</p>
-          <p className="t-subhead" style={{ opacity: 0.8 }}>
+          <p className="t-m semibold">Lesson {l?.index ?? ''} · {teacher?.name} and {student?.name}</p>
+          <p className="t-s" style={{ opacity: 0.8 }}>
             Video lessons are not in the prototype. In the app, this opens the Scale video room {l ? `at ${fmtDateTime(l.scheduledAt)}` : ''}.
           </p>
         </div>

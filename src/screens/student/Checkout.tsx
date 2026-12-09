@@ -87,8 +87,8 @@ export function S10ChooseTime({ params, query }: ScreenProps) {
     >
       <div className="stack">
         <div className="title-block">
-          <h1 className="t-title1">Pick your {isCourse ? 'weekly ' : ''}time</h1>
-          <p className="t-body c-secondary">
+          <h1 className="t-l">Pick your {isCourse ? 'weekly ' : ''}time</h1>
+          <p className="t-m c-secondary">
             {isCourse ? `Same time every week for ${off.lessonCount} weeks, starting the week of ${fmtMonthDay(weekStart)}.` : `One ${off.lessonMinutes}-minute lesson.`} Times are in {TZ_LABEL}.
           </p>
         </div>
@@ -127,17 +127,17 @@ export function S10ChooseTime({ params, query }: ScreenProps) {
         )}
         {first && last && (
           <section className="card" aria-labelledby="sched-h">
-            <h2 id="sched-h" className="t-headline">
+            <h2 id="sched-h" className="t-m semibold">
               Your schedule
             </h2>
-            <div className="kv t-body">
+            <div className="kv t-m">
               <span>First lesson</span>
               <span>
                 {fmtDate(first)} · {fmtTime(first)}
               </span>
             </div>
             {isCourse && (
-              <div className="kv t-body">
+              <div className="kv t-m">
                 <span>Last lesson</span>
                 <span>
                   {fmtDate(last)} · {fmtTime(last)}
@@ -145,7 +145,7 @@ export function S10ChooseTime({ params, query }: ScreenProps) {
               </div>
             )}
             {holidays.length > 0 && (
-              <p className="t-subhead c-warning">
+              <p className="t-s c-warning">
                 {holidays.map(fmtMonthDay).join(' and ')} {holidays.length === 1 ? 'falls on a holiday' : 'fall on holidays'}. You can move {holidays.length === 1 ? 'that lesson' : 'those lessons'} after booking.
               </p>
             )}
@@ -276,26 +276,26 @@ export function S11ReviewPay({ params, query }: ScreenProps) {
           </InlineAlert>
         )}
         <section className="card" aria-label="Payment summary">
-          <div className="kv t-body">
+          <div className="kv t-m">
             <span>
               {off.lessonCount} lesson{off.lessonCount === 1 ? '' : 's'} × {fmt(off.pricePerLessonCents)}
             </span>
             <span className="tabular">{fmt(totals.subtotal)}</span>
           </div>
-          <div className="kv t-body">
+          <div className="kv t-m">
             <span>Service fee</span>
             <span className="tabular">{fmt(totals.serviceFee)}</span>
           </div>
-          <div className="kv t-body">
+          <div className="kv t-m">
             <span>Tax</span>
             <span className="tabular">{fmt(totals.tax)}</span>
           </div>
           <hr style={{ border: 0, borderTop: '1px solid var(--border-default)', margin: '4px 0' }} />
-          <div className="kv t-body semibold" aria-label={`Total, ${fmt(totals.total)}`} style={{ fontSize: '1.06rem' }}>
+          <div className="kv t-m semibold" aria-label={`Total, ${fmt(totals.total)}`}>
             <span style={{ color: 'var(--text-secondary)' }}>Total</span>
             <span className="tabular">{fmt(totals.total)}</span>
           </div>
-          <p className="t-footnote c-secondary">Charged today. Free cancellation until 24 hours before lesson 1; after that, untaught lessons are refunded.</p>
+          <p className="t-s c-secondary">Charged today. Free cancellation until 24 hours before lesson 1; after that, untaught lessons are refunded.</p>
         </section>
       </div>
       <Sheet open={studentPicker} title="Who are the lessons for?" onCancel={() => setStudentPicker(false)}>
@@ -387,7 +387,7 @@ function PaymentSheet({ method, total, email, bookingId, onCancel, onDeclined, o
       <div className="scrim" onClick={() => phase === 'ready' && onCancel()} />
       <div ref={ref} className="sheet sheet--white" role="dialog" aria-modal="true" aria-label="Simulated payment" style={{ padding: '18px 16px max(28px, env(safe-area-inset-bottom))', gap: 0 }}>
         <div className="spread" style={{ paddingBottom: 12, borderBottom: '1px solid var(--border-default)' }}>
-          <span className="hstack" style={{ gap: 4, fontWeight: 600, fontSize: '1.3rem' }}>
+          <span className="hstack" style={{ gap: 4, fontWeight: 600 }}>
             {method === 'apple_pay_sim' ? (
               <>
                 <Icon name="apple.logo" size={26} /> Pay
@@ -405,17 +405,17 @@ function PaymentSheet({ method, total, email, bookingId, onCancel, onDeclined, o
           ['Contact', email],
         ].map(([k, v]) => (
           <div key={k} className="spread" style={{ padding: '14px 0', borderBottom: '1px solid var(--border-default)' }}>
-            <span className="t-subhead c-secondary" style={{ textTransform: 'uppercase' }}>
+            <span className="t-s c-secondary" style={{ textTransform: 'uppercase' }}>
               {k}
             </span>
-            <span className="t-body">{v}</span>
+            <span className="t-m">{v}</span>
           </div>
         ))}
         <div className="spread" style={{ padding: '14px 0 18px' }}>
-          <span className="t-subhead c-secondary" style={{ textTransform: 'uppercase' }}>
+          <span className="t-s c-secondary" style={{ textTransform: 'uppercase' }}>
             Pay Scale by Underground
           </span>
-          <span className="t-headline" style={{ fontSize: '1.2rem' }}>
+          <span className="t-m semibold">
             {fmt(total)}
           </span>
         </div>
@@ -435,7 +435,7 @@ function PaymentSheet({ method, total, email, bookingId, onCancel, onDeclined, o
               <Icon name="checkmark.circle.fill" size={30} /> Done
             </div>
           )}
-          <p className="t-footnote c-secondary">Simulated payment · nothing is charged</p>
+          <p className="t-s c-secondary">Simulated payment · nothing is charged</p>
         </div>
       </div>
     </div>,
@@ -466,7 +466,7 @@ export function S13Booked({ params }: ScreenProps) {
       <Screen title="Checking your booking" noNav>
         <div className="empty" style={{ paddingTop: 200 }} role="status">
           <span className="spinner" />
-          <h1 className="t-title3">Checking your booking</h1>
+          <h1 className="t-m semibold">Checking your booking</h1>
         </div>
       </Screen>
     );
@@ -488,10 +488,10 @@ export function S13Booked({ params }: ScreenProps) {
           <span className="check-circle" style={{ width: 54, height: 54 }} aria-hidden="true">
             <Icon name="checkmark" size={30} />
           </span>
-          <h1 className="t-title1" role="alert">
+          <h1 className="t-l" role="alert">
             You're booked
           </h1>
-          <p className="t-body c-secondary" style={{ fontSize: '1.06rem' }}>
+          <p className="t-m c-secondary">
             {tFirst} has your enrollment and will see you {dayName}.
           </p>
         </div>
@@ -505,11 +505,11 @@ export function S13Booked({ params }: ScreenProps) {
           />
           <ListRow title="Receipt" subtitle={`${fmt(pay?.amountCents ?? 0)} · ${pay?.method === 'card_sim' ? 'Card' : 'Apple Pay'}`} value="View" chevron onClick={() => toast('Receipts are not in the prototype.', { icon: 'info' })} />
         </div>
-        <section className="card" aria-labelledby="prep-h">
-          <h2 id="prep-h" className="t-headline">
+        <section className="text-section" aria-labelledby="prep-h">
+          <h2 id="prep-h" className="t-m semibold">
             Before {dayName}
           </h2>
-          <p className="t-body c-secondary">Have your {off.instrument.toLowerCase().replace('acoustic ', '')} nearby and download any free tuner app. {tFirst} may send a short welcome message.</p>
+          <p className="t-m c-secondary">Have your {off.instrument.toLowerCase().replace('acoustic ', '')} nearby and download any free tuner app. {tFirst} may send a short welcome message.</p>
         </section>
       </div>
     </Screen>
@@ -563,8 +563,8 @@ export function S14CancelCourse({ params }: ScreenProps) {
     >
       <div className="stack">
         <div className="title-block">
-          <h1 className="t-title1">Cancel your remaining lessons?</h1>
-          <p className="t-body c-secondary">
+          <h1 className="t-l">Cancel your remaining lessons?</h1>
+          <p className="t-m c-secondary">
             {p.nextLesson
               ? within
                 ? `Your lesson on ${fmtDate(p.nextLesson.scheduledAt)} starts within 24 hours, so it is not refunded. Every later untaught lesson is.`
@@ -573,22 +573,22 @@ export function S14CancelCourse({ params }: ScreenProps) {
           </p>
         </div>
         <section className="card" aria-labelledby="refund-h">
-          <h2 id="refund-h" className="t-headline">
+          <h2 id="refund-h" className="t-m semibold">
             {off.title}
           </h2>
-          <div className="kv t-body">
+          <div className="kv t-m">
             <span>Lessons taught</span>
             <span>
               {p.taught} of {p.total}
             </span>
           </div>
-          <div className="kv t-body">
+          <div className="kv t-m">
             <span>
               Refund for {n} lesson{n === 1 ? '' : 's'}
             </span>
             <span className="semibold">{fmt(p.refundCents)}</span>
           </div>
-          <p className="t-footnote c-secondary">Back to {pay?.method === 'card_sim' ? 'your card (ending 4242)' : 'Apple Pay (Visa ending 4417)'} in 3 to 5 business days.</p>
+          <p className="t-s c-secondary">Back to {pay?.method === 'card_sim' ? 'your card (ending 4242)' : 'Apple Pay (Visa ending 4417)'} in 3 to 5 business days.</p>
         </section>
         <section className="stack-6">
           <h2 className="section-label" id="reason-h">

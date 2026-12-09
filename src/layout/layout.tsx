@@ -190,7 +190,7 @@ export function Sheet({ open, title, onCancel, cancelLabel = 'Cancel', action, l
             <button type="button" className="sheet__cancel" onClick={onCancel}>
               {cancelLabel}
             </button>
-            <h2 className="sheet__title t-headline">{title}</h2>
+            <h2 className="sheet__title t-m semibold">{title}</h2>
             {action ? (
               <button
                 type="button"
@@ -317,10 +317,10 @@ export function Toasts() {
 export function BottomMeta({ left, right }: { left: ReactNode; right?: ReactNode }) {
   return (
     <div className="bottombar__meta">
-      <span className="t-headline" style={{ fontSize: '1.06rem' }}>
+      <span className="t-m semibold">
         {left}
       </span>
-      {right && <span className="t-subhead">{right}</span>}
+      {right && <span className="t-s">{right}</span>}
     </div>
   );
 }

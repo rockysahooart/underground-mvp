@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Screen } from '../../layout/layout';
 import { Button, Radio, TextField } from '../../components/ui';
 import { Icon } from '../../components/Icon';
+import { Photo } from '../../components/Photo';
 import { navigate } from '../../router/hashRouter';
 import { chooseRole, createAccount, signIn, signInWithApple } from '../../services';
 import { useDB } from '../../data/store';
@@ -34,21 +35,27 @@ const AppleIcon = <Icon name="apple.logo" size={20} />;
 function A01Welcome() {
   const apple = useApple();
   return (
-    <Screen title="Welcome" plain noNav fit bottomGlass={false}>
-      <div className="stack" style={{ flex: 1, justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: 0, paddingBottom: 220 }}>
-        <div
-          aria-hidden="true"
-          style={{ width: 96, height: 96, borderRadius: '50%', border: '3px solid var(--tint-primary)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 30, marginBottom: 76 }}
-        >
-          UG
+    <Screen title="Welcome" plain noNav bottomGlass={false}>
+      <div className="stack" style={{ paddingBottom: 240 }}>
+        <div className="hero-media" style={{ aspectRatio: '16 / 9' }}>
+          <Photo name="welcome" eager />
         </div>
-        <h1 className="t-wordmark-lg">Scale</h1>
-        <p className="t-body c-secondary" style={{ marginTop: 18 }}>
-          by Underground
-        </p>
-        <p className="t-headline" style={{ fontSize: '1.18rem', lineHeight: 1.3, marginTop: 28, maxWidth: 300, fontWeight: 500 }}>
-          Learn from independent music teachers, online or near you.
-        </p>
+        <div className="stack-8">
+          <h1 className="t-brand">Scale</h1>
+          <p className="t-m c-secondary">Learn from independent music teachers, online or near you.</p>
+        </div>
+        <ul className="stack-12" aria-label="What you can do">
+          {[
+            ['Find a teacher you trust', 'Verified teachers, reviews from real lessons'],
+            ['Book one weekly time', 'Pay once for the whole course'],
+            ['See your progress', 'Notes and skills after every lesson'],
+          ].map(([title, sub]) => (
+            <li key={title} className="stack-6" style={{ gap: 0 }}>
+              <span className="t-m semibold">{title}</span>
+              <span className="t-s c-secondary">{sub}</span>
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="fixed-col" style={{ bottom: 0, padding: '0 16px max(24px, env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 8, background: 'var(--bg-primary)' }}>
         <Button onClick={apple.run} loading={apple.loading} icon={AppleIcon}>
@@ -60,7 +67,7 @@ function A01Welcome() {
         <Button variant="plain" onClick={() => navigate('/signin')}>
           I already have an account
         </Button>
-        <p className="t-footnote c-secondary" style={{ textAlign: 'center', padding: '4px 0 6px' }}>
+        <p className="t-s c-secondary" style={{ textAlign: 'center', padding: '4px 0 6px' }}>
           By continuing you agree to the Terms and Privacy Policy.
         </p>
       </div>
@@ -108,11 +115,11 @@ function A04SignIn() {
           submit();
         }}
       >
-        <h1 className="t-title1">Welcome back</h1>
+        <h1 className="t-l">Welcome back</h1>
         <Button onClick={apple.run} loading={apple.loading} icon={AppleIcon}>
           Sign in with Apple
         </Button>
-        <p className="t-subhead c-secondary center">or</p>
+        <p className="t-s c-secondary center">or</p>
         <TextField
           label="Email"
           type="email"
@@ -142,7 +149,7 @@ function A04SignIn() {
           <button type="button" className="link-btn" aria-disabled="true" aria-describedby="forgot-soon">
             Forgot password?
           </button>{' '}
-          <span id="forgot-soon" className="t-footnote c-tertiary">
+          <span id="forgot-soon" className="t-s c-tertiary">
             Coming soon
           </span>
         </div>
@@ -212,7 +219,7 @@ function A02CreateAccount() {
         }}
         noValidate
       >
-        <h1 className="t-title1">Create your account</h1>
+        <h1 className="t-l">Create your account</h1>
         <TextField ref={refs.name} label="Full name" autoComplete="name" enterKeyHint="next" value={name} onChange={setName} onBlur={blur('name')} error={show('name')} />
         <TextField ref={refs.email} label="Email" type="email" inputMode="email" autoComplete="email" enterKeyHint="next" value={email} onChange={setEmail} onBlur={blur('email')} error={show('email')} />
         <TextField
@@ -240,7 +247,7 @@ function A02CreateAccount() {
           max="2026-12-31"
         />
         {emailInUse && (
-          <p id="in-use" className="t-body c-secondary" role="alert">
+          <p id="in-use" className="t-m c-secondary" role="alert">
             Is this you?{' '}
             <button type="button" className="semibold" style={{ color: 'var(--text-primary)', minHeight: 44 }} onClick={() => navigate('/signin')}>
               Sign in instead
@@ -274,8 +281,8 @@ function A03ChooseRole() {
     <Screen title="How will you use Scale?" back bottom={<Button onClick={go}>Continue</Button>}>
       <div className="stack">
         <div className="title-block">
-          <h1 className="t-title1">How will you use Scale?</h1>
-          <p className="t-body c-secondary">Choose one to start. You can add the other in Account at any time without a new sign-in.</p>
+          <h1 className="t-l">How will you use Scale?</h1>
+          <p className="t-m c-secondary">Choose one to start. You can add the other in Account at any time without a new sign-in.</p>
         </div>
         <div className="stack-16" role="radiogroup" aria-label="Role" aria-describedby={error ? 'role-err' : undefined}>
           {options.map((o) => (
@@ -294,10 +301,10 @@ function A03ChooseRole() {
                 <Icon name={o.icon} size={22} />
               </span>
               <span className="row__text">
-                <span className="t-headline" style={{ fontSize: '1.06rem' }}>
+                <span className="t-m semibold">
                   {o.title}
                 </span>
-                <span className="t-body c-secondary">{o.sub}</span>
+                <span className="t-m c-secondary">{o.sub}</span>
               </span>
               <Radio on={role === o.value} />
             </button>

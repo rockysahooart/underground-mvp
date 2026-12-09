@@ -1,22 +1,26 @@
 # Scale by Underground
 
-**A two-sided marketplace that connects music students with independent teachers.** Students find a teacher, book a weekly one-on-one course, pay once and track their progress. Teachers publish courses, run their schedule and students, and get paid lesson by lesson.
+**A two-sided marketplace that connects music students with independent teachers.** Students find a teacher, book one weekly time for a course, pay once and see their progress after every lesson. Teachers publish courses, run their week, and get paid lesson by lesson.
 
-This repository is the working MVP prototype: a mobile-first web app that reproduces the iOS 26 designs, with all eight MVP flows running on one shared set of data.
+This repository is the working MVP: a mobile-first web app that behaves like a native iOS app, with all eight MVP flows running on one shared set of data.
 
-**[Open the live prototype](https://rockysahooart.github.io/underground-mvp/)** (best at phone width, or on an iPhone) · [Design decisions](DECISIONS.md) · [Run it locally](#run-it-locally)
+**[Open the live prototype](https://rockysahooart.github.io/underground-mvp/)** (best at phone width, or on an iPhone) · [Design decisions](DECISIONS.md) · [Image credits](docs/IMAGE_CREDITS.md) · [Run it locally](#run-it-locally)
 
-<table>
-  <tr>
-    <td><img src="docs/screenshots/02-search-results.jpg" alt="Discover: search results for guitar with Filters · 2, Guitar and Beginner chips, a course card and teacher cards" width="240"></td>
-    <td><img src="docs/screenshots/05-payment-sheet.jpg" alt="Review and pay with the simulated Apple Pay sheet showing $260.00" width="240"></td>
-    <td><img src="docs/screenshots/07-teacher-today.jpg" alt="Teacher Today screen with a new enrollment card: Alex Rivera paid $260.00" width="240"></td>
-  </tr>
-</table>
+![Three screens from the prototype: the student's Home with a guitar course, the course details page with its booking bar, and the teacher's Today screen with a new enrollment](docs/hero.jpg)
 
 All people, prices and payments in the prototype are fictional. Nothing is charged, sent or verified.
 
 ---
+
+## What you can do
+
+| As a student | As a teacher |
+|---|---|
+| **Find a teacher you trust.** Search or browse by instrument; filter by level, format, price and availability; see verified badges and reviews that only come from real lessons. | **Publish a course in four steps.** Basics, curriculum with a milestone per lesson, price with a live earnings preview, and a readiness checklist before publishing. |
+| **Book one weekly time and pay once.** Pick a recurring time, review the total, and pay with a simulated Apple Pay sheet. The time is held for 10 minutes while you pay. | **Run the week.** Today shows new enrollments, the next lessons and this week's money; Schedule shows each day; every lesson can be completed, rescheduled or cancelled. |
+| **See your progress.** After each lesson your teacher confirms skills, writes a note and assigns practice; you log practice and leave a review when the course ends. | **Get paid lesson by lesson.** Each booking releases money as lessons are taught; balances move from Pending to Available to Paid out every Monday. |
+
+One account can hold both roles, and switching never signs you out.
 
 ## Contents
 
@@ -25,23 +29,24 @@ All people, prices and payments in the prototype are fictional. Nothing is charg
 3. [Business model](#business-model)
 4. [The marketplace loop](#the-marketplace-loop)
 5. [The eight MVP flows](#the-eight-mvp-flows)
-6. [Key design decisions](#key-design-decisions)
-7. [Designing for iOS, building for the web](#designing-for-ios-building-for-the-web)
+6. [Design system](#design-system)
+7. [Key product decisions](#key-product-decisions)
 8. [Accessibility](#accessibility)
-9. [From design to working prototype](#from-design-to-working-prototype)
-10. [How it was validated](#how-it-was-validated)
-11. [Trade-offs and open decisions](#trade-offs-and-open-decisions)
-12. [What is not validated yet, and next steps](#what-is-not-validated-yet-and-next-steps)
-13. [Try the demo](#try-the-demo)
-14. [Run it locally](#run-it-locally)
+9. [Visual consistency audit](#visual-consistency-audit)
+10. [From design to working prototype](#from-design-to-working-prototype)
+11. [How it was validated](#how-it-was-validated)
+12. [Trade-offs and open decisions](#trade-offs-and-open-decisions)
+13. [What is not validated yet, and next steps](#what-is-not-validated-yet-and-next-steps)
+14. [Try the demo](#try-the-demo)
+15. [Run it locally](#run-it-locally)
 
 ---
 
 ## The problem
 
-Independent music teachers usually run their business by hand: they advertise through word of mouth, schedule over text messages, take payment through separate apps and track each student's progress in their head or a notebook. Students, especially adult beginners, struggle to judge whether a teacher is right for them, what they will actually learn, and what they are paying for.
+Independent music teachers usually run their business by hand: they find students through word of mouth, schedule over text messages, take payment through separate apps and track each student's progress in their head or a notebook. Students, especially adult beginners, struggle to judge whether a teacher is right for them, what they will actually learn, and what they are paying for.
 
-Underground (with **Scale** as its learning product) puts both sides of that relationship in one place: discovery, evaluation, booking, payment, scheduling, progress and earnings.
+Underground, with **Scale** as its learning product, puts both sides of that relationship in one place: discovery, evaluation, booking, payment, scheduling, progress and earnings.
 
 ## Who it serves
 
@@ -50,9 +55,9 @@ Underground (with **Scale** as its learning product) puts both sides of that rel
 | **Example in the prototype** | Alex Rivera, an adult who has never played guitar | Leo Park, an independent guitar teacher in Austin |
 | **Goals** | Find a teacher they trust, know what they will learn and when, pay once, see progress | Fill their weekly hours, sell structured courses, spend less time on admin, get paid reliably |
 | **Key worries** | "Is this teacher any good?" "What happens if I need to cancel?" | "When do I actually get paid?" "What does the platform take?" |
-| **Where the design answers them** | Verified badges, reviews only from real lessons, curriculum and outcomes before booking, refund amount shown before cancelling | Live earnings preview while pricing, a per-lesson release schedule, weekly payouts with a clear status |
+| **Where the design answers them** | Verified badges, reviews only from real lessons, curriculum and outcomes before booking, the refund amount shown before cancelling | A live earnings preview while pricing, a per-lesson release schedule, weekly payouts with a clear status |
 
-One account can hold both roles, and switching never signs the user out. Music schools are a later phase and appear disabled in teacher onboarding.
+Music schools are a later phase and appear disabled in teacher onboarding.
 
 ## Business model
 
@@ -67,9 +72,7 @@ Underground is transaction-based: teachers set their own price per lesson, and t
 | Per-lesson release | net ÷ lessons, rounded; the last lesson takes the remainder | $27.63 × 7, then $27.59 |
 | Refund on cancellation | full listed price for every untaught lesson | after lesson 1: $227.50 |
 
-The 15% rate is a placeholder pending a business decision, so it lives in one config value (`FEE_RATE` in [`src/data/money.ts`](src/data/money.ts)) and is never written into a screen. All money is stored and calculated in integer cents, and unit tests check the worked example.
-
-Money moves through four visible states for the teacher: **Pending** (paid, not taught) → **Available** (taught, waiting for Monday) → **Paid out**, or **Refunded** if a student cancels.
+The 15% rate is a placeholder pending a business decision, so it lives in one config value (`FEE_RATE` in [`src/data/money.ts`](src/data/money.ts)). All money is stored and calculated in integer cents, and unit tests check the worked example. For the teacher, money moves through four visible states: **Pending** (paid, not taught) → **Available** (taught, waiting for Monday) → **Paid out**, or **Refunded** if a student cancels.
 
 ## The marketplace loop
 
@@ -83,7 +86,7 @@ flowchart LR
     F -. "earnings and reviews bring the teacher back" .-> A
 ```
 
-The prototype's main job is to prove this loop works end to end. Both roles read the **same records**: the booking a student makes is the record the teacher sees, a lesson the teacher marks complete changes the student's progress and the teacher's balance at once, and a cancellation refunds the student and reduces the teacher's pending balance in one step. Derived values (open times, ratings, balances, progress) are computed from those records every time, never stored twice, so the two sides cannot disagree.
+Both roles read the **same records**: the booking a student makes is the record the teacher sees; a lesson the teacher marks complete changes the student's progress and the teacher's balance at once; a cancellation refunds the student and reduces the teacher's pending balance in one step. Derived values (open times, ratings, balances, progress) are computed from those records every time, never stored twice, so the two sides cannot disagree.
 
 ## The eight MVP flows
 
@@ -105,19 +108,19 @@ Screen IDs are fixed: **A** = both roles, **S** = student, **T** = teacher. They
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/01-welcome.jpg" alt="Welcome screen with the Scale wordmark and sign-in options" width="200"><br><sub>A01 Welcome</sub></td>
-    <td align="center"><img src="docs/screenshots/02-search-results.jpg" alt="Search results" width="200"><br><sub>S05 Search Results</sub></td>
-    <td align="center"><img src="docs/screenshots/03-course-details.jpg" alt="Course details with outcomes and a fixed booking bar" width="200"><br><sub>S08 Course Details</sub></td>
+    <td align="center"><img src="docs/screenshots/01-welcome.jpg" alt="Welcome: a photo of a guitarist, the Scale wordmark, three core features and the sign-in buttons" width="200"><br><sub>A01 Welcome</sub></td>
+    <td align="center"><img src="docs/screenshots/02-home.jpg" alt="Home: search first, then a recommended beginner course and matched teachers" width="200"><br><sub>S03 Home</sub></td>
+    <td align="center"><img src="docs/screenshots/03-discover.jpg" alt="Discover: search field and photo tiles for six instruments" width="200"><br><sub>S04 Discover</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/04-choose-time.jpg" alt="Choose a weekly time with time slots and the schedule summary" width="200"><br><sub>S10 Choose Time</sub></td>
-    <td align="center"><img src="docs/screenshots/05-payment-sheet.jpg" alt="Simulated Apple Pay sheet" width="200"><br><sub>S11 + S12 Review and Pay</sub></td>
-    <td align="center"><img src="docs/screenshots/06-booked.jpg" alt="Booking confirmation" width="200"><br><sub>S13 Booked</sub></td>
+    <td align="center"><img src="docs/screenshots/04-search-results.jpg" alt="Search results for guitar with Guitar and Beginner filters applied" width="200"><br><sub>S05 Search Results</sub></td>
+    <td align="center"><img src="docs/screenshots/05-course-details.jpg" alt="Course details with a photo, facts and a fixed booking bar" width="200"><br><sub>S08 Course Details</sub></td>
+    <td align="center"><img src="docs/screenshots/06-choose-time.jpg" alt="Choose a weekly time: Thursday time slots and the first and last lesson dates" width="200"><br><sub>S10 Choose Time</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/08-course-progress.jpg" alt="Course progress: 1 of 8 lessons done, 1 of 4 skills confirmed, a note from the teacher" width="200"><br><sub>S15 Course Progress</sub></td>
-    <td></td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/07-payment-sheet.jpg" alt="Review and pay with the simulated Apple Pay sheet showing $260.00" width="200"><br><sub>S11 + S12 Review and Pay</sub></td>
+    <td align="center"><img src="docs/screenshots/08-booked.jpg" alt="Booking confirmation with the first lesson and receipt" width="200"><br><sub>S13 Booked</sub></td>
+    <td align="center"><img src="docs/screenshots/11-course-progress.jpg" alt="Course progress: 1 of 8 lessons done, 1 of 4 skills confirmed, a note from the teacher" width="200"><br><sub>S15 Course Progress</sub></td>
   </tr>
 </table>
 
@@ -125,87 +128,144 @@ Screen IDs are fixed: **A** = both roles, **S** = student, **T** = teacher. They
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/10-builder-price.jpg" alt="Price and schedule with a live earnings preview: $260.00 minus $39.00 fee, you earn $221.00" width="200"><br><sub>T09 Price and Schedule</sub></td>
-    <td align="center"><img src="docs/screenshots/11-builder-publish.jpg" alt="Preview and publish with a readiness checklist" width="200"><br><sub>T10 Preview and Publish</sub></td>
-    <td align="center"><img src="docs/screenshots/07-teacher-today.jpg" alt="Teacher Today with a new enrollment" width="200"><br><sub>T12 Today</sub></td>
+    <td align="center"><img src="docs/screenshots/13-builder-price.jpg" alt="Price and schedule with a live earnings preview: $260.00, minus a $39.00 fee, you earn $221.00" width="200"><br><sub>T09 Price and Schedule</sub></td>
+    <td align="center"><img src="docs/screenshots/14-builder-publish.jpg" alt="Preview and publish: the course card students will see and a readiness checklist" width="200"><br><sub>T10 Preview and Publish</sub></td>
+    <td align="center"><img src="docs/screenshots/09-teacher-today.jpg" alt="Teacher Today with a new enrollment, the next lesson and this week's money" width="200"><br><sub>T12 Today</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/12-update-progress.jpg" alt="Update progress sheet: confirm a skill, write a note, assign practice" width="200"><br><sub>T18 Update Progress</sub></td>
-    <td align="center"><img src="docs/screenshots/09-earnings.jpg" alt="Earnings: Available $27.63, Pending $193.37, activity by lesson" width="200"><br><sub>T19 Earnings</sub></td>
+    <td align="center"><img src="docs/screenshots/10-update-progress.jpg" alt="Update progress sheet: confirm a skill, write a note, assign practice" width="200"><br><sub>T18 Update Progress</sub></td>
+    <td align="center"><img src="docs/screenshots/12-earnings.jpg" alt="Earnings: Available $27.63, Pending $193.37 and activity by lesson" width="200"><br><sub>T19 Earnings</sub></td>
     <td></td>
   </tr>
 </table>
 
-## Key design decisions
+## Design system
 
-**Booking is a weekly time, not a calendar slot.** A course is the same time every week (for example, Thursdays at 5:00 PM for 8 weeks). The student picks one recurring time on S10 and sees the first and last lesson dates, plus a warning when a date falls on a holiday. This matches how private lessons actually run and keeps checkout to three steps.
+Underground's design system is an original synthesis, not a collage of other kits. It borrows **principles** from three established systems and applies them in a fixed priority order whenever they disagree:
 
-**The price students see is the price they pay.** Prices are shown per lesson and as a course total, and the review screen lists the service fee and tax as $0.00 rather than hiding them. Teachers carry the marketplace fee and see it before publishing, in a live preview that recalculates as they type.
+| Priority | Source | What it decides in Underground |
+|---|---|---|
+| 1 | **Apple HIG, iOS 26** | Interaction and navigation: a floating tab bar, push navigation with Back, sheets with a grabber, safe areas, 44 pt touch targets, capsule buttons, and Liquid Glass on navigation layers only |
+| 2 | **IBM Carbon** | Structure: an 8-point spacing scale, a strict type hierarchy, flat layered surfaces, predictable forms (label above, helper below, one error per field), and grouping by spacing before containers |
+| 3 | **Microsoft Fluent 2** | Depth and feedback: two elevation levels, shadows only on floating layers, a named state for every control (default, pressed, focus, disabled, loading), a visible 2 px focus ring |
+| 4 | **Underground** | Identity: soft ink instead of pure black, a warm gold accent used sparingly, real instrument photography, and the Scale wordmark as the only serif |
 
-**Teachers see exactly when money becomes theirs.** Instead of one "earnings" number, money is released lesson by lesson as each is marked complete. T20 shows the release schedule per booking ($27.63 × 7, then $27.59), and the bottom bar on T14 says what completing the lesson releases.
+No third-party component library is installed: the components are written for Underground in [`src/components`](src/components) and share one set of tokens in [`src/styles/tokens.css`](src/styles/tokens.css).
 
-**Holding a time protects both sides.** Tapping Pay holds the time for 10 minutes; other students see it as Booked. The hold is shown as a countdown, and if it lapses the student returns to S10 with "Your hold ended. Pick a time again." If the slot is taken while a student is choosing, it greys out live and the selection clears.
+### Typography: three sizes, two weights
 
-**Every error says whether money moved and what to do next.** A declined card reads "Your card was declined. You were not charged," keeps the hold and offers "Use a different card." A failed payout tells the teacher the amount, why it was returned, and that the money is safe in Available.
+| Style | Size / line height | Weight | Used for |
+|---|---|---|---|
+| Large | 28 / 34 | Semibold | Screen titles and key amounts, once per screen |
+| Medium | 17 / 24 | Regular or Semibold | Everything people read and tap: body, rows, fields, buttons, prices |
+| Small | 14 / 20 | Regular or Semibold | Supporting text: subtitles, helper text, section labels, badges, tab labels |
+| Wordmark | 28 / 34 | Source Serif 4 Regular | "Scale" only, on Welcome and the two home screens |
 
-**Progress is lessons plus confirmed skills, never a percentage.** Each lesson in a curriculum carries a milestone. A milestone becomes *Practicing* when its lesson is taught and *Confirmed* only when the teacher confirms it after a lesson. Practice the student logs is visible to the teacher but never changes a skill's status, so progress always reflects the teacher's judgment. The three states use different icon shapes so they survive grayscale.
+Hierarchy comes from weight, color and spacing rather than more sizes. The app uses the system font, so iPhones render SF Pro. The previous heavy display serif (Playfair Display, 70 KB) was replaced by one lighter text serif file (20 KB) that appears in exactly one place. A check of every rendered screen confirmed only these three sizes and two weights in use.
 
-**Trust signals come from real activity.** Reviews can only come from students who completed a booked lesson. Ratings appear only after 3 reviews; before that the teacher shows a "New teacher" badge. Verified ID and background check badges come from the verification step in teacher setup, and a course cannot be published until the ID check passes.
+### Tokens
 
-**Booking access comes before biography.** On the teacher profile, the list of offerings sits above the About section so a student who is ready can book without scrolling past the bio.
+- **Color:** 23 semantic tokens with Light and Dark values (surfaces, ink, lines, the gold accent, four status colors). Field and chip borders use a darker border token to meet 3:1 non-text contrast.
+- **Spacing:** Carbon's scale, 2, 4, 8, 12, 16, 24, 32, 40, 48.
+- **Radius:** 10 for controls, 14 for grouped content, 20 for dialogs, 24 for sheets, capsules for buttons and chips. Deliberately restrained, not oversized.
+- **Elevation:** content surfaces are flat. Only floating layers (tab bar, sheets, toasts, menus) cast a shadow, at one of two levels: Control and Overlay.
+- **Touch feedback:** pressed controls sink slightly (98% scale) and dim; list rows highlight. Both turn off under Reduce Motion.
 
-**Back never reopens payment.** After S13, the checkout history is replaced, and "Go to Learning" resets the stack, so the browser or swipe Back cannot reopen a payment sheet for something already paid.
+### Liquid Glass, used selectively
 
-**Students under 18 book through a guardian.** Date of birth is collected at sign-up and explained in place. In the MVP, choosing a student under 18 shows the guardian flow and blocks payment with a clear notice, rather than silently allowing it.
+Translucent material appears only on functional layers: the floating tab bar, the round navigation buttons, bottom action bars and sheets. Content-heavy surfaces (teacher profiles, course details, search results, earnings) are opaque for legibility. Under Reduce Transparency every glass surface becomes opaque.
 
-**Teachers onboard in five short, saved steps.** Type, specialties, weekly hours, payouts and verification, then a preview of the public profile. Bank and ID can be skipped and finished later; leaving and returning resumes at the last unfinished step.
+### Photography
 
-## Designing for iOS, building for the web
+Instrument photos replace generic icons on Discover, course cards, course details, Learning and the welcome screen. All are public domain (CC0) from Wikimedia Commons, stored as small WebP files (7–52 KB) and lazy-loaded with fixed aspect ratios so nothing shifts while they load. No photo stands in for a teacher or student: people in the app are shown with initials. Sources and photographers are listed in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md).
 
-The designs follow iOS 26 and Apple's Human Interface Guidelines. The prototype is a website, so each native behavior has a web equivalent:
+### What the system avoids, on purpose
 
-| iOS behavior in the designs | How the prototype does it |
-|---|---|
-| Floating Liquid Glass tab bar | A fixed, translucent bar (`backdrop-filter`), opaque when Reduce Transparency is on. Glass is used only on the tab bar, navigation buttons and bottom action bars, never behind body text |
-| Push navigation with a Back button | Hash routes per screen; the on-screen Back and the browser Back behave the same |
-| Sheets with detents and a grabber | Bottom sheets at medium or large height; Cancel, Escape or tapping outside closes them; asks to discard only if something was typed |
-| Alerts and action sheets | Custom dialogs drawn to match, with the safe option bold and the destructive option red |
-| Apple Pay sheet | A custom sheet labeled "Simulated payment"; no card data is ever collected |
-| Sign in with Apple | A button that simulates a successful sign-in |
-| Push notifications | An in-app notifications list plus a toast for the active user |
-| SF Pro and SF Symbols | The system font stack (SF Pro on Apple devices) and hand-drawn SVG stand-ins for the named symbols; Playfair Display carries the brand in titles |
-| Safe areas and the home indicator | `viewport-fit=cover` and `env(safe-area-inset-*)` padding on fixed bars |
+Glass on cards, decorative gradients or glows, oversized rounded cards, nested containers, decorative icons, pills that carry no state, and extra type sizes. Examples of what this changed in the app: teacher and course metadata became plain text instead of icon rows and tag pills; prose blocks (About, Before you start, Cancellation) are grouped by spacing instead of sitting in cards; card shadows were removed.
 
-Colors, type, spacing and radii come from the design tokens and live in one file, [`src/styles/tokens.css`](src/styles/tokens.css). Screens use the tokens and never hard-code colors.
+### In Figma
+
+The same system is documented on a new page, **"Scale 2.0 — Design system"**, in the project's Figma file. It holds:
+
+- the color, spacing and radius variables (Light and Dark), with web code syntax that matches the CSS names
+- six text styles: the three sizes in regular and strong, plus the wordmark
+- two elevation styles
+- six core components built from those variables: Button, Search field, Filter chip, List row, Course card, Tab bar
+- eight screens rendered from the working app
+
+Existing pages were not changed. Inside Figma, Inter stands in for SF Pro, matching the convention of the original handoff.
+
+![Figma page: principles, the three-size type scale, color tokens, spacing, radius and elevation](docs/figma-foundations.jpg)
+
+![Figma page: core components built from the variables](docs/figma-components.jpg)
+
+## Key product decisions
+
+**Booking is a weekly time, not a calendar slot.** A course is the same time every week. The student picks one recurring time and sees the first and last lesson dates, plus a warning when a date falls on a holiday. This matches how private lessons actually run and keeps checkout to three steps.
+
+**The price students see is the price they pay.** Prices are shown per lesson and as a course total; the service fee and tax lines stay visible at $0.00. Teachers carry the marketplace fee and see it before publishing, in a preview that recalculates as they type.
+
+**Teachers see exactly when money becomes theirs.** Money is released lesson by lesson as each is marked complete; the booking earnings screen shows the release schedule, and completing a lesson says what it releases.
+
+**Holding a time protects both sides.** Tapping Pay holds the time for 10 minutes with a visible countdown; other students see it as Booked. If the hold lapses, the student returns to choosing a time with a clear message. A time taken while a student is choosing greys out live.
+
+**Every error says whether money moved and what to do next.** "Your card was declined. You were not charged," with the hold kept and a "Use a different card" retry. A failed payout states the amount, why it came back, and that the money is safe in Available.
+
+**Progress is lessons plus confirmed skills, never a percentage.** A skill becomes Practicing when its lesson is taught and Confirmed only when the teacher confirms it. Logged practice is visible to the teacher but never changes a skill's status. The three states use different icon shapes so they survive grayscale.
+
+**Trust signals come from real activity.** Reviews only come from completed lessons; ratings appear after 3 reviews, before that a "New teacher" badge. A course cannot be published until the teacher's ID check passes.
+
+**Core actions come first.** The student's Home leads with search and a recommended course; Discover leads with instruments; the teacher's Today leads with new enrollments, the next lessons and this week's money.
+
+**Back never reopens payment.** After booking, the checkout history is replaced, so the browser or swipe Back cannot reopen a payment sheet for something already paid.
+
+**Students under 18 book through a guardian.** In the MVP, choosing a student under 18 shows the guardian flow and blocks payment with a clear notice.
 
 ## Accessibility
 
 The target is WCAG 2.2 AA.
 
-- **Contrast:** text uses only the design tokens, whose contrast was measured in Figma. Field and chip borders use a darker border token to meet the 3:1 non-text contrast rule. The gold rating star is decorative, so the number always sits next to it.
-- **Never color alone:** status badges always have text, milestone states differ by icon shape, errors have an icon and a message, and booked times say "Booked."
-- **Structure:** each screen title is the page heading and receives focus after navigation; the tab bar is a navigation landmark; cards read as one element with a full description ("Leo Park, guitar, from $32.50 per lesson, rated 4.9 out of 5, 37 reviews. Opens profile.").
-- **Forms:** visible labels, errors shown on leaving a field or tapping the main button, focus moves to the first invalid field, and errors are linked to their field and announced.
-- **Status messages:** toasts, the booking hold, "Checking your booking" and the undo toast are announced politely to screen readers.
-- **Keyboard:** every action works with a keyboard; sheets and dialogs trap focus and close with Escape.
-- **Touch targets:** 44 × 44 pt minimum; chips are 36 pt tall inside a 44 pt hit area.
-- **Motion:** pushes slide and sheets rise, and both become a short cross-fade when Reduce Motion is on.
-- **Dragging alternative:** reordering lessons has Move up and Move down buttons, so dragging is never required.
+- **Contrast:** text uses only the color tokens; borders meet 3:1 non-text contrast; the gold rating star is decorative, so the number sits next to it.
+- **Never color alone:** status badges always have text, milestone states differ by shape, errors have an icon and a message, booked times say "Booked".
+- **Structure:** each screen title is the page heading and receives focus after navigation; the tab bar is a navigation landmark; cards read as one element with a full description.
+- **Forms:** visible labels, errors shown on leaving a field or tapping the main button, focus moves to the first invalid field, errors are announced.
+- **Status messages:** toasts, the booking hold and the undo toast are announced politely to screen readers.
+- **Keyboard:** everything works with a keyboard; sheets and dialogs trap focus and close with Escape.
+- **Touch targets:** 44 × 44 pt minimum; chips are 36 pt tall inside a 44 pt target.
+- **Motion and transparency:** transitions become a short cross-fade under Reduce Motion; glass becomes opaque under Reduce Transparency.
+- **Images:** photos are decorative and have empty alt text; the information they accompany is always in text.
 
-An automated scan with axe-core (WCAG 2.0, 2.1 and 2.2, levels A and AA) reported no violations on every student and teacher screen, the filters sheet and the report sheet. Automated checks do not cover everything; see [What is not validated yet](#what-is-not-validated-yet-and-next-steps).
+An automated scan with axe-core (WCAG 2.0, 2.1 and 2.2, levels A and AA) reported **no violations on 33 screens** after the redesign, including sheets and dialogs. Automated checks do not cover everything; see [What is not validated yet](#what-is-not-validated-yet-and-next-steps).
+
+## Visual consistency audit
+
+Each rendered screen was reviewed against these questions after the redesign. Fixes were made in the shared system (tokens and components) rather than screen by screen.
+
+| Question | How it was checked | Result and fixes |
+|---|---|---|
+| Does it follow Apple's mobile conventions? | Rendered every route at 390 × 844 | Tab bar, push navigation, sheets, safe areas and 44 pt targets throughout |
+| Is the layout structured and consistent? | Compared spacing and radii across screens | Radii reduced to 10 / 14 / 20 / 24; spacing aligned to the 8-point scale; sheet gaps 24 |
+| Are components reusable? | Grepped for one-off styles | 46 inline font-size overrides removed; all text uses three classes |
+| Is every visual treatment purposeful? | Looked for decoration with no job | Removed card shadows, metadata icons and tag pills; prose sections lost their cards |
+| Is content readable? | Measured computed text sizes on every screen | Only 28, 17 and 14 px, weights 400 and 600; no horizontal overflow at 390 px |
+| Are component states consistent? | Pressed, focus, disabled and loading reviewed in shared CSS | One pressed treatment per component type; reduced-motion fallback for all |
+| Are primary actions obvious? | One filled button per task screen | Secondary actions use the neutral fill or plain text |
+| Does it keep Underground's identity? | Review against the brand cues | Ink, the gold accent, the Scale wordmark and real music photography |
+| Does it avoid generic AI-generated styling? | Checked against the avoid list above | No gradients except the legibility scrim on photo tiles; no glass on content; no purple or blue SaaS palette |
 
 ## From design to working prototype
 
 1. **Design:** high-fidelity iOS 26 screens for both roles in Figma, with component states, tokens and flow diagrams.
-2. **Implementation handoff:** a 98-page document that puts every screen image next to its full specification: purpose, entry points, layout, components, actions, validation, states, data changes, cross-role effects, accessibility and open questions. It also defines the data model, the state machines for bookings, payments and payouts, a seed data set and a 13-step acceptance scenario.
-3. **Build:** the prototype was implemented from the handoff with Claude Code (Anthropic's AI coding tool), following the specification screen by screen, and compared side by side against the screen images.
-4. **Validate:** the acceptance scenario, an automated accessibility scan, performance measurements and a test on the deployed site (below).
+2. **Implementation handoff:** a 98-page document that puts every screen image next to its specification: purpose, entry points, layout, components, actions, validation, states, data changes, cross-role effects, accessibility and open questions. It also defines the data model, the state machines for bookings, payments and payouts, the seed data and a 13-step acceptance scenario.
+3. **Build:** the prototype was implemented from the handoff with Claude Code (Anthropic's AI coding tool), screen by screen.
+4. **Design system 2.0:** a second pass standardized typography to three sizes, replaced the display serif, added photography, brought core actions forward and applied the Apple / Carbon / Fluent synthesis above, then documented it in Figma.
+5. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
 
-Writing the handoff as the source of truth paid off. Because every value was either specified or explicitly marked UNSPECIFIED, the build could follow the design without inventing behavior, and every gap was logged as a decision instead of guessed silently. The full list is in [DECISIONS.md](DECISIONS.md).
+Because every value in the handoff was either specified or explicitly marked UNSPECIFIED, the build could follow the design without inventing behavior; every gap was logged as a decision. The full list is in [DECISIONS.md](DECISIONS.md).
 
 ## How it was validated
 
-**The connected journey.** The handoff's 13-step scenario was run end to end in a 390 × 844 viewport, switching between Leo and Alex. Each step produced the expected values:
+**The connected journey.** The handoff's 13-step scenario was run end to end in a 390 × 844 viewport, switching between Leo and Alex:
 
 | Step | What happens | Checked result |
 |---|---|---|
@@ -223,16 +283,16 @@ Writing the handoff as the source of truth paid off. Because every value was eit
 
 - No horizontal scrolling and no error screens on any route at 390 px wide; no console errors.
 - Money unit tests pass (`npm test`).
-- Performance on the live site: 4 requests on first load, all from the same origin (73 KB JavaScript, 7 KB CSS, 23 KB font). Largest Contentful Paint 452 ms and Cumulative Layout Shift 0.000, measured in a desktop browser at phone size **without** network or CPU throttling. The student and teacher screens load as separate bundles, so a student never downloads teacher screens.
+- Production build: about 74 KB of JavaScript (gzip) on first load, CSS 6.5 KB, one 20 KB font. Student and teacher screens load as separate bundles. Photos load lazily, 1–3 per screen.
+- Performance on the live site (measured before the redesign): 4 requests on first load, all same-origin; Largest Contentful Paint 452 ms and Cumulative Layout Shift 0.000 in a desktop browser at phone size **without** throttling.
 
 ## Trade-offs and open decisions
 
-**Where the prototype differs from the screen images, and why** (details in [DECISIONS.md](DECISIONS.md)):
+**Where the prototype differs from the original screen images, and why** (details in [DECISIONS.md](DECISIONS.md)):
 
-- Course pages start with "6 weekly times open" rather than 3, so the demo's earnings numbers stay exact. The "Booked" and "No open times" states are shown with the developer panel instead.
-- The refunded-booking earnings screen shows the fee only on the lessons that were kept, so the numbers add up; the image's numbers did not.
-- The Level filter adds an "Any" option so "no level filter" can be shown.
-- Lessons are reordered with up and down buttons rather than dragging.
+- **Visual direction 2.0** intentionally departs from the original handoff's look: three type sizes instead of about 20, sans-serif titles instead of Playfair Display, photography, flatter surfaces and smaller radii. Layout, content and behavior are unchanged.
+- Course pages start with "6 weekly times open" rather than 3, so the demo's earnings numbers stay exact. The "Booked" and "No open times" states are shown with the developer panel.
+- The refunded-booking earnings screen shows the fee only on the lessons that were kept, so the numbers add up.
 - Undesigned destinations (forgot password, editing bank details, most settings, receipts, add to calendar, video lessons) show a disabled control or a "not in the prototype" message rather than a dead end.
 
 **Business decisions still open.** The prototype uses a default for each so the flows can run:
@@ -250,15 +310,13 @@ Writing the handoff as the source of truth paid off. Because every value was eit
 
 ## What is not validated yet, and next steps
 
-Being explicit about the limits of this work:
-
 - **No usability testing yet.** The flows have not been tested with real students or teachers. The first round should test the riskiest moments: choosing a weekly time, understanding the hold, cancelling with a refund, and the teacher's per-lesson earnings model.
-- **Not tested on a real iPhone.** Safe areas, the keyboard, Add to Home Screen and VoiceOver were not checked on a device. Lighthouse with mobile throttling has not been run.
-- **Dark mode is implemented from the tokens but was never designed or reviewed.**
-- **Data lives in one browser.** Each device keeps its own demo data; there is no backend or sync between devices.
-- **The fonts are 70 KB,** a little over the 60 KB budget.
+- **Not tested on a real iPhone.** Safe areas, the keyboard, Add to Home Screen and VoiceOver were not checked on a device; Lighthouse with mobile throttling has not been run, and live performance was not re-measured after adding photos.
+- **Dark mode** is implemented from the tokens but was never designed or reviewed.
+- **Data lives in one browser.** Each device keeps its own demo data; there is no backend or sync.
+- **The Figma page documents the system; the original screen designs in Figma were not redrawn** in the new direction. The eight screens on the new page are renders of the working app.
 
-Natural next steps: run moderated usability sessions with both roles, test on iPhone Safari with VoiceOver, settle the open business decisions above, design the screens currently marked "not in the prototype" (forgot password, receipts, editing a published course), and plan the music-school phase.
+Natural next steps: moderated usability sessions with both roles, iPhone Safari testing with VoiceOver, settling the open business decisions, redrawing the remaining Figma screens with the new components, and designing the screens currently marked "not in the prototype".
 
 ---
 
@@ -303,7 +361,7 @@ npm run preview   # serve the production build
 
 ### Tech stack
 
-React 18, TypeScript and Vite, with plain CSS custom properties. The only runtime dependencies are `react` and `react-dom`: no UI kit, router or state library. Data is kept in one versioned `localStorage` store, and every change goes through a small mock service layer that plays the role of the server (it validates, creates records, moves money states and sends in-app notifications).
+React 18, TypeScript and Vite, with plain CSS custom properties. The only runtime dependencies are `react` and `react-dom`: no UI kit, router or state library. Data is kept in one versioned `localStorage` store, and every change goes through a small mock service layer that plays the role of the server.
 
 ### Project structure
 
@@ -313,11 +371,13 @@ src/
   services/    the mock server: every write goes through one service function
   router/      hash router and the route tables
   layout/      screen frame, tab bar, sheets, alerts, toasts
-  components/  buttons, fields, chips, cards, rows, icons
+  components/  buttons, fields, chips, cards, rows, photos, icons
   screens/     shared (A01–A09), student (S01–S18), teacher (T01–T21)
+  styles/      tokens.css (design tokens) and base.css
   dev/         developer panel
+public/images/ CC0 instrument photos (WebP)
 tests/         money unit tests
-docs/          screenshots used in this README
+docs/          README images and image credits
 ```
 
 ### Deployment

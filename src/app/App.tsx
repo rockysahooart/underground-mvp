@@ -79,7 +79,7 @@ class ErrorBoundary extends Component<{ children: ReactNode; home: string }, { e
     return (
       <main className="screen screen--no-nav">
         <div className="empty">
-          <h1 className="t-title3">Something went wrong</h1>
+          <h1 className="t-m semibold">Something went wrong</h1>
           <p className="empty__msg">This screen could not be shown. Your data is safe.</p>
           <Button
             onClick={() => {

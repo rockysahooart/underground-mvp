@@ -94,7 +94,7 @@ function A05Notifications(_: ScreenProps) {
                           <span className="row__title" style={{ fontWeight: unread ? 600 : 400 }}>
                             {n.title}
                           </span>
-                          <span className="t-footnote c-secondary" style={{ flex: 'none' }}>
+                          <span className="t-s c-secondary" style={{ flex: 'none' }}>
                             {relativeAgo(n.createdAt)}
                           </span>
                         </span>
@@ -104,7 +104,7 @@ function A05Notifications(_: ScreenProps) {
                       </button>
                       {pendingReq &&
                         (accepted[n.id] ? (
-                          <p className="t-subhead c-success">Accepted · moving the lesson</p>
+                          <p className="t-s c-success">Accepted · moving the lesson</p>
                         ) : (
                           <div className="hstack" style={{ marginTop: 6 }}>
                             <Button small auto onClick={() => accept(n)}>
@@ -188,14 +188,14 @@ function A06Messages({ params }: ScreenProps) {
             onClick={() => (iAmStudent ? navigate(`/s/course/${off.id}`) : next ? navigate(`/t/lesson/${next.id}`) : navigate(`/t/students/${th.studentUserId}`))}
           >
             <Icon name="calendar" size={22} />
-            <span className="t-subhead c-secondary">
+            <span className="t-s c-secondary">
               {off.title}
               {next ? ` · Next: ${fmtDateTime(next.scheduledAt)}` : ''}
             </span>
           </button>
         )}
         {!msgs.length && (
-          <p className="t-subhead c-secondary center" style={{ padding: '40px 20px' }}>
+          <p className="t-s c-secondary center" style={{ padding: '40px 20px' }}>
             Say hello to {sel.firstName(otherName)}. Messages stay in Scale; phone numbers and emails are never shared.
           </p>
         )}
@@ -205,7 +205,7 @@ function A06Messages({ params }: ScreenProps) {
             const showTime = i === 0 || m.sentAt - msgs[i - 1].sentAt > 3600000;
             return (
               <div key={m.id} className="stack-6" style={{ alignItems: mine ? 'flex-end' : 'flex-start' }}>
-                {showTime && <p className="t-footnote c-secondary" style={{ alignSelf: 'flex-start' }}>{`${fmtMonthDay(m.sentAt)} ${fmtTime(m.sentAt)}`}</p>}
+                {showTime && <p className="t-s c-secondary" style={{ alignSelf: 'flex-start' }}>{`${fmtMonthDay(m.sentAt)} ${fmtTime(m.sentAt)}`}</p>}
                 {m.failed ? (
                   <button type="button" className="bubble bubble--me" style={{ opacity: 0.6 }} onClick={() => (retryMessage(m.id) ? toast('Message sent', { icon: 'check' }) : toast('Still offline', { icon: 'warning' }))}>
                     {m.text}
@@ -216,7 +216,7 @@ function A06Messages({ params }: ScreenProps) {
                     {m.text}
                   </p>
                 )}
-                {m.failed && <span className="t-footnote c-danger">Not sent. Tap to retry</span>}
+                {m.failed && <span className="t-s c-danger">Not sent. Tap to retry</span>}
               </div>
             );
           })}
@@ -242,7 +242,7 @@ function A06Messages({ params }: ScreenProps) {
             <Icon name="arrow.up.circle.fill" size={32} />
           </button>
         </div>
-        <p className="t-footnote c-secondary center">Keep payments in Scale. Teachers never need your card in a message.</p>
+        <p className="t-s c-secondary center">Keep payments in Scale. Teachers never need your card in a message.</p>
       </form>
       <ActionSheet
         open={more}
@@ -310,16 +310,16 @@ function A07Account(_: ScreenProps) {
   return (
     <Screen title="Account" noNav={!isTeacherView} back={isTeacherView}>
       <div className="stack">
-        <h1 className="t-large-title" style={{ paddingTop: isTeacherView ? 0 : 8 }}>
+        <h1 className="t-l" style={{ paddingTop: isTeacherView ? 0 : 8 }}>
           Account
         </h1>
         <div className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <Avatar initials={sel.initials(me.name)} large />
           <div className="stack-6" style={{ gap: 2, minWidth: 0 }}>
-            <p className="t-headline" style={{ fontSize: '1.1rem' }}>
+            <p className="t-m semibold">
               {me.name}
             </p>
-            <p className="t-subhead c-secondary" style={{ overflowWrap: 'anywhere' }}>
+            <p className="t-s c-secondary" style={{ overflowWrap: 'anywhere' }}>
               Signed in with {me.authProvider === 'apple' ? 'Apple' : 'email'} · {me.email}
             </p>
           </div>
@@ -402,7 +402,7 @@ function A08DeleteAccount(_: ScreenProps) {
       }
     >
       <div className="stack">
-        <h1 className="t-title1">Before you go</h1>
+        <h1 className="t-l">Before you go</h1>
         {payoutInProgress && (
           <p id="payout-block">
             <InlineAlert tone="danger" title="A payout is in progress">

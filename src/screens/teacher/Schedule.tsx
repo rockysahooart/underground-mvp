@@ -50,15 +50,15 @@ export function T12Today() {
       <div className="stack">
         <div className="stack-12">
           <div className="header-row">
-            <p className="t-wordmark">Scale</p>
+            <p className="t-brand">Scale</p>
             <span className="hstack">
               <GlassButton icon="bell" label={unread ? `Notifications, ${unread} unread` : 'Notifications'} badge={unread > 0} onClick={() => navigate('/notifications')} />
-              <button type="button" className="glass glass-btn" aria-label="Account" onClick={() => navigate('/account')} style={{ fontWeight: 600, fontSize: 14, color: 'var(--accent-gold-text)' }}>
+              <button type="button" className="glass glass-btn" aria-label="Account" onClick={() => navigate('/account')} style={{ fontWeight: 600, fontSize: 'var(--fs-s)', color: 'var(--accent-gold-text)' }}>
                 {sel.initials(me.name)}
               </button>
             </span>
           </div>
-          <h1 className="t-title1">Hi {sel.firstName(me.name)}</h1>
+          <h1 className="t-l">Hi {sel.firstName(me.name)}</h1>
         </div>
         {fresh.map((e) => {
           const off = sel.offering(db, e.offeringId)!;
@@ -67,12 +67,12 @@ export function T12Today() {
           return (
             <section key={e.id} className="card" style={{ gap: 12 }} aria-labelledby={`ne-${e.id}`}>
               <div className="spread">
-                <h2 id={`ne-${e.id}`} className="t-headline" style={{ fontSize: '1.06rem' }}>
+                <h2 id={`ne-${e.id}`} className="t-m semibold">
                   New enrollment
                 </h2>
                 <Badge tone="gold">New</Badge>
               </div>
-              <p className="t-body c-secondary">
+              <p className="t-m c-secondary">
                 {name} booked {off.title} · {WEEKDAYS[e.weekday]}s at {fmtHM(e.startTime)}, {e.format === 'online' ? 'online' : 'in person'}, starting {fmtMonthDay(sel.lessonsOf(db, e.id)[0]?.scheduledAt ?? e.startedAt)}. Paid {fmt(pay?.amountCents ?? 0)}.
               </p>
               <div className="bottombar__row">
@@ -105,9 +105,16 @@ export function T12Today() {
             </div>
           ) : (
             <div className="card">
-              <p className="t-body c-secondary">No lessons in the next 7 days.</p>
+              <p className="t-m c-secondary">No lessons in the next 7 days.</p>
             </div>
           )}
+        </section>
+        <section className="stack-6">
+          <h2 className="section-label">This week</h2>
+          <div className="group">
+            <ListRow title="Available to pay out" value={<span style={{ color: 'var(--text-primary)' }}>{fmt(b.available)}</span>} chevron onClick={() => navigate('/t/earnings')} />
+            <ListRow title="Pending" subtitle={b.pendingCount ? `${b.pendingCount} untaught lesson${b.pendingCount === 1 ? '' : 's'}` : undefined} value={<span style={{ color: 'var(--text-primary)' }}>{fmt(b.pending)}</span>} chevron onClick={() => navigate('/t/earnings')} />
+          </div>
         </section>
         <section className="stack-6">
           <h2 className="section-label">Student activity</h2>
@@ -134,16 +141,9 @@ export function T12Today() {
             </div>
           ) : (
             <div className="card">
-              <p className="t-body c-secondary">Practice logs and messages from students show up here.</p>
+              <p className="t-m c-secondary">Practice logs and messages from students show up here.</p>
             </div>
           )}
-        </section>
-        <section className="stack-6">
-          <h2 className="section-label">This week</h2>
-          <div className="group">
-            <ListRow title="Available to pay out" value={<span style={{ color: 'var(--text-primary)' }}>{fmt(b.available)}</span>} chevron onClick={() => navigate('/t/earnings')} />
-            <ListRow title="Pending" subtitle={b.pendingCount ? `${b.pendingCount} untaught lesson${b.pendingCount === 1 ? '' : 's'}` : undefined} value={<span style={{ color: 'var(--text-primary)' }}>{fmt(b.pending)}</span>} chevron onClick={() => navigate('/t/earnings')} />
-          </div>
         </section>
       </div>
     </Screen>
@@ -155,7 +155,7 @@ function ScheduleHeader({ seg }: { seg: 'calendar' | 'students' }) {
   return (
     <div className="stack-16">
       <div className="header-row">
-        <h1 className="t-large-title">Schedule</h1>
+        <h1 className="t-l">Schedule</h1>
         <GlassText strong onClick={() => navigate('/t/availability')}>
           Availability
         </GlassText>
@@ -217,7 +217,7 @@ export function T13Schedule({ query }: ScreenProps) {
           </div>
         </div>
         <div className="spread">
-          <h2 className="t-title3">{fmtLong(day)}</h2>
+          <h2 className="t-m semibold">{fmtLong(day)}</h2>
           <span className="hstack" style={{ gap: 4 }}>
             <button type="button" className="round-btn" aria-label="Previous week" onClick={() => go(addDays(day, -7))}>
               <Icon name="chevron.left" size={18} />
@@ -250,12 +250,12 @@ export function T13Schedule({ query }: ScreenProps) {
                   return (
                     <div key={key} className="stack-6" style={{ padding: '4px 0' }}>
                       <div className="spread">
-                        <span className="t-headline" style={{ fontSize: '1.06rem' }}>
+                        <span className="t-m semibold">
                           {fmtRange(at, 45, ' – ')}
                         </span>
-                        <span className="t-footnote c-secondary">Open</span>
+                        <span className="t-s c-secondary">Open</span>
                       </div>
-                      <p className="t-subhead c-secondary">Available for course students. Booked weekly times block this slot automatically.</p>
+                      <p className="t-s c-secondary">Available for course students. Booked weekly times block this slot automatically.</p>
                     </div>
                   );
                 const off = sel.offering(db, enr.offeringId)!;
@@ -263,15 +263,15 @@ export function T13Schedule({ query }: ScreenProps) {
                 return (
                   <button key={key} type="button" className="card card--tap" onClick={() => navigate(`/t/lesson/${lesson.id}`)}>
                     <span className="spread">
-                      <span className="t-headline" style={{ fontSize: '1.06rem' }}>
+                      <span className="t-m semibold">
                         {fmtRange(lesson.scheduledAt, lesson.durationMin, ' – ')}
                       </span>
                       {lesson.status === 'taught' ? <Badge tone="success">Taught</Badge> : <Badge tone="info">Scheduled</Badge>}
                     </span>
-                    <span className="t-body">
+                    <span className="t-m">
                       {studentName(db, enr.studentUserId)} · {off.title}
                     </span>
-                    <span className="t-subhead c-secondary">
+                    <span className="t-s c-secondary">
                       {off.type === 'single' ? 'Private lesson' : `Lesson ${lesson.index} of ${off.lessonCount}`} · {enr.format === 'online' ? 'Online' : 'In person'}
                       {item ? ` · ${item.title}` : ''}
                     </span>
@@ -373,10 +373,10 @@ export function T16StudentDetail({ params }: ScreenProps) {
       <div className="stack">
         <div className="stack-8" style={{ alignItems: 'center', textAlign: 'center' }}>
           <Avatar initials={sel.initials(name)} large />
-          <h2 className="t-title1" style={{ fontSize: '1.9rem' }}>
+          <h2 className="t-l">
             {name}
           </h2>
-          <p className="t-body c-secondary">
+          <p className="t-m c-secondary">
             {studentLevelLabel(db, sid)} · Student since {fmtYear(since)}
           </p>
         </div>
@@ -547,25 +547,25 @@ export function T14SessionDetail({ params }: ScreenProps) {
           <div className="hstack" style={{ gap: 12 }}>
             <Avatar initials={sel.initials(name)} />
             <div className="stack-6" style={{ gap: 2 }}>
-              <span className="t-headline" style={{ fontSize: '1.06rem' }}>
+              <span className="t-m semibold">
                 {name}
               </span>
-              <span className="t-body c-secondary">
+              <span className="t-m c-secondary">
                 {studentLevelLabel(db, enr.studentUserId)} · {off.type === 'single' ? 'Private lesson' : `${ordinal(Math.max(1, nth))} course with you`}
               </span>
             </div>
           </div>
-          <div className="kv t-body">
+          <div className="kv t-m">
             <span>When</span>
             <span>
               {fmtDate(lesson.scheduledAt)} · {fmtRange(lesson.scheduledAt, lesson.durationMin, '–')}
             </span>
           </div>
-          <div className="kv t-body">
+          <div className="kv t-m">
             <span>Where</span>
             <span>{enr.format === 'online' ? 'Online (Scale video link)' : `In person · ${tp?.serviceArea ?? 'Studio'}`}</span>
           </div>
-          <div className="kv t-body">
+          <div className="kv t-m">
             <span>Status</span>
             <span>{status}</span>
           </div>
@@ -617,10 +617,10 @@ export function T14SessionDetail({ params }: ScreenProps) {
         )}
         {lesson.note && (
           <section className="card card--note">
-            <p className="t-subhead-em" style={{ color: 'var(--accent-gold-text)' }}>
+            <p className="t-s semibold" style={{ color: 'var(--accent-gold-text)' }}>
               Your note · {fmtMonthDay(lesson.noteAt!)}
             </p>
-            <p className="t-body">{lesson.note}</p>
+            <p className="t-m">{lesson.note}</p>
           </section>
         )}
       </div>
@@ -677,7 +677,7 @@ function RescheduleSheet({ db, enr, fromLesson, teacherId, t, onClose }: { db: D
       }}
     >
       {!future.length ? (
-        <p className="t-body c-secondary">There are no future lessons to move.</p>
+        <p className="t-m c-secondary">There are no future lessons to move.</p>
       ) : (
         <>
           {future.length > 1 && (
@@ -711,7 +711,7 @@ function RescheduleSheet({ db, enr, fromLesson, teacherId, t, onClose }: { db: D
             </p>
           )}
           <div className="stack-8">
-            <p className="t-headline">Suggest a new time</p>
+            <p className="t-m semibold">Suggest a new time</p>
             <div className="stack-8" role="radiogroup" aria-label="New time">
               {options.length ? (
                 options.map((o) => (
@@ -720,7 +720,7 @@ function RescheduleSheet({ db, enr, fromLesson, teacherId, t, onClose }: { db: D
                   </button>
                 ))
               ) : (
-                <p className="t-body c-secondary">No open times near this lesson. Add availability first.</p>
+                <p className="t-m c-secondary">No open times near this lesson. Add availability first.</p>
               )}
             </div>
           </div>
@@ -794,7 +794,7 @@ export function T18UpdateProgress({ lesson, enr, onClose }: { lesson: Lesson; en
                 ),
               )
             ) : (
-              <p className="row t-body c-secondary">No skills to confirm for this lesson.</p>
+              <p className="row t-m c-secondary">No skills to confirm for this lesson.</p>
             )}
           </div>
         </section>

@@ -30,8 +30,8 @@ export function S01Interests() {
       <div className="stack">
         <StepIndicator total={2} current={1} label="What you want to play" />
         <div className="title-block" style={{ gap: 18 }}>
-          <h1 className="t-title1">What do you want to play?</h1>
-          <p className="t-body c-secondary">Pick one or more. This shapes what Discover shows first.</p>
+          <h1 className="t-l">What do you want to play?</h1>
+          <p className="t-m c-secondary">Pick one or more. This shapes what Discover shows first.</p>
         </div>
         <div className="stack-6">
           <h2 className="sr-only">Instruments</h2>
@@ -91,7 +91,7 @@ export function S02LevelFormat() {
     <Screen title="Where are you starting?" back trailing={<GlassText onClick={finish}>Skip</GlassText>} bottom={<Button onClick={finish}>Show me teachers</Button>}>
       <div className="stack">
         <StepIndicator total={2} current={2} label="Level and format" />
-        <h1 className="t-title1">Where are you starting?</h1>
+        <h1 className="t-l">Where are you starting?</h1>
         <div className="group" role="radiogroup" aria-label="Your level">
           {LEVELS.map((l) => (
             <button key={l.value} type="button" role="radio" aria-checked={level === l.value} className="row" onClick={() => setLevel(l.value)}>
@@ -104,7 +104,7 @@ export function S02LevelFormat() {
           ))}
         </div>
         <div className="stack-12">
-          <h2 className="section-title">How do you want to learn?</h2>
+          <h2 className="t-m semibold">How do you want to learn?</h2>
           <Segmented
             label="How do you want to learn"
             value={format}

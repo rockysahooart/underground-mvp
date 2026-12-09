@@ -5,6 +5,7 @@ import { fmt, fmtShort } from '../data/money';
 import { now } from '../data/clock';
 import { Avatar, Badge } from './ui';
 import { Icon } from './Icon';
+import { Photo, photoFor } from './Photo';
 
 export function TeacherCard({ db, teacherId, onOpen }: { db: DB; teacherId: string; onOpen: () => void }) {
   const u = sel.user(db, teacherId);
@@ -20,12 +21,12 @@ export function TeacherCard({ db, teacherId, onOpen }: { db: DB; teacherId: stri
       <span className="hstack" style={{ gap: 12, alignItems: 'flex-start' }}>
         <Avatar initials={sel.initials(u.name)} />
         <span className="grow stack-6" style={{ gap: 2 }}>
-          <span className="t-headline">{u.name}</span>
-          <span className="t-subhead c-secondary">
+          <span className="t-m semibold">{u.name}</span>
+          <span className="t-s c-secondary">
             {tp.instruments[0]} · {tp.city}
           </span>
           {r.show ? (
-            <span className="hstack t-subhead" style={{ gap: 6 }}>
+            <span className="hstack t-s" style={{ gap: 6 }}>
               <span style={{ color: 'var(--accent-gold)' }}>
                 <Icon name="star.fill" size={15} />
               </span>
@@ -39,17 +40,16 @@ export function TeacherCard({ db, teacherId, onOpen }: { db: DB; teacherId: stri
         </span>
         {price !== undefined && (
           <span className="stack-6" style={{ gap: 0, alignItems: 'flex-end', textAlign: 'right' }}>
-            <span className="t-headline tabular" style={{ fontSize: '1.06rem' }}>
+            <span className="t-m semibold tabular">
               {fmt(price)}
             </span>
-            <span className="t-footnote c-secondary">from, per lesson</span>
+            <span className="t-s c-secondary">from, per lesson</span>
           </span>
         )}
       </span>
-      <span className="hstack wrap" style={{ gap: 8 }}>
-        {tp.levels.includes('beginner') && <span className="tag">Beginner friendly</span>}
-        <span className="tag">{where}</span>
-        {open && <span className="tag tag--success">Open this week</span>}
+      <span className="stack-6" style={{ gap: 0 }}>
+        <span className="t-s c-secondary">{[tp.levels.includes('beginner') ? 'Beginner friendly' : null, where].filter(Boolean).join(' · ')}</span>
+        {open && <span className="t-s c-success">Open this week</span>}
       </span>
     </button>
   );
@@ -57,19 +57,8 @@ export function TeacherCard({ db, teacherId, onOpen }: { db: DB; teacherId: stri
 
 export function CourseMeta({ off }: { off: Offering }) {
   return (
-    <span className="meta">
-      <span>
-        <Icon name="music.note" size={16} />
-        {sel.LEVEL_LABEL[off.level]}
-      </span>
-      <span>
-        <Icon name="clock" size={16} />
-        {off.lessonCount} {off.lessonCount === 1 ? 'lesson' : 'weeks'} · {off.lessonMinutes} min
-      </span>
-      <span>
-        <Icon name="video" size={16} />
-        {sel.formatLabel(off.format)}
-      </span>
+    <span className="t-s c-secondary">
+      {sel.LEVEL_LABEL[off.level]} · {off.lessonCount} {off.lessonCount === 1 ? 'lesson' : 'weeks'} · {off.lessonMinutes} min · {sel.formatLabel(off.format)}
     </span>
   );
 }
@@ -83,18 +72,21 @@ export function CourseCard({ db, off, onOpen, static: isStatic }: { db: DB; off:
   const label = `${off.title}, ${off.lessonCount}-lesson course with ${teacher?.name}, ${fmt(total)}, ${fmt(off.pricePerLessonCents)} per lesson, ${open} weekly times open. Opens course.`;
   const body = (
     <>
+      <span className="card__media" aria-hidden="true" style={{ display: 'block' }}>
+        <Photo name={photoFor(off.instrument || off.title)} />
+      </span>
       <span className="spread" style={{ alignItems: 'flex-start' }}>
-        <span className="t-title2" style={{ maxWidth: '78%' }}>
+        <span className="t-m semibold" style={{ maxWidth: '78%' }}>
           {off.title || 'Untitled course'}
         </span>
         {isNew && <Badge tone="gold">New</Badge>}
       </span>
       <CourseMeta off={off} />
       <span className="spread" style={{ marginTop: 6, alignItems: 'baseline' }}>
-        <span className="t-headline" style={{ fontSize: '1.06rem' }}>
+        <span className="t-m semibold">
           {fmtShort(total)} for {off.lessonCount} lesson{off.lessonCount === 1 ? '' : 's'}
         </span>
-        <span className={`t-subhead ${open ? 'c-success' : 'c-warning'}`}>{open ? `${open} weekly time${open === 1 ? '' : 's'} open` : 'No weekly times open'}</span>
+        <span className={`t-s ${open ? 'c-success' : 'c-warning'}`}>{open ? `${open} weekly time${open === 1 ? '' : 's'} open` : 'No weekly times open'}</span>
       </span>
     </>
   );

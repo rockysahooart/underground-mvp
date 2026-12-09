@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { GlassButton, Screen } from '../../layout/layout';
 import { Button, EmptyState, Group, InlineAlert, ListRow, SectionHeader } from '../../components/ui';
 import { CourseCard, TeacherCard } from '../../components/cards';
+import { Icon } from '../../components/Icon';
 import { useMe } from '../../app/hooks';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
@@ -15,7 +16,7 @@ function Header({ db, userId }: { db: DB; userId: string }) {
   const unread = sel.unreadCount(db, userId, 'student');
   return (
     <div className="header-row">
-      <p className="t-wordmark" aria-label="Scale">
+      <p className="t-brand" aria-label="Scale">
         Scale
       </p>
       <GlassButton icon="bell" label={unread ? `Notifications, ${unread} unread` : 'Notifications'} badge={unread > 0} onClick={() => navigate('/notifications')} />
@@ -50,25 +51,12 @@ function HomeFirstVisit() {
       <div className="stack">
         <div className="stack-12">
           <Header db={db} userId={me.id} />
-          <h1 className="t-title1">Welcome, {sel.firstName(me.name)}</h1>
+          <h1 className="t-l">Welcome, {sel.firstName(me.name)}</h1>
         </div>
-        <section className="card" aria-labelledby="picks-h">
-          <div className="spread">
-            <h2 id="picks-h" className="t-headline" style={{ fontSize: '1.06rem' }}>
-              Your picks
-            </h2>
-            <button type="button" className="link-btn" style={{ minHeight: 32 }} onClick={() => navigate('/s/onboarding/interests')} aria-label="Edit your picks">
-              Edit
-            </button>
-          </div>
-          <div className="hstack wrap">
-            {picks.map((p) => (
-              <span key={p} className="tag">
-                {p}
-              </span>
-            ))}
-          </div>
-        </section>
+        <button type="button" className="search" style={{ width: '100%', textAlign: 'left' }} onClick={() => navigate('/s/discover')}>
+          <Icon name="magnifyingglass" size={20} />
+          <span className="t-m">Find a teacher or course</span>
+        </button>
         {!courses.length && !teachers.length ? (
           <EmptyState
             inCard
@@ -94,6 +82,17 @@ function HomeFirstVisit() {
             ))}
           </section>
         )}
+        <section className="card" aria-labelledby="picks-h">
+          <div className="spread">
+            <h2 id="picks-h" className="t-m semibold">
+              Your picks
+            </h2>
+            <button type="button" className="link-btn" style={{ minHeight: 32 }} onClick={() => navigate('/s/onboarding/interests')} aria-label="Edit your picks">
+              Edit
+            </button>
+          </div>
+          <p className="t-s c-secondary">{picks.join(' · ')}</p>
+        </section>
       </div>
     </Screen>
   );
@@ -126,14 +125,14 @@ function HomeBooked() {
     upNext = (
       <section className="card card--dark" style={{ gap: 12 }} aria-labelledby="upnext-h">
         <button type="button" className="stack-6" style={{ textAlign: 'left', color: 'inherit' }} onClick={() => navigate(`/s/learning/${next.e.id}`)} aria-describedby="upnext-meta">
-          <span className="t-footnote" style={{ textTransform: 'uppercase', letterSpacing: '0.02em' }}>
+          <span className="t-s" style={{ textTransform: 'uppercase', letterSpacing: '0.02em' }}>
             Up next
           </span>
-          <span id="upnext-h" className="t-title2">
+          <span id="upnext-h" className="t-m semibold">
             Lesson {next.l!.index}
             {shortTitle ? ` · ${shortTitle}` : ` · ${off.title}`}
           </span>
-          <span id="upnext-meta" className="t-subhead">
+          <span id="upnext-meta" className="t-s">
             {fmtDateTime(next.l!.scheduledAt)} · {next.e.format === 'online' ? 'Online' : 'In person'} with {teacher?.name ?? 'your teacher'}
           </span>
         </button>
@@ -160,7 +159,7 @@ function HomeBooked() {
       <div className="stack">
         <div className="stack-12">
           <Header db={db} userId={me.id} />
-          <h1 className="t-title1">
+          <h1 className="t-l">
             {greeting(t)}, {sel.firstName(me.name)}
           </h1>
         </div>
