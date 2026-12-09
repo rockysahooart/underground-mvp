@@ -387,7 +387,7 @@ function PaymentSheet({ method, total, email, bookingId, onCancel, onDeclined, o
   return createPortal(
     <div className="overlay">
       <div className="scrim" onClick={() => phase === 'ready' && onCancel()} />
-      <div ref={ref} className="sheet sheet--white" role="dialog" aria-modal="true" aria-label="Simulated payment" style={{ padding: '18px 16px max(28px, env(safe-area-inset-bottom))', gap: 0 }}>
+      <div ref={ref} className="sheet sheet--white" role="dialog" aria-modal="true" aria-label="Simulated payment" style={{ padding: '18px var(--margin) max(28px, env(safe-area-inset-bottom))', gap: 0 }}>
         <div className="spread" style={{ paddingBottom: 12, borderBottom: '1px solid var(--border-default)' }}>
           <span className="hstack" style={{ gap: 4, fontWeight: 600 }}>
             {method === 'apple_pay_sim' ? (

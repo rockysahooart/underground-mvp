@@ -157,72 +157,51 @@ Every load or refresh runs **Underground loading → product selection → Scale
 
 ## Design system
 
-Underground's design system is an original synthesis, not a collage of other kits. It borrows **principles** from three established systems and applies them in a fixed priority order whenever they disagree:
+**Direction 3.0 (December 2026).** One dark ground, bone ink, thin rules instead of cards, square corners and a single colour. Interaction conventions (docked tab bar, push navigation, sheets, safe areas, 44 pt targets) still follow Apple's HIG; everything visual follows the rules below. No third-party component library is installed: the components live in [`src/components`](src/components) and share one set of tokens in [`src/styles/tokens.css`](src/styles/tokens.css).
 
-| Priority | Source | What it decides in Underground |
+### Colour
+
+| Token | Value | Used for |
 |---|---|---|
-| 1 | **Apple HIG, iOS 26** | Interaction and navigation: a docked tab bar, push navigation with Back, sheets with a grabber, safe areas and 44 pt touch targets |
-| 2 | **IBM Carbon** | Structure and precision: an 8-point spacing scale, a strict type hierarchy, near-square corners, flat layered surfaces, predictable forms (label above, helper below, one error per field), and grouping by spacing before containers |
-| 3 | **Microsoft Fluent 2** | Feedback: one elevation level for true overlays only, a named state for every control (default, pressed, focus, disabled, loading), a visible 2 px focus ring |
-| 4 | **Underground** | Identity: soft ink instead of pure black, a warm gold accent used sparingly, real instrument photography, and one serif (Source Serif 4) for screen titles and the Scale wordmark |
+| Ground | `#0A0A0A` | The background of every screen, sheet and bar |
+| Bone | `#EDEBE6` | Wordmarks, main text, selected states, the Underground shapes |
+| Stone | `#A9A59E` / `#8A8780` | Secondary text ("Learn and teach music.", "Coming soon.") |
+| Muted | `#6F6C67` | Encore and Gear names; control outlines (fields, chips, secondary buttons) |
+| Lines | `#2A2A2A` – `#4A4845` | Rules between rows and products; inactive product marks |
+| Scale signal | `#FF5B2E` | The only colour. It appears only when Scale is on screen: the primary button, the Scale mark and loader rule, errors, destructive actions and the notification dot |
 
-No third-party component library is installed: the components are written for Underground in [`src/components`](src/components) and share one set of tokens in [`src/styles/tokens.css`](src/styles/tokens.css).
+Status no longer has its own colours: positive and informational states are bone, anything that needs attention is the signal, and every state also has text or an icon. There is no light mode and no Appearance setting.
 
-### Typography: two sizes, plus a serif screen title
+### Type
 
-| Token | Size / line height | Weight | Used for |
+| Role | Font | Size / line height | Weight |
 |---|---|---|---|
-| `--text-title` | 30 / 36 (1.875rem) | Source Serif 4 Light | Each screen's main title, once per screen. **The only exception to the two sizes.** |
-| `--text-display` | 24 / 30 (1.5rem) | Semibold | Key amounts and names in previews; the "Scale" wordmark in Source Serif 4 Regular |
-| `--text-body` | 15 / 22 (0.9375rem) | Regular or Semibold | Everything else: body, rows, labels, buttons, tab labels, badges, metadata, fields |
+| Wordmarks (UNDERGROUND, SCALE) | Inter Tight, caps, −0.03em | 44 (UNDERGROUND) and 88 (SCALE) while loading, 24 in headers | 800 |
+| Titles, product names, key amounts | Inter Tight | 24 / 30 | 600 |
+| Everything else, buttons included | Inter Tight | 15 / 22 | 400 or 600 |
+| Small system details (the step counter) | JetBrains Mono | 15 / 22 | 400 |
 
-Below the title, hierarchy comes from weight (section headings and card titles are semibold), color (metadata is secondary ink) and spacing, never from a third size or uppercase labels. Sizes are in rem and the root follows the browser's text size, so enlarged text scales everything together; at 125% no text clipped and nothing overflowed horizontally.
+Inter Tight is one variable file (45 KB) and JetBrains Mono one 21 KB file, both self-hosted. Sizes are in rem, so the browser's text-size setting scales everything together. **One documented exception:** on iPhone, Safari zooms the page when a text field under 16 px gets focus, so text-entry fields render at 16 px on touch-only Apple devices.
 
-The light serif title gives each screen an editorial voice without adding weight; everything people read and tap stays in the system sans. A computed-style audit of every text element on 41 routes found only 15 px and 24 px, plus the 30 px serif on each screen's one main title. Pushed detail screens (a lesson, payouts, a student) keep the iOS inline title in the top bar at body size. **One documented exception:** on iPhone, Safari zooms the page when a text field under 16 px gets focus, so text-entry fields render at 16 px on touch-only Apple devices. Everywhere else, fields are 15 px like the rest of the body.
+### Shape and layout
 
-### Tokens
-
-- **Color:** 23 semantic tokens with Light and Dark values (surfaces, ink, lines, the gold accent, four status colors). Field and chip borders use a darker border token to meet 3:1 non-text contrast.
-- **Spacing:** Carbon's scale, 2, 4, 8, 12, 16, 24, 32, 40, 48.
-- **Radius:** 4 for controls, chips, inputs and cards; 2 for images and tags; 12 for sheets and action sheets (the iOS convention for overlays); circles stay circular. No pill buttons.
-- **Elevation:** no bevels, stacked shadows or glossy highlights. Content and controls are flat with a hairline edge; only genuine overlays (sheets, menus, toasts) cast one soft shadow. Softness comes from the warm gray surfaces, not from rounding.
-- **Touch feedback:** pressed controls sink slightly (98% scale) and dim; list rows highlight. Both turn off under Reduce Motion.
-
-### Appearance
-
-Light is the default on every device, whatever the system setting. Account › Appearance offers Light, Dark or Match device; the choice is saved and applied before the first paint, so there is no flash. Translucency is limited to the bottom action bar behind content; the tab bar is docked and flat. Under Reduce Transparency it becomes opaque.
-
-### Photography
-
-Photography leads discovery: one strong image on Welcome, photo cards for the learn/teach choice, instrument tiles on onboarding and Discover, course images on cards and details, a teaching image behind the teacher's initials on profiles, and small thumbnails on Learning and Offerings. Earnings and operational lists have none. A photo is shown only where it matches the subject; instruments and genres without a matching photo stay as text chips rather than reuse an image. All are public domain (CC0) from Wikimedia Commons, stored as small WebP files (7–52 KB) and lazy-loaded with fixed aspect ratios so nothing shifts while they load. No photo stands in for a teacher or student: people in the app are shown with initials. Sources and photographers are listed in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md).
-
-### What the system avoids, on purpose
-
-Glass on cards, decorative gradients or glows, rounded or bevelled cards, pill buttons, nested containers, decorative icons, uppercase labels, repeated filler photos, and a third type size. Examples of what this changed in the app: teacher and course metadata became plain text instead of icon rows and tag pills; prose blocks (About, Before you start, Cancellation) are grouped by spacing instead of sitting in cards; card shadows were removed.
+- **Margins:** 24 px on each side of a 390 × 844 phone, including sheets, bars and toasts.
+- **Corners:** square. Buttons, fields and chips round off by 2 px at most. Circles remain only where the circle is the control (radio, slider thumb, notification dot).
+- **Rules, not cards:** lists, groups and the product list are separated by 1 px rules. There are no cards, shadows, blur or gradients; sheets and dialogs are separated by a rule, not a shadow.
+- **Spacing:** 2, 4, 8, 12, 16, 24, 32, 40, 48.
+- **Photography:** instrument photos stay, with labels under the image rather than on a gradient.
 
 ### In Figma
 
-The same system is documented on a new page, **"Scale 2.0 — Design system"**, in the project's Figma file. It holds:
-
-- the color, spacing and radius variables (Light and Dark), with web code syntax that matches the CSS names
-- six text styles: the three sizes in regular and strong, plus the wordmark
-- two elevation styles
-- six core components built from those variables: Button, Search field, Filter chip, List row, Course card, Tab bar
-- eight screens rendered from the working app
-
-Existing pages were not changed. Inside Figma, Inter stands in for SF Pro, matching the convention of the original handoff.
-
-![Figma page: principles, the three-size type scale, color tokens, spacing, radius and elevation](docs/figma-foundations.jpg)
-
-![Figma page: core components built from the variables](docs/figma-components.jpg)
+The Figma page **"Scale 2.0 — Design system"** and the **"Flows — December 2026"** page still show the previous light direction. They have not been updated to direction 3.0 yet.
 
 ## Startup sequence
 
 Opening the prototype, from any URL, always runs the same sequence. The stage lives only in React state (`underground-loading → product-selection → scale-loading → scale-welcome → scale-app`) and is never stored, so a refresh anywhere, including deep inside Scale or mid-animation, starts again at Underground. Demo data in localStorage is untouched.
 
-- **Loaders** are one temporary component, [`BrandLoader`](src/startup/BrandLoader.tsx): the wordmark in the light serif rises letter by letter while a 1 px rule draws beneath it (Underground about 1.2 s, Scale about 1 s, 250 ms handovers, transforms and opacity only). Replacing it with the final motion design only requires calling `onDone`.
-- **Product selection** waits for a tap. Scale is a photo card; Encore and Gear are inert rows marked "Coming soon".
-- **Scale welcome** is title, subtitle and Get started (plus Sign in for signed-out visitors). The wordmark stays exactly where the Scale loader left it; only the rule fades and the subtitle and button arrive. It never advances on its own. Get started goes to the role choice for new visitors, or to the role home for a signed-in user. The in-app welcome (A01, after signing out) is the same component, so there is never a second, different welcome.
+- **Loaders** are one temporary component, [`BrandLoader`](src/startup/BrandLoader.tsx): the wordmark (Inter Tight 800, caps) rises letter by letter at its loading size, UNDERGROUND at 44 px and SCALE at 88 px, while a rule draws beneath it (bone for Underground, the Scale signal for Scale). It then shrinks into the top-left header of the next screen, where that screen shows the same wordmark at 24 px. Underground takes about 1.4 s, Scale about 1.3 s. Replacing it with the final motion design only requires calling `onDone`.
+- **Product selection** waits for a tap. Scale, Encore and Gear are rows separated by thin rules, each with a small mark; only Scale's mark is in colour. Encore and Gear are inert, with muted names and "Coming soon."
+- **Scale welcome** is the SCALE wordmark in the header, one line ("Learn music. Teach music."), Get started (plus Sign in for signed-out visitors). It never advances on its own. Get started goes to the role choice for new visitors, or to the role home for a signed-in user. The in-app welcome (A01, after signing out) is the same component.
 - **Reduced motion:** no movement; each loader holds for 400 ms and stages switch without fades, but selection and Get started still require a tap.
 - `?dev` in the opening URL is remembered for that load and reapplied once Scale opens.
 
@@ -289,14 +268,14 @@ Nothing that affects a decision was hidden: prices, the marketplace fee, refund 
 
 The target is WCAG 2.2 AA.
 
-- **Contrast:** text uses only the color tokens; borders meet 3:1 non-text contrast; the gold rating star is decorative, so the number sits next to it.
+- **Contrast:** on the ground, bone is 16.6:1, stone 8.1:1 (deep stone 5.5:1) and the signal 6.4:1; the primary button's ground-on-signal label is 6.4:1. Control outlines use Muted (3.8:1) to meet 3:1 non-text contrast; the darker line greys are used only for rules and inactive marks. The rating star is decorative, so the number sits next to it.
 - **Never color alone:** status badges always have text, milestone states differ by shape, errors have an icon and a message, booked times say "Booked".
 - **Structure:** each screen title is the page heading and receives focus after navigation; the tab bar is a navigation landmark; cards read as one element with a full description.
 - **Forms:** visible labels, errors shown on leaving a field or tapping the main button, focus moves to the first invalid field, errors are announced.
 - **Status messages:** toasts, the booking hold and the undo toast are announced politely to screen readers.
 - **Keyboard:** everything works with a keyboard; sheets and dialogs trap focus and close with Escape. The 2 px focus ring shows for keyboard use only; tapping a control leaves no lingering box.
 - **Touch targets:** 44 × 44 pt minimum; chips are 36 pt tall inside a 44 pt target.
-- **Motion and transparency:** transitions become a short cross-fade under Reduce Motion; translucent bars become opaque under Reduce Transparency.
+- **Motion:** transitions become a short cross-fade under Reduce Motion, and the loaders hold still. Nothing is translucent.
 - **Text size:** all type is in rem and follows the browser's text-size setting; no fixed-height text containers.
 - **Images:** photos are decorative and have empty alt text; the information they accompany is always in text.
 
@@ -327,7 +306,8 @@ Each rendered screen was reviewed against these questions after the redesign. Fi
 5. **Sequence and action pass:** a role-first start, one primary action per screen, progressive disclosure, a shared confirmation pattern and a new-teacher Today, walked end to end in both roles (see [Sequence and action hierarchy](#sequence-and-action-hierarchy)).
 6. **Minimal, image-led, precise:** copy cut on every screen (no step names repeated under titles, no labels that restate the obvious), light mode by default with an Appearance setting, image-led discovery, corner radii reduced to 4 px with bevels and stacked shadows removed, and type reduced to two sizes, 24 and 15 px, with a light serif for screen titles as the one exception.
 7. **Startup and information pass:** an Underground startup sequence with product selection and a single minimal Scale welcome; then every screen was audited for what the user needs at that moment (see [Startup sequence](#startup-sequence) and [Information priority](#information-priority)).
-8. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
+9. **Direction 3.0:** a dark ground, bone ink, one Scale signal colour, Inter Tight wordmarks that shrink from the loaders into the headers, JetBrains Mono for system details, square corners, 24 px margins and rules instead of cards.
+10. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
 
 Because every value in the handoff was either specified or explicitly marked UNSPECIFIED, the build could follow the design without inventing behavior; every gap was logged as a decision. The full list is in [DECISIONS.md](DECISIONS.md).
 

@@ -1,79 +1,91 @@
-/* Design tokens — Underground design system 2.0.
-   A synthesis, in priority order: Apple HIG (interaction, navigation, touch), IBM Carbon (layout discipline,
-   spacing scale, type hierarchy, layers), Microsoft Fluent 2 (elevation, state feedback, accessible depth),
-   then Underground's own identity (ink, warm gold accent, music photography, the Scale wordmark).
-   Color roles and contrast follow the handoff (chapter 08). Dark values are implemented, not yet reviewed (A-10). */
+/* Design tokens — Underground direction 3.0 (December 2026).
+   One dark ground, bone ink, stone for supporting text, thin rules instead of cards, square corners,
+   and one colour: the Scale signal, used only inside Scale. Inter Tight for everything, JetBrains Mono
+   for a few small system details. Two type sizes in the app (24 and 15). */
 
-/* The only serif: Source Serif 4. Light (300) for screen titles, Regular (400) for the Scale wordmark. */
+/* Inter Tight, variable weight (one 45 KB Latin file covers 400, 600 and 800). */
 @font-face {
-  font-family: 'Source Serif 4';
+  font-family: 'Inter Tight';
   font-style: normal;
-  font-weight: 300;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/source-serif-4-latin-300-normal.woff2') format('woff2');
+  src: url('/fonts/inter-tight-latin-wght-normal.woff2') format('woff2-variations'), url('/fonts/inter-tight-latin-wght-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Source Serif 4';
+  font-family: 'JetBrains Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/source-serif-4-latin-400-normal.woff2') format('woff2');
+  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Surfaces: a warm off-white page with white cards */
-  --bg-primary: #ffffff;
-  --bg-grouped: #f5f5f7;
-  --bg-elevated: #ffffff;
-  --bg-fill: #f0f0f3;
-  --bg-fill-strong: #e6e6eb;
+  /* Palette */
+  --ground: #0a0a0a; /* the background of every screen */
+  --bone: #edebe6; /* wordmarks, main text, the Underground shapes */
+  --stone: #a9a59e; /* secondary text */
+  --stone-deep: #8a8780; /* quieter secondary text */
+  --muted: #6f6c67; /* inactive names and marks */
+  --line: #2a2a2a; /* rules */
+  --line-strong: #4a4845; /* field outlines, inactive marks */
+  --signal: #ff5b2e; /* Scale signal: the only colour, only when Scale is on screen */
 
-  /* Ink: soft near-black instead of pure black */
-  --text-primary: #1d1d1f;
-  --text-secondary: #4a5565;
-  --text-tertiary: #5f6673;
-  --text-on-tint: #ffffff;
-  --tint-primary: #1d1d1f;
+  /* Roles. Every surface is the ground; separation comes from rules, never from fills or shadows. */
+  --bg-primary: var(--ground);
+  --bg-grouped: var(--ground);
+  --bg-elevated: var(--ground);
+  --bg-fill: #151515; /* pressed rows, the selected segment */
+  --bg-fill-strong: var(--line);
 
-  --border-default: #e6e6eb;
-  --border-strong: #858a93;
+  --text-primary: var(--bone);
+  --text-secondary: var(--stone);
+  --text-tertiary: var(--stone-deep);
+  --text-muted: var(--muted);
+  --text-on-tint: var(--ground);
+  --tint-primary: var(--bone); /* selected states, secondary fills, focus */
+  --tint-signal: var(--signal); /* the primary action */
 
-  --accent-gold: #fdc700;
-  --accent-gold-text: #806300;
-  --accent-gold-bg: #fff8db;
-  --status-success: #1a7f37;
-  --status-success-bg: #e3f7ea;
-  --status-warning: #8f5500;
-  --status-warning-bg: #fff4e0;
-  --status-danger: #c62828;
-  --status-danger-bg: #fdecec;
-  --status-info: #0b63ce;
-  --status-info-bg: #eaf2fd;
+  --border-default: var(--line);
+  --border-strong: var(--muted); /* control outlines: 3.7:1 on the ground, meets WCAG 1.4.11 */
 
-  --scrim: rgba(29, 29, 31, 0.28);
-  --glass-hairline: rgba(255, 255, 255, 0.6);
-  /* Elevation (Fluent-style, two levels). Content surfaces are flat layers; only floating layers cast shadows. */
-  /* One shadow, used only where a layer truly sits above content: sheets, toasts, menus. Controls are flat. */
-  --elev-control: 0 0 0 1px var(--border-default); /* a hairline, not a bevel: selected segment, slider thumb */
-  --elev-overlay: 0 6px 20px rgba(29, 29, 31, 0.12);
+  /* Status collapses into the palette: stone for neutral and positive states, the signal for anything
+     that needs attention (errors, destructive actions, holds). No second colour enters the system. */
+  --accent-gold: var(--bone);
+  --accent-gold-text: var(--bone);
+  --accent-gold-bg: transparent;
+  --status-success: var(--bone);
+  --status-success-bg: transparent;
+  --status-warning: var(--signal);
+  --status-warning-bg: transparent;
+  --status-danger: var(--signal);
+  --status-danger-bg: transparent;
+  --status-info: var(--bone);
+  --status-info-bg: transparent;
+
+  --scrim: rgba(10, 10, 10, 0.72);
+  --glass-hairline: var(--line);
+  --elev-control: none;
+  --elev-overlay: none;
   --glass-shadow: none;
-  --page-outside: #e8e8ec;
+  --page-outside: var(--ground);
 
-  /* Typography: exactly two sizes (pass 5). Hierarchy below the title comes from weight (400/600), color and spacing.
-     Sizes are in rem so the browser's text-size setting scales everything together. */
-  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Source Serif 4', Georgia, serif;
-  --text-display: 1.5rem; /* 24px: key amounts, names in previews, the wordmark */
-  --text-body: 0.9375rem; /* 15px: everything else */
+  /* Typography: two sizes. 24 for titles and product names, 15 for everything else (buttons included). */
+  --font-ui: 'Inter Tight', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-display: 1.5rem; /* 24px */
+  --text-body: 0.9375rem; /* 15px */
   --lh-display: 1.25; /* 30px */
-  /* The one exception to the two sizes: each screen's main title, in light serif. */
-  --text-title: 1.875rem; /* 30px */
-  --lh-title: 1.2; /* 36px */
   --lh-body: 1.467; /* 22px */
+  --text-title: var(--text-display);
+  --lh-title: var(--lh-display);
+  /* Wordmarks: Inter Tight 800, all caps, -0.03em. Loader sizes; both shrink to 24 in the headers. */
+  --wordmark-underground: 2.75rem; /* 44px */
+  --wordmark-scale: 5.5rem; /* 88px */
+  --wordmark-tracking: -0.03em;
 
-  /* Spacing: Carbon's 8-point scale (2, 4, 8, 12, 16, 24, 32, 40, 48). Group by spacing before adding containers. */
+  /* Spacing */
   --space-2: 2px;
   --space-4: 4px;
   --space-8: 8px;
@@ -83,15 +95,15 @@
   --space-32: 32px;
   --space-40: 40px;
   --space-48: 48px;
+  --margin: 24px; /* side margins on a 390 × 844 phone */
 
-  /* Radii: architectural, not inflated (pass 4). Softness comes from color and spacing, not shape.
-     Controls (buttons, fields, search, chips, segments) 4; surfaces (cards, groups, panels) 4; images 2;
-     overlays (sheets, alerts, action sheets) 12, close to iOS. Circles stay circles where the shape is the control. */
-  --radius-control: 4px;
-  --radius-surface: 4px;
-  --radius-image: 2px;
-  --radius-overlay: 12px;
-  --radius-full: 999px; /* circles only: avatars, round icon buttons, radio, dots */
+  /* Shape: square. Buttons and controls round off by 2px at most. Circles remain only where the circle is
+     the control itself (radio, toggle, notification dot). */
+  --radius-control: 2px;
+  --radius-surface: 0;
+  --radius-image: 0;
+  --radius-overlay: 0;
+  --radius-full: 999px;
 
   --tabbar-height: 64px;
   --tabbar-bottom: 0px;
@@ -104,35 +116,3 @@
   --dur-press: 160ms;
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-
-/* Dark is opt-in (Account › Appearance); light is the default regardless of the device setting. */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-    --bg-primary: #000000;
-    --bg-grouped: #000000;
-    --bg-elevated: #1c1c1e;
-    --bg-fill: #2c2c2e;
-    --bg-fill-strong: #3a3a3c;
-    --text-primary: #f5f5f7;
-    --text-secondary: #aeaeb2;
-    --text-tertiary: #95959b;
-    --text-on-tint: #1d1d1f;
-    --tint-primary: #f5f5f7;
-    --border-default: #3a3a3c;
-    --border-strong: #8e8e93;
-    --accent-gold-text: #fdc700;
-    --accent-gold-bg: #2b2200;
-    --status-success: #30d158;
-    --status-success-bg: #0e2a18;
-    --status-warning: #ffb340;
-    --status-warning-bg: #33220a;
-    --status-danger: #ff6961;
-    --status-danger-bg: #3a1212;
-    --status-info: #5aa9ff;
-    --status-info-bg: #0b2140;
-    --glass-hairline: rgba(255, 255, 255, 0.12);
-    --elev-control: 0 0 0 1px var(--border-default);
-    --elev-overlay: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
-    --page-outside: #111113;
-    --scrim: rgba(0, 0, 0, 0.5);
-  }

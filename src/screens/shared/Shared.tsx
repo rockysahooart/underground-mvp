@@ -1,8 +1,7 @@
 // Shared screens for both roles: A05 Notifications, A06 Messages, A07 Account, A08 Delete Account.
 import { useEffect, useRef, useState } from 'react';
 import { ActionSheet, Alert, GlassButton, GlassText, Screen } from '../../layout/layout';
-import { Avatar, Button, EmptyState, Group, InlineAlert, ListRow, Segmented } from '../../components/ui';
-import { setAppearance, useAppearance } from '../../data/appearance';
+import { Avatar, Button, EmptyState, Group, InlineAlert, ListRow } from '../../components/ui';
 import { ReportSheet } from '../../components/ReportSheet';
 import { Icon } from '../../components/Icon';
 import { useMe, type ScreenProps } from '../../app/hooks';
@@ -85,7 +84,7 @@ function A05Notifications(_: ScreenProps) {
                 const pendingReq = n.type === 'reschedule' && lesson?.rescheduleRequest?.status === 'pending' && lesson.rescheduleRequest.expiresAt > now();
                 const unread = !n.readAt;
                 return (
-                  <li key={n.id} className="row" style={{ alignItems: 'flex-start', padding: '14px 16px' }}>
+                  <li key={n.id} className="row" style={{ alignItems: 'flex-start', padding: '14px 0' }}>
                     <span className={`icon-circle ${meta.tone}`} aria-hidden="true">
                       <Icon name={meta.icon} size={20} />
                     </span>
@@ -185,7 +184,7 @@ function A06Messages({ params }: ScreenProps) {
           <button
             type="button"
             className="card card--tap hstack"
-            style={{ flexDirection: 'row', background: 'var(--bg-fill-strong)', padding: '12px 16px', gap: 12 }}
+            style={{ flexDirection: 'row', padding: '12px 0', gap: 12 }}
             onClick={() => (iAmStudent ? navigate(`/s/course/${off.id}`) : next ? navigate(`/t/lesson/${next.id}`) : navigate(`/t/students/${th.studentUserId}`))}
           >
             <Icon name="calendar" size={22} />
@@ -268,7 +267,6 @@ function A06Messages({ params }: ScreenProps) {
 
 function A07Account(_: ScreenProps) {
   const { db, me, role } = useMe();
-  const appearance = useAppearance();
   const has = (r: Role) => me.roles.includes(r);
   const roleRow = (r: Role, title: string, sub: string) => {
     const isActive = role === r;
@@ -342,20 +340,6 @@ function A07Account(_: ScreenProps) {
             <ListRow title="Payment methods" subtitle="Apple Pay · Visa ending 4417" chevron onClick={() => notInPrototype('Payment methods')} />
           )}
           {!isTeacherView && <ListRow title="Guardian account" subtitle="Book for someone under 18" chevron onClick={() => notInPrototype('Guardian accounts')} />}
-        </Group>
-        <Group label="Appearance" labelId="look-h">
-          <div className="group__pad">
-            <Segmented
-              label="Appearance"
-              value={appearance}
-              onChange={setAppearance}
-              options={[
-                { value: 'light', label: 'Light' },
-                { value: 'dark', label: 'Dark' },
-                { value: 'system', label: 'Match device' },
-              ]}
-            />
-          </div>
         </Group>
         <Group label="Help and safety" labelId="help-h">
           <ListRow title="Help center" chevron onClick={() => notInPrototype('The help center')} />

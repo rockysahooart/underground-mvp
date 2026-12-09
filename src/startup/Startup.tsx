@@ -62,9 +62,9 @@ export default function Startup() {
   }
   return (
     <div className={`startup-stage${leaving ? ' is-leaving' : ''}`} key={stage === 'scale-welcome' ? 'scale-loading' : stage}>
-      {stage === 'underground-loading' && <BrandLoader word="Underground" duration={1200} onDone={() => go('product-selection')} />}
+      {stage === 'underground-loading' && <BrandLoader word="Underground" brand="underground" duration={1400} onDone={() => go('product-selection', true)} />}
       {stage === 'product-selection' && <ProductSelect onSelectScale={() => go('scale-loading')} />}
-      {stage === 'scale-loading' && <BrandLoader word="Scale" duration={1000} onDone={() => go('scale-welcome', true)} />}
+      {stage === 'scale-loading' && <BrandLoader word="Scale" brand="scale" duration={1300} onDone={() => go('scale-welcome', true)} />}
       {stage === 'scale-welcome' && <ScaleWelcome fromLoader onGetStarted={() => enter(signedIn ? '/' : '/start')} onSignIn={signedIn ? undefined : () => enter('/signin')} />}
     </div>
   );

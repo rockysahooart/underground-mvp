@@ -51,14 +51,14 @@ const ROLE_OPTIONS: { value: Role; title: string; sub: string; photo: PhotoKey }
 
 function RoleList({ onChoose }: { onChoose: (r: Role) => void }) {
   return (
-    <div className="stack-12">
+    <div className="ruled-list">
       {ROLE_OPTIONS.map((o) => (
         <button key={o.value} type="button" className="photo-card" onClick={() => onChoose(o.value)}>
           <span className="photo-card__media">
             <Photo name={o.photo} eager sizes="(max-width: 430px) 100vw, 430px" />
           </span>
           <span className="photo-card__text">
-            <span className="t-m semibold">{o.title}</span>
+            <span className="t-l">{o.title}</span>
             <span className="t-s c-secondary">{o.sub}</span>
           </span>
           <Icon name="chevron.right" size={16} />

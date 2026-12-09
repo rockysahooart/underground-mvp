@@ -352,7 +352,7 @@ export function T05Preview() {
           style={{
             alignItems: 'center',
             textAlign: 'center',
-            padding: '20px 16px',
+            padding: '20px 0',
           }}
           aria-label="Preview, as students see it"
         >

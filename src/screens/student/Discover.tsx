@@ -146,7 +146,7 @@ export function S05SearchResults({ query }: ScreenProps) {
           </div>
         ) : shown && shown.count === 0 ? (
           <div className="card" style={{ padding: 0 }}>
-            <div className="stack-12" style={{ padding: '20px 16px 16px' }}>
+            <div className="stack-12" style={{ padding: '20px var(--margin) 16px' }}>
               <span className="c-secondary">
                 <Icon name="magnifyingglass" size={28} />
               </span>

@@ -121,6 +121,20 @@ A second pass replaced the handoff's visual layer while keeping its layout, cont
 - **Encore and Gear** are list items with `aria-disabled`, not buttons, so they cannot be tapped or focused.
 - **Information priority.** Lesson lists (S15, T16) show a three-lesson window around the next lesson with Show all (`src/app/lessonWindow.ts`). Removed as repeated or self-evident: the per-slot sentence on T13 open times, T14's Status row when it only restated the date, T16's earnings explanation and empty practice row, T20 row subtitles that restated the release rule, T21's tax footnote and the "requested before" line once submitted, S07's second reply time, S08's skills helper, T06's drafts footnote, A07's settings subtitles, T05's "As students see it". Cancel course on S15 moved into its own group.
 
+## Direction 3.0: type and colour (December 2026)
+
+Supplied by the product designer as the new direction for type and colour. It replaces the visual layer of Design system 2.0 and the later passes; layouts, flows and behavior are unchanged.
+
+- **Colour:** Ground `#0A0A0A`, Bone `#EDEBE6`, Stone `#8A8780` / `#A9A59E`, Muted `#6F6C67`, lines `#2A2A2A`–`#4A4845`, Scale signal `#FF5B2E` as the only colour. Light mode, dark mode and Account › Appearance were removed: there is one theme.
+- **Where the signal appears (interpretation):** the direction says it is the only colour and appears only when Scale is on screen. Inside Scale it marks the primary action (filled button), errors and destructive actions, the hold notice, and the notification dot. In the startup it appears only with Scale: the Scale product mark, the SCALE loader rule and the welcome rule. The Underground loader and product list are otherwise monochrome.
+- **Status colours retired:** green, gold, blue and red are gone. Success and info are bone; warning and danger are the signal. Badges and inline alerts are outlined in their colour instead of filled. Rating stars are bone.
+- **Type:** Inter Tight (one variable font) for all app text as well as the wordmarks; the direction names Inter Tight for the wordmarks and does not name an app font, so one family was used throughout. Screen titles are now 24 px Inter Tight 600, replacing the 30 px light serif; Source Serif 4 was removed. JetBrains Mono is used for the step counter ("Step 3 of 5"). The total font payload is 66 KB (it was 41 KB).
+- **Wordmarks:** UNDERGROUND loads at 44 px and SCALE at 88 px, then each shrinks to 24 px into the top-left header of the next screen (product selection, Scale welcome). The app headers on Home and Today show SCALE at 24 px.
+- **Product marks (placeholder):** the direction mentions Underground shapes and inactive marks next to Encore and Gear, but no artwork was supplied. Simple placeholders were drawn: three rising bars in the signal for Scale, and two square-based marks in the line greys for Encore and Gear. Replace them with the real shapes when they exist.
+- **Shape:** 24 px side margins (was 16), square corners, 2 px maximum on buttons and controls (avatars, icon tiles and confirmation marks became square). Cards, shadows, glass blur and the photo-tile gradient were removed: groups and cards are ruled blocks flush with the margins, sheets are separated by a top rule, and photo labels sit under the image.
+- **Control outlines:** the direction's line greys (`#2A2A2A`–`#4A4845`) reach at most 2.2:1 on the ground, below the 3:1 WCAG 2.2 requires for field and button boundaries. Control outlines therefore use Muted `#6F6C67` (3.8:1); the line greys are kept for rules and inactive marks.
+- **Checks after the change:** axe-core (WCAG 2.0–2.2 A and AA) found no violations on 18 routes (8 student, 10 teacher), measured after screen transitions settle. The README's 41-route computed-style audit and the 125% text-size check were not re-run.
+
 ## Not built (out of MVP scope per chapter 02)
 
 Group classes, music schools, saved searches, distance sort, lesson packages, calendar sync, instant payouts, real payments, real identity checks, push notifications, video lessons, multi-device sync.

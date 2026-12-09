@@ -215,7 +215,7 @@ export function StepIndicator({ total, current, label }: { total: number; curren
   return (
     <div className="steps">
       {/* The screen title already names the step, so only the position is shown. */}
-      <p className="t-s c-secondary">
+      <p className="mono c-secondary">
         Step {current} of {total}
       </p>
       <div className="steps__bar" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current} aria-label={`Step ${current} of ${total}: ${label}`}>
