@@ -101,7 +101,6 @@ export function T06Offerings() {
             );
           })}
         </div>
-        <p className="helper">Drafts save automatically.</p>
       </div>
     </Screen>
   );

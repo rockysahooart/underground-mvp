@@ -1,9 +1,10 @@
 // Flow 01 entry screens: A01 Welcome, A02 Create Account, A03 Choose Role, A04 Sign In.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Screen } from '../../layout/layout';
 import { Button, TextField } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { Photo, type PhotoKey } from '../../components/Photo';
+import { ScaleWelcome } from '../../components/ScaleWelcome';
 import { navigate } from '../../router/hashRouter';
 import { chooseRole, createAccount, signIn, signInWithApple } from '../../services';
 import { useDB } from '../../data/store';
@@ -70,32 +71,10 @@ function RoleList({ onChoose }: { onChoose: (r: Role) => void }) {
 const AppleIcon = <Icon name="apple.logo" size={20} />;
 
 function A01Welcome() {
-  return (
-    <Screen
-      title="Welcome"
-      plain
-      noNav
-      bottomGlass={false}
-      bottom={
-        <>
-          <Button onClick={() => navigate('/start')}>Get started</Button>
-          <Button variant="plain" onClick={() => navigate('/signin')}>
-            Sign in
-          </Button>
-        </>
-      }
-    >
-      <div className="welcome">
-        <div className="hero-media welcome__media">
-          <Photo name="welcome" eager />
-        </div>
-        <div className="title-block">
-          <h1 className="t-l">Music starts here.</h1>
-          <p className="t-m c-secondary">Find a teacher or share what you know.</p>
-        </div>
-      </div>
-    </Screen>
-  );
+  useEffect(() => {
+    document.title = 'Scale';
+  }, []);
+  return <ScaleWelcome onGetStarted={() => navigate('/start')} onSignIn={() => navigate('/signin')} />;
 }
 
 function A04SignIn() {

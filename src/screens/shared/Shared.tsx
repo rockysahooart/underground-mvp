@@ -334,10 +334,10 @@ function A07Account(_: ScreenProps) {
           <p className="helper">Switching never signs you out.</p>
         </section>
         <Group label="Settings" labelId="set-h">
-          <ListRow title="Notifications" subtitle="Lessons, messages, payments" chevron onClick={() => notInPrototype('Notification settings')} />
-          <ListRow title="Privacy" subtitle={isTeacherView ? 'What students can see about you' : 'What teachers can see about you'} chevron onClick={() => notInPrototype('Privacy settings')} />
+          <ListRow title="Notifications" chevron onClick={() => notInPrototype('Notification settings')} />
+          <ListRow title="Privacy" chevron onClick={() => notInPrototype('Privacy settings')} />
           {isTeacherView ? (
-            <ListRow title="Payouts" subtitle="Bank account and schedule" chevron onClick={() => navigate('/t/payouts')} />
+            <ListRow title="Payouts" chevron onClick={() => navigate('/t/payouts')} />
           ) : (
             <ListRow title="Payment methods" subtitle="Apple Pay · Visa ending 4417" chevron onClick={() => notInPrototype('Payment methods')} />
           )}

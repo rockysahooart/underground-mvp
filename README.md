@@ -30,16 +30,17 @@ One account can hold both roles, and switching never signs you out.
 4. [The marketplace loop](#the-marketplace-loop)
 5. [The eight MVP flows](#the-eight-mvp-flows)
 6. [Design system](#design-system)
-7. [Sequence and action hierarchy](#sequence-and-action-hierarchy)
-8. [Key product decisions](#key-product-decisions)
-9. [Accessibility](#accessibility)
-10. [Visual consistency audit](#visual-consistency-audit)
-11. [From design to working prototype](#from-design-to-working-prototype)
-12. [How it was validated](#how-it-was-validated)
-13. [Trade-offs and open decisions](#trade-offs-and-open-decisions)
-14. [What is not validated yet, and next steps](#what-is-not-validated-yet-and-next-steps)
-15. [Try the demo](#try-the-demo)
-16. [Run it locally](#run-it-locally)
+7. [Startup sequence](#startup-sequence)
+8. [Sequence and action hierarchy](#sequence-and-action-hierarchy)
+9. [Key product decisions](#key-product-decisions)
+10. [Accessibility](#accessibility)
+11. [Visual consistency audit](#visual-consistency-audit)
+12. [From design to working prototype](#from-design-to-working-prototype)
+13. [How it was validated](#how-it-was-validated)
+14. [Trade-offs and open decisions](#trade-offs-and-open-decisions)
+15. [What is not validated yet, and next steps](#what-is-not-validated-yet-and-next-steps)
+16. [Try the demo](#try-the-demo)
+17. [Run it locally](#run-it-locally)
 
 ---
 
@@ -105,14 +106,23 @@ Screen IDs are fixed: **A** = both roles, **S** = student, **T** = teacher. They
 | **08 Earnings** | T19 Earnings, T20 Booking Earnings, T21 Payouts | Empty, Refunded, Payout Failed |
 | **Shared** | A05 Notifications, A06 Messages, A07 Account, A08 Delete Account, A09 Report a Concern | Reschedule accept with a 5-second undo, failed message retry, delete with refund summary |
 
+### Startup
+
+Every load or refresh runs **Underground loading → product selection → Scale loading → Scale welcome → Scale**. Only Scale is selectable; Encore and Gear are shown as coming soon.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/00-product-select.jpg" alt="Underground product selection: a Scale photo card, Learn and teach music, and two disabled rows, Encore and Gear, coming soon" width="200"><br><sub>Product selection</sub></td>
+    <td align="center"><img src="docs/screenshots/01-welcome.jpg" alt="Scale welcome: the Scale wordmark, Learn music. Teach music., a Get started button and a Sign in link" width="200"><br><sub>Scale welcome (A01)</sub></td>
+    <td align="center"><img src="docs/screenshots/01b-choose-role.jpg" alt="What brings you here: two photo cards, Learn and Teach" width="200"><br><sub>A03 Choose Role (before sign-up)</sub></td>
+  </tr>
+</table>
+
 ### Student journey
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/01-welcome.jpg" alt="Welcome: a photo of a guitarist, the title Music starts here, one Get started button and a Sign in link" width="200"><br><sub>A01 Welcome</sub></td>
-    <td align="center"><img src="docs/screenshots/01b-choose-role.jpg" alt="What brings you here: two photo cards, Learn and Teach" width="200"><br><sub>A03 Choose Role (before sign-up)</sub></td>
     <td align="center"><img src="docs/screenshots/02-home.jpg" alt="Home: the student's picks in one line, search, a recommended beginner course and matched teachers" width="200"><br><sub>S03 Home</sub></td>
-  </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/03-discover.jpg" alt="Discover: search field and photo tiles for six instruments" width="200"><br><sub>S04 Discover</sub></td>
     <td align="center"><img src="docs/screenshots/04-search-results.jpg" alt="Search results for guitar: one course and three-line teacher rows with price per lesson" width="200"><br><sub>S05 Search Results</sub></td>
@@ -206,6 +216,16 @@ Existing pages were not changed. Inside Figma, Inter stands in for SF Pro, match
 
 ![Figma page: core components built from the variables](docs/figma-components.jpg)
 
+## Startup sequence
+
+Opening the prototype, from any URL, always runs the same sequence. The stage lives only in React state (`underground-loading → product-selection → scale-loading → scale-welcome → scale-app`) and is never stored, so a refresh anywhere, including deep inside Scale or mid-animation, starts again at Underground. Demo data in localStorage is untouched.
+
+- **Loaders** are one temporary component, [`BrandLoader`](src/startup/BrandLoader.tsx): the wordmark in the light serif rises letter by letter while a 1 px rule draws beneath it (Underground about 1.2 s, Scale about 1 s, 250 ms handovers, transforms and opacity only). Replacing it with the final motion design only requires calling `onDone`.
+- **Product selection** waits for a tap. Scale is a photo card; Encore and Gear are inert rows marked "Coming soon".
+- **Scale welcome** is title, subtitle and Get started (plus Sign in for signed-out visitors). The wordmark stays exactly where the Scale loader left it; only the rule fades and the subtitle and button arrive. It never advances on its own. Get started goes to the role choice for new visitors, or to the role home for a signed-in user. The in-app welcome (A01, after signing out) is the same component, so there is never a second, different welcome.
+- **Reduced motion:** no movement; each loader holds for 400 ms and stages switch without fades, but selection and Get started still require a tap.
+- `?dev` in the opening URL is remembered for that load and reapplied once Scale opens.
+
 ## Sequence and action hierarchy
 
 A third pass treated every screen as one step in a sequence: **introduce → orient → choose → act → confirm → continue**. Each screen has one job, one obvious next step and a clear way back.
@@ -226,6 +246,20 @@ Labels say what happens: step flows use **Next: Your level**, **Next: Payouts**;
 **Progressive disclosure.** Questions appear when they become relevant: music styles after an instrument is chosen, lesson location only for in-person or mixed formats, the teacher's levels and formats after the instrument, the Where choice after a time is picked. Filters on Offerings appear only once there is something to filter.
 
 **Meaningful endings.** Booking, publishing and setup end on one shared confirmation pattern: a check mark, a title that states the outcome (*You're booked*, *Your course is live*), what happens next, and one button to continue. Toasts never repeat a confirmation screen and always sit above the bottom bar.
+
+**Information priority.** <a id="information-priority"></a>A later pass asked of every screen: what is the user trying to do, what is the one action, and what do they need to decide? Content was kept, moved behind disclosure, or removed:
+
+| Screen | Change |
+|---|---|
+| Course Progress (S15), Student Detail (T16) | Lesson lists show the last taught lesson and the next two; "Show all" reveals the rest. Cancel course sits in its own group, away from routine rows. |
+| Student Detail (T16) | Practice row appears only once practice is assigned or logged; the earnings explanation under "Lessons completed" was removed (it belongs on Earnings). |
+| Schedule (T13) | Open slots say "Open" once, instead of repeating a sentence under every slot. |
+| Session Detail (T14) | The Status row appears only when it adds something (in progress, taught, cancelled), not to repeat the date. |
+| Booking Earnings (T20), Payouts (T21) | Row subtitles that re-explained the release rule were removed; the rule stays once at the bottom. The fee row keeps its percentage. |
+| Teacher Profile (S07), Course Details (S08) | Reply time appears once (in the stats); the helper restating how skills are confirmed was removed. |
+| Offerings (T06), Account (A07), Profile preview (T05) | Footnotes and micro-labels that restated the row title were removed. |
+
+Nothing that affects a decision was hidden: prices, the marketplace fee, refund and cancellation terms, qualifications, requirements, payment status and errors stay visible where the decision is made.
 
 **Cross-role continuity.** What one side does is visible on the other side's next screen: Leo publishes and the course appears in Alex's search; Alex books and Leo's Today leads with the enrollment and the pending $221.00; Leo saves progress and Alex's Learning shows the note and practice. A brand-new teacher's Today shows exactly one thing to do: publish the first course.
 
@@ -292,7 +326,8 @@ Each rendered screen was reviewed against these questions after the redesign. Fi
 4. **Design system 2.0:** a second pass standardized typography to three sizes, replaced the display serif, added photography, brought core actions forward and applied the Apple / Carbon / Fluent synthesis above, then documented it in Figma.
 5. **Sequence and action pass:** a role-first start, one primary action per screen, progressive disclosure, a shared confirmation pattern and a new-teacher Today, walked end to end in both roles (see [Sequence and action hierarchy](#sequence-and-action-hierarchy)).
 6. **Minimal, image-led, precise:** copy cut on every screen (no step names repeated under titles, no labels that restate the obvious), light mode by default with an Appearance setting, image-led discovery, corner radii reduced to 4 px with bevels and stacked shadows removed, and type reduced to two sizes, 24 and 15 px, with a light serif for screen titles as the one exception.
-7. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
+7. **Startup and information pass:** an Underground startup sequence with product selection and a single minimal Scale welcome; then every screen was audited for what the user needs at that moment (see [Startup sequence](#startup-sequence) and [Information priority](#information-priority)).
+8. **Validate:** the acceptance scenario, an automated accessibility scan, a check of rendered type sizes, performance measurements and a test on the deployed site.
 
 Because every value in the handoff was either specified or explicitly marked UNSPECIFIED, the build could follow the design without inventing behavior; every gap was logged as a decision. The full list is in [DECISIONS.md](DECISIONS.md).
 
@@ -356,7 +391,7 @@ Natural next steps: moderated usability sessions with both roles, iPhone Safari 
 
 ## Try the demo
 
-Open the [live prototype](https://rockysahooart.github.io/underground-mvp/) at phone width. The demo tools are kept out of the interface: add **`?dev`** to any address (for example [`#/welcome?dev`](https://rockysahooart.github.io/underground-mvp/#/welcome?dev)) to open a sheet that switches accounts and controls the simulation. Below, "Dev ›" means that sheet. The demo clock starts on Mon, Nov 2, 2026, 10:00 AM Central.
+Open the [live prototype](https://rockysahooart.github.io/underground-mvp/) at phone width. It opens on the Underground loader; tap **Scale**, then **Get started**. The demo tools are kept out of the interface: add **`?dev`** to any address (for example [`#/welcome?dev`](https://rockysahooart.github.io/underground-mvp/#/welcome?dev)) to open a sheet that switches accounts and controls the simulation. Below, "Dev ›" means that sheet. The demo clock starts on Mon, Nov 2, 2026, 10:00 AM Central.
 
 1. Dev › **Leo Park · teacher**. Offerings › **+**, or Dev › **Create the demo course draft** to skip typing the 8 lessons.
 2. Basics → Curriculum → Price: enter **260**. The preview shows a $39.00 fee and $221.00 earnings.

@@ -164,10 +164,10 @@ export function T20BookingEarnings({ params }: ScreenProps) {
           </InlineAlert>
         )}
         <Group label="Money" labelId="money-h">
-          <ListRow title="Student paid" subtitle="Charged once at booking" value={fmt(gross)} />
+          <ListRow title="Student paid" value={fmt(gross)} />
           <ListRow title={`Marketplace fee (${Math.round(FEE_RATE * 100)}%)`} subtitle="Covers payments, support and refunds" value={`−${fmt(keptFee)}`} />
           {refunded.length > 0 && <ListRow title="Refunded to student" subtitle={`${refunded.length} lesson${refunded.length === 1 ? '' : 's'} at ${fmt(off.pricePerLessonCents)}`} value={`−${fmt(refundCents)}`} />}
-          <ListRow title="Your share" subtitle="Released lesson by lesson" value={<span style={{ color: 'var(--text-primary)' }}>{fmt(keptNet)}</span>} />
+          <ListRow title="Your share" value={<span style={{ color: 'var(--text-primary)' }}>{fmt(keptNet)}</span>} />
         </Group>
         <section className="stack-6">
           <Group label="Release schedule" labelId="rel-h">
@@ -175,7 +175,7 @@ export function T20BookingEarnings({ params }: ScreenProps) {
               const lastL = sel.lesson(db, r.txns[r.txns.length - 1].lessonId)!;
               const sub =
                 r.state === 'pending'
-                  ? 'Pending until each is marked complete'
+                  ? 'Pending'
                   : r.state === 'available'
                     ? `Taught ${r.from === r.to ? fmtMonthDay(lastL.taughtAt ?? lastL.scheduledAt) : ''} · available`.replace('  ', ' ')
                     : r.state === 'paid_out'
@@ -245,9 +245,8 @@ export function T21Payouts() {
         </Group>
         <section className="stack-6">
           <Group label="Tax details" labelId="tax-h">
-            <ListRow title="Taxpayer information" subtitle="Requested before your first payout" value="Submitted" chevron onClick={() => notInPrototype('Tax forms')} />
+            <ListRow title="Taxpayer information" value="Submitted" chevron onClick={() => notInPrototype('Tax forms')} />
           </Group>
-          <p className="helper">Scale reports payouts as required in the US.</p>
         </section>
         <Group label="History" labelId="hist-h">
           {payouts.length ? (

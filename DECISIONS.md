@@ -112,6 +112,15 @@ A second pass replaced the handoff's visual layer while keeping its layout, cont
 - **Offerings** cards use a 48 px thumbnail instead of a 21:9 photo; the teacher already knows their courses.
 - **Audit.** axe-core WCAG 2.2 AA: 0 violations on 35 routes (16 student, 19 teacher). Computed-style audit of 41 routes: only 15 px and 24 px. No horizontal overflow at 375 or 390 px; no clipping at 125% text size.
 
+## Startup sequence and information priority (December 2026)
+
+- **Startup.** `src/startup/` holds the sequence, apart from Scale: `Startup.tsx` (a stage in React state: underground-loading → product-selection → scale-loading → scale-welcome → scale-app), `BrandLoader.tsx` (the temporary loader), `ProductSelect.tsx` and `resetEntry.ts`. `resetEntry` is imported first in `main.tsx`, before the hash router reads the URL, and replaces whatever hash the page opened with by `#/`, so a refresh never lands back inside Scale. Nothing about the stage or the chosen product is written to storage. `?dev` is remembered for that load and reapplied when Scale opens.
+- **Entering Scale.** Get started sends signed-out visitors to `/start` (role choice) and signed-in users to `/`, which resolves to their role home as before. Sign in (signed-out only) goes to `/signin`. Scale's own A01 Welcome is now the same `ScaleWelcome` component, used after signing out, so the startup welcome and A01 are never shown back to back and never differ.
+- **Motion.** Loaders: letters rise 520 ms with a stagger, a 1 px rule draws over 80% of the loader time; Underground 1200 ms, Scale 1000 ms; stage handovers fade 250 ms. Scale loading → welcome has no fade: the wordmark keeps its exact position (checked: 397.5 px from the top in both). Reduced motion: loaders hold 400 ms with no movement, no fades.
+- **Loader type** uses the serif screen-title style (Source Serif 4 Light, 30 px), so the brand marks add no new size.
+- **Encore and Gear** are list items with `aria-disabled`, not buttons, so they cannot be tapped or focused.
+- **Information priority.** Lesson lists (S15, T16) show a three-lesson window around the next lesson with Show all (`src/app/lessonWindow.ts`). Removed as repeated or self-evident: the per-slot sentence on T13 open times, T14's Status row when it only restated the date, T16's earnings explanation and empty practice row, T20 row subtitles that restated the release rule, T21's tax footnote and the "requested before" line once submitted, S07's second reply time, S08's skills helper, T06's drafts footnote, A07's settings subtitles, T05's "As students see it". Cancel course on S15 moved into its own group.
+
 ## Not built (out of MVP scope per chapter 02)
 
 Group classes, music schools, saved searches, distance sort, lesson packages, calendar sync, instant payouts, real payments, real identity checks, push notifications, video lessons, multi-device sync.

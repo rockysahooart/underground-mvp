@@ -154,7 +154,6 @@ export function S07TeacherProfile({ params }: ScreenProps) {
         <Group>
           <ListRow
             title={`Message ${sel.firstName(u!.name)}`}
-            subtitle={tp!.replyTime ? `Replies in ${tp!.replyTime}` : undefined}
             chevron
             onClick={() => navigate(`/messages/${getOrCreateThread(me.id, id)}`)}
           />
@@ -304,7 +303,6 @@ export function CourseDetails({ db, offeringId, preview, meId }: { db: DB; offer
                 </li>
               ))}
             </ul>
-            <p className="helper">{first} confirms each skill in a lesson.</p>
           </section>
         )}
         {items.length > 0 && (

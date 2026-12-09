@@ -356,9 +356,6 @@ export function T05Preview() {
           }}
           aria-label="Preview, as students see it"
         >
-          <p className="section-label" style={{ margin: 0 }}>
-            As students see it
-          </p>
           <Avatar initials={sel.initials(me.name)} large />
           <p className="t-l">{me.name}</p>
           <p className="t-m c-secondary">

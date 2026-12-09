@@ -5,6 +5,7 @@ import { ActionSheet, Alert, GlassButton, GlassText, Screen, Sheet } from '../..
 import { Avatar, Badge, Button, EmptyState, Group, InlineAlert, ListRow, MilestoneRow, SearchField, Segmented, TextField, DayPill } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { useMe, type ScreenProps } from '../../app/hooks';
+import { LESSON_WINDOW, lessonWindow } from '../../app/lessonWindow';
 import { navigate } from '../../router/hashRouter';
 import * as sel from '../../data/selectors';
 import { addDays, atTime, fmtDate, fmtDateTime, fmtHM, fmtLong, fmtMonthDay, fmtRange, fmtTime, fmtYear, now, startOfDay, toMinutes, WEEKDAYS, zoned, zonedEpoch } from '../../data/clock';
@@ -297,7 +298,6 @@ export function T13Schedule({ query }: ScreenProps) {
                         <span className="t-m semibold">{fmtRange(at, 45, ' – ')}</span>
                         <span className="t-s c-secondary">Open</span>
                       </div>
-                      <p className="t-s c-secondary">Available for course students. Booked weekly times block this slot automatically.</p>
                     </div>
                   );
                 const off = sel.offering(db, enr.offeringId)!;
@@ -387,6 +387,7 @@ export function T15Students() {
 export function T16StudentDetail({ params }: ScreenProps) {
   const { db, me } = useMe();
   const [progressFor, setProgressFor] = useState<Lesson | null>(null);
+  const [allLessons, setAllLessons] = useState(false);
   const sid = params.studentId;
   const enrs = db.enrollments.filter((e) => e.teacherId === me.id && e.studentUserId === sid).sort((a, b) => (a.status === 'active' ? -1 : 0) - (b.status === 'active' ? -1 : 0) || b.startedAt - a.startedAt);
   const enr = enrs[0];
@@ -451,14 +452,16 @@ export function T16StudentDetail({ params }: ScreenProps) {
           {p.next && <ListRow title="Next lesson" subtitle={`Lesson ${p.next.index} · ${fmtDate(p.next.scheduledAt)}`} value="Open" chevron onClick={() => navigate(`/t/lesson/${p.next!.id}`)} />}
         </Group>
         <Group label="Progress" labelId="prog-h">
-          <ListRow title="Lessons completed" subtitle="Released to your earnings as each one is marked" value={`${p.taught} of ${p.total}`} />
+          <ListRow title="Lessons completed" value={`${p.taught} of ${p.total}`} />
           {p.skills.length > 0 && <ListRow title="Skills confirmed" value={`${p.confirmed} of ${p.skills.length}`} />}
-          <ListRow
-            title="Practice logged"
-            subtitle={assignments.length ? assignments.map((a) => a.title).join(', ') : 'No practice assigned yet'}
-            value={`${minutes} min · ${logs.length}`}
-            label={`Practice logged, ${minutes} minutes in ${logs.length} sessions`}
-          />
+          {(assignments.length > 0 || logs.length > 0) && (
+            <ListRow
+              title="Practice logged"
+              subtitle={assignments.map((a) => a.title).join(', ') || undefined}
+              value={`${minutes} min · ${logs.length}`}
+              label={`Practice logged, ${minutes} minutes in ${logs.length} sessions`}
+            />
+          )}
           {lastNote && <ListRow title="Last note" subtitle={lastNote.note} />}
         </Group>
         {p.skills.length > 0 && (
@@ -473,18 +476,20 @@ export function T16StudentDetail({ params }: ScreenProps) {
           </section>
         )}
         <Group label="Lessons" labelId="les-h">
-          {enrs.flatMap((e) =>
-            sel
-              .lessonsOf(db, e.id)
-              .map((l) => (
-                <ListRow
-                  key={l.id}
-                  title={`Lesson ${l.index}${sel.offering(db, e.offeringId)?.type === 'single' ? ' · Private lesson' : ''}`}
-                  subtitle={`${fmtDateTime(l.scheduledAt)} · ${l.status === 'taught' ? 'Taught' : l.status === 'cancelled' ? 'Cancelled' : 'Scheduled'}`}
-                  chevron
-                  onClick={() => navigate(`/t/lesson/${l.id}`)}
-                />
-              )),
+          {lessonWindow(
+            enrs.flatMap((e) => sel.lessonsOf(db, e.id).map((l) => ({ ...l, offeringId: e.offeringId }))),
+            allLessons,
+          ).map((l) => (
+            <ListRow
+              key={l.id}
+              title={`Lesson ${l.index}${sel.offering(db, l.offeringId)?.type === 'single' ? ' · Private lesson' : ''}`}
+              subtitle={`${fmtDateTime(l.scheduledAt)} · ${l.status === 'taught' ? 'Taught' : l.status === 'cancelled' ? 'Cancelled' : 'Scheduled'}`}
+              chevron
+              onClick={() => navigate(`/t/lesson/${l.id}`)}
+            />
+          ))}
+          {enrs.reduce((n, e) => n + sel.lessonsOf(db, e.id).length, 0) > LESSON_WINDOW && (
+            <ListRow title={allLessons ? 'Show fewer lessons' : 'Show all lessons'} chevron onClick={() => setAllLessons((v) => !v)} />
           )}
         </Group>
       </div>
@@ -622,10 +627,12 @@ export function T14SessionDetail({ params }: ScreenProps) {
             <span>Where</span>
             <span>{enr.format === 'online' ? 'Online (Scale video link)' : `In person · ${tp?.serviceArea ?? 'Studio'}`}</span>
           </div>
-          <div className="kv t-m">
-            <span>Status</span>
-            <span>{status}</span>
-          </div>
+          {!status.startsWith('Starts') && (
+            <div className="kv t-m">
+              <span>Status</span>
+              <span>{status}</span>
+            </div>
+          )}
         </section>
         {req?.status === 'pending' && req.expiresAt > t && (
           <InlineAlert tone="info" title={`Waiting for ${first} to accept`}>

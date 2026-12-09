@@ -1952,3 +1952,170 @@ a.row:active {
     font-size: max(var(--text-body), 16px);
   }
 }
+
+/* ---------- Startup sequence (temporary motion) ----------
+   Underground and Scale share one loader: the serif wordmark at the title size rises letter by letter
+   while a 1px rule draws beneath it. Transforms and opacity only. */
+.startup-stage {
+  min-height: 100dvh;
+  background: var(--bg-primary);
+  transition: opacity 250ms ease;
+}
+.startup-stage.is-leaving {
+  opacity: 0;
+}
+.startup-enter {
+  animation: startup-fade 250ms ease both;
+}
+@keyframes startup-fade {
+  from {
+    opacity: 0;
+  }
+}
+.brand-loader {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.brand-loader__word {
+  display: inline-flex;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.brand-loader__letter {
+  display: inline-block;
+  white-space: pre;
+  animation: loader-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.brand-loader__rule {
+  display: block;
+  width: 96px;
+  height: 1px;
+  background: var(--text-primary);
+  transform-origin: left center;
+  animation: loader-rule calc(var(--loader-ms) * 0.8) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes loader-rise {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+@keyframes loader-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+.startup-select {
+  background: var(--bg-grouped);
+}
+.startup-soon {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.startup-soon__row {
+  padding: 12px 16px;
+  min-height: 48px;
+  color: var(--text-tertiary);
+  cursor: default;
+  user-select: none;
+}
+.startup-soon__row + .startup-soon__row {
+  border-top: 1px solid var(--border-default);
+}
+@media (prefers-reduced-motion: reduce) {
+  .startup-stage,
+  .startup-enter,
+  .brand-loader__letter,
+  .brand-loader__rule {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- Scale welcome (startup stage 04 and A01) ----------
+   The wordmark sits exactly where the loader centred it; the subtitle takes the rule's place and the actions
+   rest on the bottom safe area. No tab bar, no card, no image. */
+.scale-welcome {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--bg-primary);
+}
+.brand-lockup {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  text-align: center;
+}
+.brand-lockup .brand-loader__word {
+  margin: 0;
+}
+.brand-lockup__below {
+  position: relative;
+  height: 1px;
+  margin-top: 12px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.brand-lockup__rule {
+  position: absolute;
+  top: 0;
+  animation: lockup-out 250ms ease forwards;
+}
+.brand-lockup__sub {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+.scale-welcome__actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+.scale-welcome--from-loader .brand-lockup__sub,
+.scale-welcome--from-loader .scale-welcome__actions {
+  animation: lockup-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms both;
+}
+.scale-welcome--from-loader .scale-welcome__actions {
+  animation-delay: 220ms;
+}
+@keyframes lockup-out {
+  to {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+}
+@keyframes lockup-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-lockup__rule {
+    display: none;
+  }
+  .scale-welcome--from-loader .brand-lockup__sub,
+  .scale-welcome--from-loader .scale-welcome__actions {
+    animation: none;
+  }
+}

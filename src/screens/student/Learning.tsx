@@ -1,6 +1,7 @@
 // Flow 07 student side: S15 Course Progress (+ No Courses, Completed), S16 Lesson Notes,
 // S17 Log Practice (sheet), S18 Write a Review (sheet), and the Lesson room placeholder.
 import { useEffect, useState } from 'react';
+import { LESSON_WINDOW, lessonWindow } from '../../app/lessonWindow';
 import { ActionSheet, Screen, Sheet } from '../../layout/layout';
 import { Badge, Button, EmptyState, Group, InlineAlert, ListRow, MilestoneRow, TextField } from '../../components/ui';
 import { Icon } from '../../components/Icon';
@@ -188,6 +189,7 @@ export function S15CourseProgress({ params }: ScreenProps) {
 }
 
 function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
+  const [allLessons, setAllLessons] = useState(false);
   const { db, me } = useMe();
   const t = useNow(15000);
   const [logFor, setLogFor] = useState<PracticeAssignment | null>(null);
@@ -385,7 +387,7 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
             Lessons
           </h2>
           <div className="group">
-            {p.lessons.map((l) => {
+            {lessonWindow(p.lessons, allLessons).map((l) => {
               const item = c?.curriculum.find((x) => x.index === l.index);
               const sub =
                 l.status === 'taught'
@@ -403,13 +405,20 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) {
                 />
               );
             })}
+            {p.lessons.length > LESSON_WINDOW && (
+              <ListRow title={allLessons ? 'Show fewer lessons' : `Show all ${p.lessons.length} lessons`} chevron onClick={() => setAllLessons((v) => !v)} />
+            )}
           </div>
         </section>
         <div className="group">
           <ListRow title={`Message ${tFirst}`} chevron onClick={() => navigate(`/messages/${getOrCreateThread(me.id, enr.teacherId)}`)} />
           <ListRow title="Course details" chevron onClick={() => navigate(`/s/course/${off.id}`)} />
-          {enr.status === 'active' && <ListRow title="Cancel course" destructive chevron onClick={() => navigate(`/s/learning/${enr.id}/cancel`)} />}
         </div>
+        {enr.status === 'active' && (
+          <div className="group">
+            <ListRow title="Cancel course" destructive chevron onClick={() => navigate(`/s/learning/${enr.id}/cancel`)} />
+          </div>
+        )}
       </div>
       <LogPracticeSheet assignment={logFor} onClose={() => setLogFor(null)} />
       <ReviewSheet db={db} enr={enr} open={reviewing} onClose={() => setReviewing(false)} />
